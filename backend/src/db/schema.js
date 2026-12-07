@@ -21,7 +21,10 @@ export const users = sqliteTable('users', {
     rating: integer('rating').default(800),
     nextWordCondition: text('next_word_condition').notNull().default('auto'),
     createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
-});
+}, (table) => ({
+    ratingIdx: index('users_rating_idx').on(sql`${table.rating} desc`),
+    usernameLowerUnique: uniqueIndex('users_username_lower_unique').on(sql`lower(${table.username})`),
+}));
 
 export const friendRequests = sqliteTable(
     'friend_requests',
