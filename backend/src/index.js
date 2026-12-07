@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { cachedJson } from './services/edge-cache.js';
 import { cors } from 'hono/cors';
 import { drizzle } from 'drizzle-orm/d1';
 import { sql } from 'drizzle-orm';
@@ -26,20 +27,17 @@ app.get('/', (c) => {
 // Get platform stats
 app.get('/api/stats', async (c) => {
 	try {
-		const db = drizzle(c.env.DB);
-
-		const result = await db
-			.select({
-				totalGames: sql`sum(${users.gamesPlayed})`.as('total_games'),
-				totalUsers: sql`count(*)`.as('total_users'),
-			})
-			.from(users);
-
-		const stats = result[0];
-
-		return c.json({
-			totalGames: stats.totalGames || 0,
-			totalUsers: stats.totalUsers || 0,
+		return await cachedJson(c, 300, async () => {
+			const [stats] = await drizzle(c.env.DB)
+				.select({
+					totalGames: sql`sum(${users.gamesPlayed})`.as('total_games'),
+					totalUsers: sql`count(*)`.as('total_users'),
+				})
+				.from(users);
+			return {
+				totalGames: stats?.totalGames || 0,
+				totalUsers: stats?.totalUsers || 0,
+			};
 		});
 	} catch (error) {
 		logger.error('Failed to fetch platform stats', { error: error?.message });

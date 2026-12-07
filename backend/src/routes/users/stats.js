@@ -1,16 +1,11 @@
 import { Hono } from 'hono';
+import { cachedJson } from '../../services/edge-cache.js';
 import { drizzle } from 'drizzle-orm/d1';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, gte } from 'drizzle-orm';
 import { rankedGameLogs, userModeStats, users } from '../../db/schema.js';
 import { requireFirebaseAuth } from '../../middleware/firebaseAuth.js';
-import {
-	ensureUserModeRows,
-	modeStatsRowToDto,
-} from '../../services/user-stats.js';
-import {
-	normalizeModeSeconds,
-	toDateValue,
-} from '../../services/validation.js';
+import { ensureUserModeRows, modeStatsRowToDto } from '../../services/user-stats.js';
+import { normalizeModeSeconds, toDateValue } from '../../services/validation.js';
 import { DEFAULT_RATING, RANKED_MODE_SECONDS } from '../../config.js';
 import { logger } from '../../services/logger.js';
 
@@ -20,30 +15,29 @@ const requireAuth = requireFirebaseAuth();
 // Public: Get leaderboard (top 10 players by rating)
 statsRouter.get('/leaderboard/top', async (c) => {
 	try {
-		const db = drizzle(c.env.DB);
+		return await cachedJson(c, 60, async () => {
+			const db = drizzle(c.env.DB);
 
-		const topPlayers = await db
-			.select({
-				username: users.username,
-				rating: users.rating,
-				gamesPlayed: users.gamesPlayed,
-				gamesWon: users.gamesWon,
-				gamesLost: users.gamesLost,
-			})
-			.from(users)
-			.orderBy(desc(users.rating))
-			.limit(10);
+			const topPlayers = await db
+				.select({
+					username: users.username,
+					rating: users.rating,
+					gamesPlayed: users.gamesPlayed,
+					gamesWon: users.gamesWon,
+					gamesLost: users.gamesLost,
+				})
+				.from(users)
+				.orderBy(desc(users.rating))
+				.limit(10);
 
-		const leaderboard = topPlayers.map((player, index) => ({
-			rank: index + 1,
-			...player,
-			winRate:
-				player.gamesPlayed > 0
-					? ((player.gamesWon / player.gamesPlayed) * 100).toFixed(1)
-					: 0,
-		}));
+			const leaderboard = topPlayers.map((player, index) => ({
+				rank: index + 1,
+				...player,
+				winRate: player.gamesPlayed > 0 ? ((player.gamesWon / player.gamesPlayed) * 100).toFixed(1) : 0,
+			}));
 
-		return c.json({ leaderboard });
+			return { leaderboard };
+		});
 	} catch (error) {
 		logger.error('Failed to fetch leaderboard', { error: error?.message });
 		return c.json({ error: 'Failed to fetch leaderboard' }, 500);
@@ -74,11 +68,7 @@ statsRouter.get('/:id/stats', requireAuth, async (c) => {
 
 		await ensureUserModeRows(db, uid);
 
-		const modeRows = await db
-			.select()
-			.from(userModeStats)
-			.where(eq(userModeStats.userId, uid))
-			.orderBy(userModeStats.modeSeconds);
+		const modeRows = await db.select().from(userModeStats).where(eq(userModeStats.userId, uid)).orderBy(userModeStats.modeSeconds);
 
 		const stats = user[0];
 		const aggregate = modeRows.reduce(
@@ -88,12 +78,9 @@ statsRouter.get('/:id/stats', requireAuth, async (c) => {
 				acc.gamesLost += Number(row.gamesLost || 0);
 				return acc;
 			},
-			{ gamesPlayed: 0, gamesWon: 0, gamesLost: 0 }
+			{ gamesPlayed: 0, gamesWon: 0, gamesLost: 0 },
 		);
-		const winRate =
-			aggregate.gamesPlayed > 0
-				? ((aggregate.gamesWon / aggregate.gamesPlayed) * 100).toFixed(1)
-				: 0;
+		const winRate = aggregate.gamesPlayed > 0 ? ((aggregate.gamesWon / aggregate.gamesPlayed) * 100).toFixed(1) : 0;
 		const modeStats = RANKED_MODE_SECONDS.map((modeSeconds) => {
 			const row = modeRows.find((entry) => entry.modeSeconds === modeSeconds);
 			if (!row) {
@@ -146,7 +133,7 @@ statsRouter.get('/:id/activity', requireAuth, async (c) => {
 				createdAt: rankedGameLogs.createdAt,
 			})
 			.from(rankedGameLogs)
-			.where(eq(rankedGameLogs.userId, uid))
+			.where(and(eq(rankedGameLogs.userId, uid), gte(rankedGameLogs.createdAt, startDate)))
 			.orderBy(rankedGameLogs.createdAt);
 
 		const countsByDay = {};
@@ -195,10 +182,7 @@ statsRouter.get('/:id/rating-trend', requireAuth, async (c) => {
 		}
 
 		const modeSeconds = normalizeModeSeconds(c.req.query('modeSeconds') || 60);
-		const limit = Math.min(
-			300,
-			Math.max(10, Number.parseInt(c.req.query('limit') || '120', 10) || 120)
-		);
+		const limit = Math.min(300, Math.max(10, Number.parseInt(c.req.query('limit') || '120', 10) || 120));
 
 		const rows = await db
 			.select({
@@ -208,9 +192,7 @@ statsRouter.get('/:id/rating-trend', requireAuth, async (c) => {
 				createdAt: rankedGameLogs.createdAt,
 			})
 			.from(rankedGameLogs)
-			.where(
-				and(eq(rankedGameLogs.userId, uid), eq(rankedGameLogs.modeSeconds, modeSeconds))
-			)
+			.where(and(eq(rankedGameLogs.userId, uid), eq(rankedGameLogs.modeSeconds, modeSeconds)))
 			.orderBy(desc(rankedGameLogs.createdAt))
 			.limit(limit);
 
