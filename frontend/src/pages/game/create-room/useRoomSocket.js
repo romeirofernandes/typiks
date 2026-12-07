@@ -82,11 +82,17 @@ export function useRoomSocket({
         );
       };
 
-      ws.onmessage = (event) => {
+      ws.onmessage = async (event) => {
         if (wsRef.current !== ws) return;
 
         try {
-          const message = JSON.parse(event.data);
+          let message = JSON.parse(event.data);
+          // Dev-only `?data=worst` lobby/results fixtures; stripped from prod builds.
+          if (import.meta.env.DEV) {
+            const { applyRoomMessageFixture } = await import("@/lib/dev/data-fixtures");
+            if (wsRef.current !== ws) return;
+            message = applyRoomMessageFixture(message);
+          }
           handleRoomMessage(message);
         } catch {
           toast.error("Received malformed room message.");
