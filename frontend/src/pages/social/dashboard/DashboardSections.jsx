@@ -62,7 +62,7 @@ export function RatingGrowthHeader({ selectedMode, onSelectedModeChange }) {
       <label className="flex items-center gap-2 text-xs uppercase tracking-[0.12em] text-muted-foreground">
         Mode
         <select
-          className="rounded border border-border bg-background px-2 py-1 text-xs text-foreground"
+          className="rounded border border-border bg-background px-2 py-1 text-base text-foreground pointer-fine:text-xs"
           value={selectedMode}
           onChange={(event) => onSelectedModeChange(Number(event.target.value))}
         >
