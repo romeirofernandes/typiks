@@ -15,3 +15,13 @@ export const UI_TRANSITION = { duration: 0.2, ease: EASE_OUT };
 export const PROGRESS = { duration: 0.15, ease: EASE_OUT };
 export const LINE_SCROLL = { duration: 0.15, ease: EASE_OUT };
 
+
+// Page entrances: sections fade + rise 8px in 200ms, 40ms apart, so a page is
+// settled in ~350ms. Under reduced motion MotionConfig drops the rise, keeps the fade.
+export function enterAt(step = 0) {
+  return {
+    initial: { opacity: 0, y: 8 },
+    animate: { opacity: 1, y: 0 },
+    transition: { ...UI_TRANSITION, delay: step * 0.04 },
+  };
+}

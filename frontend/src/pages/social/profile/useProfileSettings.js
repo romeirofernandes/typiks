@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { useReducedMotion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useStats } from "@/hooks/useStats";
@@ -305,7 +304,6 @@ export function useProfileSettings() {
   const { currentTier, nextTier, tierProgressPercent } = getTierProgress(profileStats.rating);
 
   return {
-    reducerMotion: useReducedMotion(),
     currentUser,
     username,
     profileStats,

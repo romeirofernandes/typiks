@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { m, useReducedMotion } from "framer-motion";
+import { m } from "framer-motion";
+import { enterAt } from "@/lib/ease";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TextSkeleton } from "@/components/ui/skeleton";
 import { Award01Icon, StarIcon } from "hugeicons-react";
@@ -50,7 +51,6 @@ function AvatarSkeleton() {
 }
 
 const Leaderboard = () => {
-  const reduceMotion = useReducedMotion();
 
   const leaderboardQuery = useQuery({
     queryKey: leaderboardKeys.top(),
@@ -89,9 +89,7 @@ const Leaderboard = () => {
     <div className="min-h-[78svh] text-foreground">
       <div className="space-y-5">
         <m.div
-          initial={{ opacity: 0, y: reduceMotion ? 0 : -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35 }}
+          {...enterAt(0)}
           className="space-y-4"
         >
           <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border/80 pb-4">
@@ -108,12 +106,9 @@ const Leaderboard = () => {
           {podium.length > 0 ? (
             <>
               <div className="grid grid-cols-1 gap-2 sm:hidden">
-                {mobilePodium.map((player, index) => (
-                  <m.div
+                {mobilePodium.map((player) => (
+                  <div
                     key={`mobile-${player.rank}`}
-                    initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.25, delay: index * 0.04 }}
                     className="rounded-md border border-border/70 bg-card p-3"
                   >
                     <div className="flex items-center justify-between">
@@ -130,17 +125,14 @@ const Leaderboard = () => {
                     <p className={`mt-1 text-sm font-medium tabular-nums ${getRatingColor(player.rating)}`}>
                       {value(player.rating, "w-[4ch]")} rating
                     </p>
-                  </m.div>
+                  </div>
                 ))}
               </div>
 
               <div className="hidden gap-2 sm:grid sm:grid-cols-3 sm:items-end">
-                {podium.map((player, index) => (
-                <m.div
+                {podium.map((player) => (
+                <div
                   key={player.rank}
-                  initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.25, delay: index * 0.04 }}
                   className={`relative overflow-hidden rounded-md border border-border/70 bg-card p-3 shadow-sm sm:row-start-1 ${
                     player.rank === 1
                       ? "sm:col-start-2 sm:min-h-[180px]"
@@ -173,18 +165,14 @@ const Leaderboard = () => {
                   >
                     {value(player.rating, "w-[4ch]")} rating
                   </p>
-                </m.div>
+                </div>
                 ))}
               </div>
             </>
           ) : null}
         </m.div>
 
-        <m.div
-          initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, delay: 0.08 }}
-        >
+        <m.div {...enterAt(1)}>
           <Card className="border-border/80 bg-card/85 backdrop-blur-[1px]">
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base">
@@ -215,15 +203,12 @@ const Leaderboard = () => {
                     </thead>
 
                     <tbody>
-                      {leaderboard.map((player, index) => {
+                      {leaderboard.map((player) => {
                         const badge = getRatingBadge(player.rating);
 
                         return (
-                          <m.tr
+                          <tr
                             key={player.rank}
-                            initial={{ opacity: 0, x: reduceMotion ? 0 : -8 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ duration: 0.2, delay: 0.1 + index * 0.03 }}
                             className={`border-b border-border/70 ${
                               player.rank <= 3 ? "bg-primary/5" : ""
                             }`}
@@ -267,7 +252,7 @@ const Leaderboard = () => {
                             <td className="hidden px-4 py-3 text-right font-medium tabular-nums sm:table-cell">
                               {value(formatPercent(player.winRate), "w-10")}
                             </td>
-                          </m.tr>
+                          </tr>
                         );
                       })}
                     </tbody>

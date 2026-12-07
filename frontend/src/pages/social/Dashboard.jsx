@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { m, useReducedMotion } from "framer-motion";
+import { m } from "framer-motion";
+import { enterAt } from "@/lib/ease";
 import { useAuth } from "@/hooks/useAuth";
 import { useStats } from "@/hooks/useStats";
 import { useActivity } from "@/hooks/useActivity";
@@ -29,7 +30,6 @@ const TYPEGRAPH_REDUCED_DAYS = 0;
 export default function Dashboard() {
   const { state: { currentUser } } = useAuth();
   const navigate = useNavigate();
-  const reduceMotion = useReducedMotion();
 
   const { stats: userStats, loading: statsLoading } = useStats();
   const { activity: activityData, maxCount: maxDailyCount } = useActivity(CONTRIBUTION_DAYS);
@@ -61,16 +61,11 @@ export default function Dashboard() {
   const modeRows = useMemo(() => buildModeRows(userStats), [userStats]);
 
   return (
-    <m.div
-      initial={{ opacity: 0, y: reduceMotion ? 0 : -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35 }}
+    <div
       className="flex min-h-full min-w-0 flex-col gap-4 xl:h-full"
     >
       <m.header
-        initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.25, delay: 0.06 }}
+        {...enterAt(0)}
         className="border-b border-border/70 pb-4"
       >
         <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground">Dashboard</p>
@@ -80,9 +75,7 @@ export default function Dashboard() {
       </m.header>
 
       <m.section
-        initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, delay: 0.12 }}
+        {...enterAt(1)}
         className="grid gap-3 md:grid-cols-3"
       >
         <Button className="h-14 text-sm sm:h-16 sm:text-base" onClick={() => navigate("/start-game")}>Start Ranked Match</Button>
@@ -91,9 +84,7 @@ export default function Dashboard() {
       </m.section>
 
       <m.section
-        initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, delay: 0.18 }}
+        {...enterAt(2)}
         className="grid gap-3 min-[360px]:grid-cols-2 xl:grid-cols-4"
       >
         {quickStats.map((stat) => (
@@ -102,9 +93,7 @@ export default function Dashboard() {
       </m.section>
 
       <m.section
-        initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, delay: 0.24 }}
+        {...enterAt(3)}
         className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1.95fr)]"
       >
         <ModeRatingsCard modeRows={modeRows} loading={statsPending} />
@@ -118,15 +107,13 @@ export default function Dashboard() {
       </m.section>
 
       <m.section
-        initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, delay: 0.3 }}
+        {...enterAt(4)}
         className="flex min-w-0 flex-1 flex-col rounded-md border border-border/70 bg-card/30 p-3 sm:p-4 xl:min-h-0"
       >
         <RatingGrowthHeader selectedMode={selectedMode} onSelectedModeChange={setSelectedMode} />
 
         <RatingGrowthChart points={ratingTrend} loading={ratingTrendQuery.isPending} />
       </m.section>
-    </m.div>
+    </div>
   );
 }

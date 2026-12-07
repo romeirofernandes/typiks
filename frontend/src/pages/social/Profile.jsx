@@ -1,4 +1,5 @@
 import { m } from "framer-motion";
+import { enterAt } from "@/lib/ease";
 import { TypeGraph } from "@/components/charts/TypeGraph";
 import GuestUpgradePrompt from "@/components/auth/GuestUpgradePrompt";
 import { Button } from "@/components/ui/button";
@@ -29,12 +30,10 @@ import { PROFILE_GRAPH_DAYS, UNSET_OPTION_VALUE } from "./profile/profile-utils"
 import { useProfileSettings } from "./profile/useProfileSettings";
 import { UsernameDialog } from "./profile/UsernameDialog";
 
-function ProfileHeader({ reduceMotion }) {
+function ProfileHeader() {
   return (
     <m.header
-      initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25, delay: 0.06 }}
+      {...enterAt(0)}
       className="border-b border-border/70 pb-4"
     >
       <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground">Account</p>
@@ -44,7 +43,6 @@ function ProfileHeader({ reduceMotion }) {
 }
 
 function ProfileIdentitySection({
-  reduceMotion,
   currentUser,
   username,
   setUsernameDraft,
@@ -60,9 +58,7 @@ function ProfileIdentitySection({
 
   return (
     <m.section
-      initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: 0.12 }}
+      {...enterAt(1)}
       className="grid grid-cols-1 gap-4 sm:grid-cols-2"
     >
       <div className="rounded-lg border border-border/70 bg-background/40 p-3">
@@ -114,7 +110,6 @@ function ProfileIdentitySection({
 }
 
 function ProfileTierSection({
-  reduceMotion,
   currentTier,
   nextTier,
   tierProgressPercent,
@@ -122,9 +117,7 @@ function ProfileTierSection({
 }) {
   return (
     <m.section
-      initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: 0.18 }}
+      {...enterAt(2)}
       className="space-y-4 rounded-lg border border-border/70 bg-background/40 p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -188,7 +181,6 @@ function ProfileTierSection({
 }
 
 function ProfileLocationSection({
-  reduceMotion,
   playerPreferences,
   handleCountryChange,
   isLocationEditing,
@@ -200,9 +192,7 @@ function ProfileLocationSection({
 }) {
   return (
     <m.section
-      initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: 0.24 }}
+      {...enterAt(3)}
       className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-[minmax(290px,360px)_minmax(0,1fr)]"
     >
       <div className="h-full space-y-5 rounded-lg border border-border/70 bg-background/40 p-4">
@@ -258,7 +248,6 @@ function ProfileLocationSection({
 }
 
 function ProfilePreferencesSection({
-  reduceMotion,
   playerPreferences,
   updatePreference,
   submitKeyOne,
@@ -267,9 +256,7 @@ function ProfilePreferencesSection({
 }) {
   return (
     <m.section
-      initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: 0.3 }}
+      {...enterAt(4)}
       className="rounded-lg border border-border/70 bg-background/40 p-4"
     >
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(220px,1fr)_170px_170px]">
@@ -353,7 +340,6 @@ function ProfilePreferencesSection({
 
 const Profile = () => {
   const {
-    reducerMotion,
     currentUser,
     username,
     profileStats,
@@ -388,16 +374,12 @@ const Profile = () => {
   return (
     <TooltipProvider delayDuration={100}>
       <div className="flex h-full items-start">
-      <m.div
-        initial={{ opacity: 0, y: reducerMotion ? 0 : -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35 }}
+      <div
         className="w-full space-y-6"
       >
-        <ProfileHeader reduceMotion={reducerMotion} />
+        <ProfileHeader />
 
         <ProfileIdentitySection
-          reduceMotion={reducerMotion}
           currentUser={currentUser}
           username={username}
           setUsernameDraft={setUsernameDraft}
@@ -407,7 +389,6 @@ const Profile = () => {
         />
 
         <ProfileTierSection
-          reduceMotion={reducerMotion}
           currentTier={currentTier}
           nextTier={nextTier}
           tierProgressPercent={tierProgressPercent}
@@ -415,7 +396,6 @@ const Profile = () => {
         />
 
         <ProfileLocationSection
-          reduceMotion={reducerMotion}
           playerPreferences={playerPreferences}
           handleCountryChange={handleCountryChange}
           isLocationEditing={isLocationEditing}
@@ -427,14 +407,13 @@ const Profile = () => {
         />
 
         <ProfilePreferencesSection
-          reduceMotion={reducerMotion}
           playerPreferences={playerPreferences}
           updatePreference={updatePreference}
           submitKeyOne={submitKeyOne}
           submitKeyTwo={submitKeyTwo}
           updateSubmitKey={updateSubmitKey}
         />
-      </m.div>
+      </div>
     </div>
 
         <UsernameDialog
