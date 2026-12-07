@@ -43,7 +43,7 @@ function CollapsedNavBadge({ badgeCount }) {
   );
 }
 
-function navButtonClassName({ expanded, active, muted, highlight }) {
+function navButtonClassName({ expanded, muted, highlight }) {
   return cn(
     "h-11 border border-transparent transition-colors",
     expanded ? "w-full justify-start px-3" : "size-11 justify-center",
