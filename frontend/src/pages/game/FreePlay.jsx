@@ -474,9 +474,10 @@ function FreePlayPlayingScreen({
       <div className="space-y-2">
         <div className="flex items-center gap-4">
           <div className="flex shrink-0 items-center gap-3 font-mono text-xs uppercase tracking-[0.15em] text-muted-foreground">
-            <span>WPM {Math.round(liveWpm)}</span>
+            {/* numbers get a fixed 3-digit slot (3.75ch: ch ignores the 0.15em tracking) so the progress bar doesn't resize as they tick */}
+            <span>WPM <span className="inline-block min-w-[3.75ch] text-right tabular-nums">{Math.round(liveWpm)}</span></span>
             <span className="hidden sm:inline">·</span>
-            <span className="hidden sm:inline">Acc {Math.round(liveAccuracy)}%</span>
+            <span className="hidden sm:inline">Acc <span className="inline-block min-w-[3.75ch] text-right tabular-nums">{Math.round(liveAccuracy)}</span>%</span>
           </div>
           <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-secondary">
             <m.div
