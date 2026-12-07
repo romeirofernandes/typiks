@@ -20,8 +20,8 @@ const AVAILABILITY_TEXT = {
 };
 
 const AVAILABILITY_TEXT_CLASS = {
-  available: "text-emerald-500",
-  checking: "text-amber-500",
+  available: "text-success",
+  checking: "text-warning",
 };
 
 function isRejected(availability) {
@@ -32,7 +32,7 @@ function usernameInputClassName(availability) {
   return cn(
     "pr-9",
     availability === "available" &&
-      "border-emerald-500/60 focus-visible:ring-emerald-500/30",
+      "border-success/60 focus-visible:ring-success/30",
     isRejected(availability) &&
       "border-destructive/60 focus-visible:ring-destructive/30"
   );
@@ -43,7 +43,7 @@ function UsernameStatusIcon({ availability }) {
     return (
       <CheckmarkCircle01Icon
         size={16}
-        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-emerald-500"
+        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-success"
       />
     );
   }
@@ -57,7 +57,7 @@ function UsernameStatusIcon({ availability }) {
   }
   if (availability === "checking") {
     return (
-      <span className="absolute right-3 top-1/2 size-3 -translate-y-1/2 animate-spin rounded-full border-2 border-amber-500/30 border-t-amber-500" />
+      <span className="absolute right-3 top-1/2 size-3 -translate-y-1/2 animate-spin rounded-full border-2 border-warning/30 border-t-warning" />
     );
   }
   return null;

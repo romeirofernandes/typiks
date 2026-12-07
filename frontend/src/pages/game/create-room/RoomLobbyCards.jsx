@@ -41,7 +41,7 @@ export function RoomCodeCard({
               Room Code
             </p>
             <div className="flex items-center gap-3">
-              <h2 className="font-mono text-3xl font-bold tracking-[0.2em] text-primary">
+              <h2 className="font-mono text-3xl font-bold tracking-[0.2em] text-brand">
                 {roomCode}
               </h2>
               {isLobbyState && (
@@ -223,7 +223,7 @@ export function FfaMembersCard({ roomState, me, gameMode, myTeamId, sendSocketMe
           >
             <div className="flex min-w-0 items-center gap-3">
               <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
-                member.isLeader ? "bg-primary/20 text-primary" : "bg-muted"
+                member.isLeader ? "bg-primary/20 text-brand" : "bg-muted"
               }`}>
                 <UserAvatar username={member.username} size="sm" />
               </div>
@@ -231,7 +231,7 @@ export function FfaMembersCard({ roomState, me, gameMode, myTeamId, sendSocketMe
                 <p className="font-semibold wrap-anywhere">
                   {member.username}
                   {member.isLeader && (
-                    <span className="ml-2 whitespace-nowrap font-mono text-xs text-primary">LEADER</span>
+                    <span className="ml-2 whitespace-nowrap font-mono text-xs text-brand">LEADER</span>
                   )}
                 </p>
                 <p className="font-mono text-xs text-muted-foreground">
@@ -243,7 +243,7 @@ export function FfaMembersCard({ roomState, me, gameMode, myTeamId, sendSocketMe
               <span
                 className={`whitespace-nowrap rounded-full px-3 py-1 font-mono text-xs ${
                   member.ready || member.isLeader
-                    ? "bg-primary/20 text-primary"
+                    ? "bg-primary/20 text-brand"
                     : "bg-muted text-muted-foreground"
                 }`}
               >
@@ -386,11 +386,11 @@ export function CoopTeamsCard({
                             <span className="truncate" title={member.username}>{member.username}</span>
                           </span>
                           {member.isLeader && (
-                            <span className="font-mono text-xs text-primary">LEADER</span>
+                            <span className="font-mono text-xs text-brand">LEADER</span>
                           )}
                         </div>
                         {!member.isLeader && (
-                          <span className={`font-mono text-xs ${member.ready ? "text-primary" : "text-muted-foreground"}`}>
+                          <span className={`font-mono text-xs ${member.ready ? "text-brand" : "text-muted-foreground"}`}>
                             {member.ready ? "Ready" : "Waiting"}
                           </span>
                         )}
@@ -434,7 +434,7 @@ export function RoomSettingsCard({
         <CardTitle className="flex items-center gap-2 font-sans text-lg">
           <Settings01Icon className="h-4 w-4" />
           Room Settings
-          {isLeader && <span className="font-mono text-xs text-primary">(Leader)</span>}
+          {isLeader && <span className="font-mono text-xs text-brand">(Leader)</span>}
         </CardTitle>
       </CardHeader>
       <CardContent className={`space-y-4 ${settingsLocked ? "opacity-60" : ""}`}>
@@ -528,7 +528,7 @@ export function RoomCountdownCard({ countdown }) {
       <Card className="border-primary/50 bg-primary/5">
         <CardContent className="py-12 text-center">
           <div className="mb-4 flex justify-center">
-            <Spinner className="size-6 text-primary" />
+            <Spinner className="size-6 text-brand" />
           </div>
           <p className="mb-4 font-mono text-sm uppercase tracking-[0.2em] text-muted-foreground">
             Game Starting In
@@ -537,7 +537,7 @@ export function RoomCountdownCard({ countdown }) {
             key={countdown}
             initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="font-sans text-7xl font-bold text-primary"
+            className="font-sans text-7xl font-bold text-brand"
           >
             {countdown === 0 ? "GO!" : countdown}
           </m.div>

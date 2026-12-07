@@ -330,7 +330,7 @@ function FriendsList({ loading, friends, removeFriend }) {
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-brand">
                         <UserAvatar username={friend.username} />
                       </div>
                       <div className="min-w-0">
@@ -344,7 +344,7 @@ function FriendsList({ loading, friends, removeFriend }) {
                             <GameController01Icon className="h-3 w-3" />
                             {formatCount(friend.gamesPlayed)}
                           </span>
-                          <span className={friend.online ? "text-primary" : "text-muted-foreground"}>
+                          <span className={friend.online ? "text-brand" : "text-muted-foreground"}>
                             {friend.online ? "Online" : "Offline"}
                           </span>
                         </div>
@@ -371,7 +371,7 @@ function FriendsList({ loading, friends, removeFriend }) {
                         <AlertDialogFooter>
                           <AlertDialogCancel>Cancel</AlertDialogCancel>
                           <AlertDialogAction
-                            className="bg-destructive text-white hover:bg-destructive/90"
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                             onClick={() => removeFriend(friend.id)}
                           >
                             Remove

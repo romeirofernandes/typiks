@@ -29,7 +29,7 @@ function PlayerScoreCard({ player }) {
         {player.score}
       </p>
       {player.won && (
-        <span className="font-mono text-xs text-primary">WINNER</span>
+        <span className="font-mono text-xs text-brand">WINNER</span>
       )}
     </div>
   );

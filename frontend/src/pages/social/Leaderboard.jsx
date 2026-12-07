@@ -10,6 +10,7 @@ import { getTierByRating } from "@/lib/player-meta";
 import { apiFetch } from "@/lib/api-client";
 import { leaderboardKeys } from "@/lib/query-keys";
 import { formatCount, formatPercent } from "@/lib/utils";
+import { getRatingColor } from "@/pages/game/ranked/rating-color";
 
 function getRankIcon(rank) {
   switch (rank) {
@@ -22,14 +23,6 @@ function getRankIcon(rank) {
     default:
       return null;
   }
-}
-
-function getRatingColor(rating) {
-  if (rating >= 1600) return "text-chart-5";
-  if (rating >= 1400) return "text-chart-4";
-  if (rating >= 1200) return "text-chart-3";
-  if (rating >= 1000) return "text-chart-2";
-  return "text-muted-foreground";
 }
 
 function getRatingBadge(rating) {
@@ -176,7 +169,7 @@ const Leaderboard = () => {
           <Card className="border-border/80 bg-card/85 backdrop-blur-[1px]">
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base">
-                <StarIcon className="h-5 w-5 text-primary" />
+                <StarIcon className="h-5 w-5 text-brand" />
                 Rankings
               </CardTitle>
             </CardHeader>

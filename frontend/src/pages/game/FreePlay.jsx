@@ -86,7 +86,7 @@ function Stat({ label, value }) {
 function Caret() {
   return (
     <span
-      className="absolute -left-[2px] top-0 h-full w-[3px] bg-primary"
+      className="absolute -left-[2px] top-0 h-full w-[3px] bg-brand"
       style={{ animation: "blink 1s ease-in-out infinite" }}
     />
   );
@@ -99,7 +99,7 @@ const Word = memo(function Word({ text, state, typed }) {
       const tc = typed[charIndex];
       const charClass = tc
         ? tc.correct
-          ? "text-primary"
+          ? "text-brand"
           : "text-destructive"
         : "text-muted-foreground/50";
       const isCaret = charIndex === typed.length;
@@ -115,14 +115,14 @@ const Word = memo(function Word({ text, state, typed }) {
         ...content,
         <span
           key="end-caret"
-          className="absolute top-0 h-full w-[3px] bg-primary"
+          className="absolute top-0 h-full w-[3px] bg-brand"
           style={{ right: "0.45em", animation: "blink 1s ease-in-out infinite" }}
         />,
       ];
     }
   } else if (state === "correct") {
     content = text.split("").map((char, charIndex) => (
-      <span key={charIndex} className="text-primary">
+      <span key={charIndex} className="text-brand">
         {char}
       </span>
     ));
@@ -131,7 +131,7 @@ const Word = memo(function Word({ text, state, typed }) {
       const tc = typed && typed[charIndex];
       const charClass = tc
         ? tc.correct
-          ? "text-primary"
+          ? "text-brand"
           : "text-destructive"
         : "text-muted-foreground/50";
       return (
@@ -175,12 +175,12 @@ function FreePlayHeader({ configLabel, gameState, sessionConfig, remaining, run 
 
       {gameState === "playing" ? (
         sessionConfig.type === "time" ? (
-          <div className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 font-mono text-lg font-bold tabular-nums text-primary">
+          <div className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 font-mono text-lg font-bold tabular-nums text-brand">
             <Clock01Icon className="h-4 w-4" />
             {remaining}
           </div>
         ) : (
-          <div className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 font-mono text-lg font-bold tabular-nums text-primary">
+          <div className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 font-mono text-lg font-bold tabular-nums text-brand">
             <CheckmarkCircle01Icon className="h-4 w-4" />
             {run.index} / {sessionConfig.target}
           </div>
@@ -362,7 +362,7 @@ function FreePlayCountdownScreen({ countdown, configLabel }) {
             key={countdown}
             initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="font-sans text-7xl font-bold text-primary"
+            className="font-sans text-7xl font-bold text-brand"
           >
             {countdown === 0 ? "GO!" : countdown}
           </m.div>

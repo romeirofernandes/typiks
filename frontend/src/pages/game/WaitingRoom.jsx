@@ -18,7 +18,7 @@ const WaitingRoom = () => {
           <Card className="overflow-hidden border-border/50 bg-card/80 backdrop-blur-sm">
             <CardHeader className="pb-6 text-center">
               <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/20">
-                <ZapIcon className="h-8 w-8 text-primary" />
+                <ZapIcon className="h-8 w-8 text-brand" />
               </div>
               <div>
                 <CardTitle className="font-sans text-xl">Preparing Your Match</CardTitle>
