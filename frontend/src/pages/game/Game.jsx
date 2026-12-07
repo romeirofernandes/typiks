@@ -26,26 +26,19 @@ import {
   ChartUpIcon,
   CheckmarkCircle01Icon,
   Cancel01Icon,
-  FloppyDiskIcon,
 } from "hugeicons-react";
 import GuestUpgradePrompt from "@/components/auth/GuestUpgradePrompt";
 import { userKeys } from "@/lib/query-keys";
 import { openWebSocket } from "@/lib/websocket";
 import { buildMatchInitialState, matchReducer } from "@/lib/match/matchReducer";
 import { WordDisplay } from "@/components/game/WordDisplay";
+import { getRatingColor } from "./ranked/rating-color";
+import { GameResultsState } from "./ranked/GameResultsState";
 
 function formatTime(seconds) {
   const mins = Math.floor(seconds / 60);
   const secs = seconds % 60;
   return `${mins}:${secs.toString().padStart(2, "0")}`;
-}
-
-function getRatingColor(rating) {
-  if (rating >= 1600) return "text-chart-5";
-  if (rating >= 1400) return "text-chart-4";
-  if (rating >= 1200) return "text-chart-3";
-  if (rating >= 1000) return "text-chart-2";
-  return "text-muted-foreground";
 }
 
 function buildInitialGameState(modeSeconds) {
@@ -1095,122 +1088,6 @@ function GamePlayingState({
           </div>
         </div>
       </div>
-    </m.div>
-  );
-}
-
-function GameResultsState({
-  gameResults,
-  currentUser,
-  userStats,
-  displayRating,
-  onBack,
-  setShowGuestUpgrade,
-  rematchState,
-  onRematch,
-}) {
-  return (
-    <m.div
-      key="finished"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="flex flex-1 items-center justify-center py-12"
-    >
-      <Card className="w-full max-w-md overflow-hidden">
-        <CardHeader className="text-center">
-          <CardTitle className="font-sans text-2xl">
-            {gameResults.reason === "opponent_disconnected"
-              ? "Opponent Disconnected"
-              : gameResults.isDraw
-              ? "It's a Draw!"
-              : gameResults.player1.id === currentUser.uid &&
-                gameResults.player1.won
-              ? "You Won"
-              : gameResults.player2.id === currentUser.uid &&
-                gameResults.player2.won
-              ? "You Won"
-              : "Better Luck Next Time!"}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6 py-6">
-          {/* Score Display */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className={`rounded-md p-4 text-center ${
-              gameResults.player1.won ? "bg-primary/10" : "bg-muted/50"
-            }`}>
-              <div className="flex flex-col items-center gap-2">
-                <UserAvatar username={gameResults.player1.username} size="md" plain />
-                <span className="font-semibold">{gameResults.player1.username}</span>
-              </div>
-              <p className="font-sans text-3xl font-bold">
-                {gameResults.player1.score}
-              </p>
-              {gameResults.player1.won && (
-                <span className="font-mono text-xs text-primary">WINNER</span>
-              )}
-            </div>
-            <div className={`rounded-md p-4 text-center ${
-              gameResults.player2.won ? "bg-primary/10" : "bg-muted/50"
-            }`}>
-              <div className="flex flex-col items-center gap-2">
-                <UserAvatar username={gameResults.player2.username} size="md" plain />
-                <span className="font-semibold">{gameResults.player2.username}</span>
-              </div>
-              <p className="font-sans text-3xl font-bold">
-                {gameResults.player2.score}
-              </p>
-              {gameResults.player2.won && (
-                <span className="font-mono text-xs text-primary">WINNER</span>
-              )}
-            </div>
-          </div>
-
-          {/* Rating Update */}
-          {userStats && (
-            <div className="flex items-center justify-center gap-2 rounded-md bg-muted/50 p-3">
-              <ChartUpIcon className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm text-muted-foreground">
-                New Rating:{" "}
-                <span
-                  className={`font-semibold ${getRatingColor(displayRating)}`}
-                >
-                  {displayRating}
-                </span>
-              </span>
-            </div>
-          )}
-
-          <Button onClick={onBack} className="w-full gap-2">
-            <ArrowLeft01Icon className="h-4 w-4" />
-            Back to Dashboard
-          </Button>
-          {currentUser?.isAnonymous ? (
-            <Button
-              variant="outline"
-              onClick={() => setShowGuestUpgrade(true)}
-              className="w-full gap-2"
-            >
-              <FloppyDiskIcon className="h-4 w-4" />
-              Save progress
-            </Button>
-          ) : null}
-          {rematchState !== "declined" ? (
-            <Button variant="outline" onClick={onRematch} className="w-full" disabled={rematchState === "pending"}>
-              {rematchState === "pending" ? "Rematch Requested..." : "Rematch"}
-            </Button>
-          ) : null}
-          {rematchState === "declined" ? (
-            <p className="text-center text-xs text-muted-foreground">Opponent declined the rematch.</p>
-          ) : null}
-          {rematchState === "timeout" ? (
-            <p className="text-center text-xs text-muted-foreground">Rematch request timed out.</p>
-          ) : null}
-          {rematchState === "unavailable" ? (
-            <p className="text-center text-xs text-muted-foreground">Opponent is unavailable for rematch.</p>
-          ) : null}
-        </CardContent>
-      </Card>
     </m.div>
   );
 }
