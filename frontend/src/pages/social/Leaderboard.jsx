@@ -201,15 +201,16 @@ const Leaderboard = () => {
               ) : (
                 <div className="overflow-x-auto">
                   {/* fixed layout: columns don't re-flow when names replace the skeleton */}
-                  <table className="w-full min-w-[800px] table-fixed">
+                  {/* phones keep rank / player / rating; tier, win rate and games come back as width allows */}
+                  <table className="w-full table-fixed">
                     <thead>
                       <tr className="border-y border-border/80 text-left text-xs uppercase tracking-wide text-muted-foreground">
-                        <th className="w-20 px-4 py-3">Rank</th>
-                        <th className="px-4 py-3">Player</th>
-                        <th className="w-32 px-4 py-3">Tier</th>
-                        <th className="w-24 px-4 py-3 text-right">Rating</th>
-                        <th className="w-24 px-4 py-3 text-right">Games</th>
-                        <th className="w-28 px-4 py-3 text-right">Win Rate</th>
+                        <th className="w-16 px-3 py-3 sm:w-20 sm:px-4">Rank</th>
+                        <th className="px-3 py-3 sm:px-4">Player</th>
+                        <th className="hidden w-32 px-4 py-3 md:table-cell">Tier</th>
+                        <th className="w-20 px-3 py-3 text-right sm:w-24 sm:px-4">Rating</th>
+                        <th className="hidden w-24 px-4 py-3 text-right lg:table-cell">Games</th>
+                        <th className="hidden w-28 px-4 py-3 text-right sm:table-cell">Win Rate</th>
                       </tr>
                     </thead>
 
@@ -227,7 +228,7 @@ const Leaderboard = () => {
                               player.rank <= 3 ? "bg-primary/5" : ""
                             }`}
                           >
-                            <td className="px-4 py-3">
+                            <td className="px-3 py-3 sm:px-4">
                               <div className="flex items-center gap-2 font-medium tabular-nums">
                                 <span className="inline-flex h-5 w-5 items-center justify-center">
                                   {getRankIcon(player.rank)}
@@ -236,14 +237,14 @@ const Leaderboard = () => {
                               </div>
                             </td>
 
-                            <td className="px-4 py-3">
+                            <td className="px-3 py-3 sm:px-4">
                               <span className="inline-flex max-w-full items-center gap-2 font-semibold">
                                 {avatar(player.username)}
                                 <span className="min-w-0 wrap-anywhere">{value(player.username, "w-28")}</span>
                               </span>
                             </td>
 
-                            <td className="px-4 py-3">
+                            <td className="hidden px-4 py-3 md:table-cell">
                               <span
                                 className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${loading ? "border-border" : badge.color}`}
                               >
@@ -252,7 +253,7 @@ const Leaderboard = () => {
                               </span>
                             </td>
 
-                            <td className="px-4 py-3 text-right">
+                            <td className="px-3 py-3 text-right sm:px-4">
                               <span
                                 className={`text-base font-semibold tabular-nums ${getRatingColor(
                                   player.rating
@@ -262,8 +263,8 @@ const Leaderboard = () => {
                               </span>
                             </td>
 
-                            <td className="px-4 py-3 text-right tabular-nums">{value(formatCount(player.gamesPlayed), "w-8")}</td>
-                            <td className="px-4 py-3 text-right font-medium tabular-nums">
+                            <td className="hidden px-4 py-3 text-right tabular-nums lg:table-cell">{value(formatCount(player.gamesPlayed), "w-8")}</td>
+                            <td className="hidden px-4 py-3 text-right font-medium tabular-nums sm:table-cell">
                               {value(formatPercent(player.winRate), "w-10")}
                             </td>
                           </m.tr>
