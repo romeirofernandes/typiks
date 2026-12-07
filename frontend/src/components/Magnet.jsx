@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useLayoutEffect } from 'react';
 
 const DEFAULT_SPRING = { stiffness: 170, damping: 16, mass: 1 };
 
@@ -106,7 +106,10 @@ const Magnet = ({
     onActiveChange
   };
   const settingsRef = useRef(settings);
-  settingsRef.current = settings;
+  // Keep the latest settings for the animation loop without writing refs during render.
+  useLayoutEffect(() => {
+    settingsRef.current = settings;
+  });
 
   useEffect(() => {
     const wrapper = wrapperRef.current;
@@ -230,7 +233,7 @@ const Magnet = ({
       style={{ position: 'relative', display: 'inline-block', ...style }}
       {...props}
     >
-      <div ref={innerRef} className={innerClassName} style={{ willChange: 'transform' }}>
+      <div ref={innerRef} className={innerClassName}>
         {children}
       </div>
     </div>
