@@ -1,4 +1,3 @@
-import { RATING_TIERS, getTierByRating } from "@/lib/player-meta";
 
 export const PROFILE_GRAPH_DAYS = 364;
 export const UNSET_OPTION_VALUE = "__unset__";
@@ -92,23 +91,4 @@ export function getNextSubmitKeyIds(prev, index, normalizedValue) {
   return draft.filter(Boolean);
 }
 
-export function getTierProgress(rating) {
-  const currentTier = getTierByRating(rating);
-  const currentTierIndex = RATING_TIERS.findIndex((tier) => tier.label === currentTier.label);
-  const nextTier = currentTierIndex > 0 ? RATING_TIERS[currentTierIndex - 1] : null;
-  const tierProgressPercent = nextTier
-    ? Math.max(
-        0,
-        Math.min(
-          100,
-          Math.round(
-            ((Number(rating) - currentTier.min) /
-              (nextTier.min - currentTier.min)) *
-              100
-          )
-        )
-      )
-    : 100;
-
-  return { currentTier, nextTier, tierProgressPercent };
-}
+export { getTierProgress } from "@/lib/player-meta";

@@ -35,8 +35,8 @@ export function buildQuickStats(userStats) {
       value: formatPercent(userStats?.winRate),
     },
     {
-      label: "Global Rating",
-      value: userStats?.rating || 800,
+      label: "Losses",
+      value: formatCount(Math.max(0, (userStats?.gamesPlayed || 0) - (userStats?.gamesWon || 0))),
     },
   ];
 }
