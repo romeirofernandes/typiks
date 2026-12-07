@@ -336,7 +336,8 @@ function FriendsList({ reduceMotion, friends, removeFriend }) {
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="h-8 w-8 p-0 text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100"
+                          aria-label={`Remove ${friend.username}`}
+                          className="h-8 w-8 shrink-0 p-0 text-muted-foreground transition-opacity hover:bg-destructive/10 hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
                         >
                           <Delete02Icon className="h-4 w-4" />
                         </Button>
