@@ -19,8 +19,9 @@ import m0008 from '../migrations/0008_match_persistence.sql?raw';
 import m0009 from '../migrations/0009_drop_avatar_id.sql?raw';
 import m0010 from '../migrations/0010_foreign_keys.sql?raw';
 import m0011 from '../migrations/0011_fix_unique_indexes.sql?raw';
+import m0012 from '../migrations/0012_perf_indexes.sql?raw';
 
-const MIGRATIONS = [m0000, m0001, m0002, m0003, m0004, m0005, m0006, m0007, m0008, m0009, m0010, m0011];
+const MIGRATIONS = [m0000, m0001, m0002, m0003, m0004, m0005, m0006, m0007, m0008, m0009, m0010, m0011, m0012];
 
 // The test pool runs a local (non-remote) D1; apply the schema exactly once.
 // exec() in the pool rejects multi-line statements, so each statement is

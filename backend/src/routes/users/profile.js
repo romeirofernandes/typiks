@@ -356,6 +356,10 @@ profileRouter.patch('/:id/username', requireAuth, async (c) => {
 
 		return c.json({ username: rows[0].username });
 	} catch (error) {
+		// Lost a race to the case-insensitive unique index.
+		if (/UNIQUE/i.test(String(error?.message))) {
+			return c.json({ error: 'That username is already taken' }, 409);
+		}
 		logger.error('Failed to update username', { error: error?.message });
 		return c.json({ error: 'Failed to update username' }, 500);
 	}
