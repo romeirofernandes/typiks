@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Moon02Icon, Sun03Icon } from "hugeicons-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
+import { Logo } from "@/components/brand/logo";
 
 function scrollToSection(sectionId) {
   const el = document.getElementById(sectionId);
@@ -31,7 +32,7 @@ export default function Navbar() {
         <nav className="w-full flex items-center justify-between px-6 py-3">
           {/* Left: Brand */}
           <div className="text-xl tracking-tight text-foreground font-sans">
-            <Link to="/">typiks</Link>
+            <Link to="/"><Logo markClassName="size-5" /></Link>
           </div>
 
           {/* Middle: Links */}
