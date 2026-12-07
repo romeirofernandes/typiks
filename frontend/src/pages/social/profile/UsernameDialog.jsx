@@ -129,6 +129,9 @@ export function UsernameDialog({
                 minLength={3}
                 maxLength={24}
                 autoComplete="off"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 className={usernameInputClassName(usernameAvailability)}
               />
               <UsernameStatusIcon availability={usernameAvailability} />

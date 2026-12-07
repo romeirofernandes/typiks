@@ -335,7 +335,8 @@ export function CoopTeamsCard({
                         }}
                         placeholder="Team name"
                         maxLength={24}
-                        className="h-8 flex-1 font-mono text-sm"
+                        enterKeyHint="done"
+                        className="h-8 flex-1 font-mono text-base pointer-fine:text-sm"
                       />
                       <Button
                         type="button"
@@ -447,6 +448,7 @@ export function RoomSettingsCard({
             </span>
             <Input
               type="number"
+              inputMode="numeric"
               min={ROOM_SETTING_LIMITS.maxPlayers.min}
               max={ROOM_SETTING_LIMITS.maxPlayers.max}
               value={settingsForm.maxPlayers}
@@ -460,6 +462,7 @@ export function RoomSettingsCard({
             </span>
             <Input
               type="number"
+              inputMode="numeric"
               min={ROOM_SETTING_LIMITS.roundTimeSeconds.min}
               max={ROOM_SETTING_LIMITS.roundTimeSeconds.max}
               value={settingsForm.roundTimeSeconds}
@@ -473,6 +476,7 @@ export function RoomSettingsCard({
             </span>
             <Input
               type="number"
+              inputMode="numeric"
               min={ROOM_SETTING_LIMITS.wordCount.min}
               max={ROOM_SETTING_LIMITS.wordCount.max}
               value={settingsForm.wordCount}
@@ -487,7 +491,7 @@ export function RoomSettingsCard({
                 Coop Mode
               </span>
               <select
-                className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm"
+                className="h-10 w-full rounded-md border border-border bg-background px-3 text-base pointer-fine:text-sm"
                 value={settingsForm.coopMode}
                 disabled={settingsLocked}
                 onChange={(event) =>
