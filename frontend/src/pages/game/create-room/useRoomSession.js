@@ -44,8 +44,6 @@ export function useRoomSession() {
     lastSentInput: "",
   });
   const activeTurnKeyRef = useRef(null);
-  const currentUserIdRef = useRef(null);
-  const myTeamIdRef = useRef(null);
   const inputRef = useRef(null);
   const autoJoinHandledRef = useRef(false);
 
@@ -227,14 +225,6 @@ export function useRoomSession() {
   }, [roomState?.members]);
 
   const myTeamId = me?.teamId || null;
-
-  useEffect(() => {
-    currentUserIdRef.current = currentUser?.uid || null;
-  }, [currentUser?.uid]);
-
-  useEffect(() => {
-    myTeamIdRef.current = myTeamId || null;
-  }, [myTeamId]);
 
   const teamsValid = useMemo(() => {
     if (settingsForm.gameMode !== "coop") return true;
