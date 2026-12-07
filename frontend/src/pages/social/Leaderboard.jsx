@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { m, useReducedMotion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { TextSkeleton } from "@/components/ui/skeleton";
 import { Award01Icon, StarIcon } from "hugeicons-react";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { getTierByRating } from "@/lib/player-meta";
@@ -35,6 +35,20 @@ function getRatingBadge(rating) {
   return getTierByRating(rating);
 }
 
+// The endpoint returns the top 10. While it loads, the real podium and table
+// render with these rows and skeleton values, so nothing moves when data lands.
+const PLACEHOLDER_ROWS = Array.from({ length: 10 }, (_, index) => ({
+  rank: index + 1,
+  username: "",
+  rating: 0,
+  gamesPlayed: 0,
+  winRate: 0,
+}));
+
+function AvatarSkeleton() {
+  return <span aria-hidden="true" className="inline-flex h-8 w-8 shrink-0 animate-pulse rounded-full bg-muted" />;
+}
+
 const Leaderboard = () => {
   const reduceMotion = useReducedMotion();
 
@@ -47,11 +61,14 @@ const Leaderboard = () => {
     staleTime: 5 * 60 * 1000,
   });
 
-  const leaderboard = useMemo(
-    () => leaderboardQuery.data ?? [],
-    [leaderboardQuery.data]
-  );
   const loading = leaderboardQuery.isPending;
+  const leaderboard = useMemo(
+    () => (loading ? PLACEHOLDER_ROWS : leaderboardQuery.data ?? []),
+    [loading, leaderboardQuery.data]
+  );
+  // a skeleton bar in place of a value while loading
+  const value = (content, width) => (loading ? <TextSkeleton className={width} /> : content);
+  const avatar = (username) => (loading ? <AvatarSkeleton /> : <UserAvatar username={username} size="md" plain />);
 
   const topThree = useMemo(
     () => leaderboard.filter((player) => player.rank <= 3).sort((a, b) => a.rank - b.rank),
@@ -67,54 +84,6 @@ const Leaderboard = () => {
     () => [1, 2, 3].map((rank) => topThree.find((player) => player.rank === rank)).filter(Boolean),
     [topThree]
   );
-
-  if (loading) {
-    return (
-      <div className="min-h-[78svh] text-foreground">
-        <div className="space-y-5">
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border/80 pb-4">
-              <div className="space-y-2">
-                <Skeleton className="h-3 w-28" />
-                <Skeleton className="h-8 w-44" />
-              </div>
-              <div className="flex gap-2">
-                <Skeleton className="h-7 w-24 rounded-full" />
-                <Skeleton className="h-7 w-20 rounded-full" />
-                <Skeleton className="h-7 w-24 rounded-full" />
-              </div>
-            </div>
-
-            <div className="grid gap-2 sm:grid-cols-3 sm:items-end">
-              <Skeleton className="h-[148px] rounded-md" />
-              <Skeleton className="h-[172px] rounded-md" />
-              <Skeleton className="h-[132px] rounded-md" />
-            </div>
-          </div>
-
-          <Card className="border-border/80 bg-card/85 backdrop-blur-[1px]">
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <StarIcon className="h-5 w-5 text-primary" />
-                Rankings
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 p-4">
-              {Array.from({ length: 6 }).map((_, idx) => (
-                <Skeleton key={idx} className="h-10 w-full" />
-              ))}
-            </CardContent>
-          </Card>
-
-          <div className="flex flex-wrap gap-2">
-            {Array.from({ length: 5 }).map((_, idx) => (
-              <Skeleton key={idx} className="h-7 w-20 rounded-full" />
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-[78svh] text-foreground">
@@ -141,7 +110,7 @@ const Leaderboard = () => {
               <div className="grid grid-cols-1 gap-2 sm:hidden">
                 {mobilePodium.map((player, index) => (
                   <m.div
-                    key={`mobile-${player.username}`}
+                    key={`mobile-${player.rank}`}
                     initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.25, delay: index * 0.04 }}
@@ -152,14 +121,14 @@ const Leaderboard = () => {
                         {getRankIcon(player.rank)}
                         <p className="text-sm font-medium">#{player.rank}</p>
                       </div>
-                      <span className="text-xs text-muted-foreground tabular-nums">{formatPercent(player.winRate)} WR</span>
+                      <span className="text-xs text-muted-foreground tabular-nums">{value(formatPercent(player.winRate), "w-8")} WR</span>
                     </div>
                     <div className="mt-2 flex items-center gap-2">
-                      <UserAvatar username={player.username} size="md" plain />
-                      <p className="truncate text-lg font-semibold" title={player.username}>{player.username}</p>
+                      {avatar(player.username)}
+                      <p className="truncate text-lg font-semibold" title={player.username}>{value(player.username, "w-28")}</p>
                     </div>
                     <p className={`mt-1 text-sm font-medium tabular-nums ${getRatingColor(player.rating)}`}>
-                      {player.rating} rating
+                      {value(player.rating, "w-10")} rating
                     </p>
                   </m.div>
                 ))}
@@ -168,7 +137,7 @@ const Leaderboard = () => {
               <div className="hidden gap-2 sm:grid sm:grid-cols-3 sm:items-end">
                 {podium.map((player, index) => (
                 <m.div
-                  key={player.username}
+                  key={player.rank}
                   initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.25, delay: index * 0.04 }}
@@ -190,19 +159,19 @@ const Leaderboard = () => {
                       <p className="text-sm font-medium">#{player.rank}</p>
                     </div>
                     <span className="text-xs text-muted-foreground tabular-nums">
-                      {formatPercent(player.winRate)} WR
+                      {value(formatPercent(player.winRate), "w-8")} WR
                     </span>
                   </div>
                   <div className="mt-2 flex items-center gap-2">
-                    <UserAvatar username={player.username} size="md" plain />
-                    <p className="truncate text-lg font-semibold" title={player.username}>{player.username}</p>
+                    {avatar(player.username)}
+                    <p className="truncate text-lg font-semibold" title={player.username}>{value(player.username, "w-28")}</p>
                   </div>
                   <p
                     className={`mt-1 text-sm font-medium tabular-nums ${getRatingColor(
                       player.rating
                     )}`}
                   >
-                    {player.rating} rating
+                    {value(player.rating, "w-10")} rating
                   </p>
                 </m.div>
                 ))}
@@ -231,15 +200,16 @@ const Leaderboard = () => {
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[720px]">
+                  {/* fixed layout: columns don't re-flow when names replace the skeleton */}
+                  <table className="w-full min-w-[800px] table-fixed">
                     <thead>
                       <tr className="border-y border-border/80 text-left text-xs uppercase tracking-wide text-muted-foreground">
-                        <th className="px-4 py-3">Rank</th>
+                        <th className="w-20 px-4 py-3">Rank</th>
                         <th className="px-4 py-3">Player</th>
-                        <th className="px-4 py-3">Tier</th>
-                        <th className="px-4 py-3 text-right">Rating</th>
-                        <th className="px-4 py-3 text-right">Games</th>
-                        <th className="px-4 py-3 text-right">Win Rate</th>
+                        <th className="w-32 px-4 py-3">Tier</th>
+                        <th className="w-24 px-4 py-3 text-right">Rating</th>
+                        <th className="w-24 px-4 py-3 text-right">Games</th>
+                        <th className="w-28 px-4 py-3 text-right">Win Rate</th>
                       </tr>
                     </thead>
 
@@ -249,7 +219,7 @@ const Leaderboard = () => {
 
                         return (
                           <m.tr
-                            key={player.username}
+                            key={player.rank}
                             initial={{ opacity: 0, x: reduceMotion ? 0 : -8 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ duration: 0.2, delay: 0.1 + index * 0.03 }}
@@ -267,17 +237,17 @@ const Leaderboard = () => {
                             </td>
 
                             <td className="px-4 py-3">
-                              <span className="inline-flex items-center gap-2 font-semibold">
-                                <UserAvatar username={player.username} size="md" plain />
-                                <span>{player.username}</span>
+                              <span className="inline-flex max-w-full items-center gap-2 font-semibold">
+                                {avatar(player.username)}
+                                <span className="min-w-0 wrap-anywhere">{value(player.username, "w-28")}</span>
                               </span>
                             </td>
 
                             <td className="px-4 py-3">
                               <span
-                                className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${badge.color}`}
+                                className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${loading ? "border-border" : badge.color}`}
                               >
-                                {badge.label}
+                                {value(badge.label, "w-12")}
                               </span>
                             </td>
 
@@ -287,13 +257,13 @@ const Leaderboard = () => {
                                   player.rating
                                 )}`}
                               >
-                                {player.rating}
+                                {value(player.rating, "w-10")}
                               </span>
                             </td>
 
-                            <td className="px-4 py-3 text-right tabular-nums">{formatCount(player.gamesPlayed)}</td>
+                            <td className="px-4 py-3 text-right tabular-nums">{value(formatCount(player.gamesPlayed), "w-8")}</td>
                             <td className="px-4 py-3 text-right font-medium tabular-nums">
-                              {formatPercent(player.winRate)}
+                              {value(formatPercent(player.winRate), "w-10")}
                             </td>
                           </m.tr>
                         );
