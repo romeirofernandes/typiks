@@ -103,9 +103,7 @@ export class PresenceHub extends WSCoordinator {
 			case 'AUTH': {
 				try {
 					const idToken = payload?.idToken;
-					const claims = await this.authenticateAndGetPlayerId({ idToken });
-
-					const userId = claims.uid;
+					const userId = await this.authenticateAndGetPlayerId({ idToken });
 					this.bindSessionToUser(sessionId, userId);
 					session.visible = Boolean(payload?.visible);
 					session.lastPingAt = Date.now();
