@@ -1,7 +1,8 @@
 import { useAuth } from "@/hooks/useAuth";
 import { StableLabel } from "@/components/ui/stable-label";
 import { useNavigate } from "react-router-dom";
-import { m, useReducedMotion } from "framer-motion";
+import { m } from "framer-motion";
+import { enterAt } from "@/lib/ease";
 import { useFriends } from "@/hooks/useFriends";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,12 +23,10 @@ import {
 import { formatCount } from "@/lib/utils";
 import { Delete02Icon, UserIcon, StarIcon, GameController01Icon } from "hugeicons-react";
 
-function FriendsHeader({ reduceMotion }) {
+function FriendsHeader() {
   return (
     <m.div
-      initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25, delay: 0.06 }}
+      {...enterAt(0)}
       className="border-b border-border/70 pb-5"
     >
       <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground">Friends</p>
@@ -40,7 +39,6 @@ function FriendsHeader({ reduceMotion }) {
 }
 
 function AddFriendCard({
-  reduceMotion,
   username,
   setUsername,
   debouncedSendFriendRequest,
@@ -51,9 +49,7 @@ function AddFriendCard({
 }) {
   return (
     <m.div
-      initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: 0.12 }}
+      {...enterAt(1)}
     >
       <Card>
         <CardHeader>
@@ -135,7 +131,6 @@ function AddFriendCard({
 }
 
 function NotificationsCard({
-  reduceMotion,
   feedback,
   incomingRequests,
   roomInvites,
@@ -144,9 +139,7 @@ function NotificationsCard({
 }) {
   return (
     <m.div
-      initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: 0.18 }}
+      {...enterAt(2)}
     >
       {feedback ? (
         <p className="rounded-md border border-border/70 bg-card/40 px-3 py-2 text-sm text-muted-foreground">
@@ -224,12 +217,10 @@ function ListLoading({ className = "", wrapsOnPhone = false }) {
   );
 }
 
-function RequestsGrid({ reduceMotion, loading, incomingRequests, outgoingRequests, respondToRequest }) {
+function RequestsGrid({ loading, incomingRequests, outgoingRequests, respondToRequest }) {
   return (
     <m.div
-      initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: 0.24 }}
+      {...enterAt(3)}
       className="grid gap-4 lg:grid-cols-2"
     >
       <Card>
@@ -308,12 +299,10 @@ function RequestsGrid({ reduceMotion, loading, incomingRequests, outgoingRequest
   );
 }
 
-function FriendsList({ reduceMotion, loading, friends, removeFriend }) {
+function FriendsList({ loading, friends, removeFriend }) {
   return (
     <m.div
-      initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: 0.3 }}
+      {...enterAt(4)}
     >
       <Card className="flex-1">
         <CardHeader className="pb-4">
@@ -404,7 +393,6 @@ function FriendsList({ reduceMotion, loading, friends, removeFriend }) {
 export default function Friends() {
   const { state: { currentUser } } = useAuth();
   const navigate = useNavigate();
-  const reduceMotion = useReducedMotion();
 
   const {
     loading,
@@ -435,15 +423,11 @@ export default function Friends() {
   });
 
   return (
-    <m.div
-      initial={{ opacity: 0, y: reduceMotion ? 0 : -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35 }}
+    <div
       className="flex h-full flex-col gap-5"
     >
-      <FriendsHeader reduceMotion={reduceMotion} />
+      <FriendsHeader />
       <AddFriendCard
-        reduceMotion={reduceMotion}
         username={username}
         setUsername={setUsername}
         debouncedSendFriendRequest={debouncedSendFriendRequest}
@@ -453,7 +437,6 @@ export default function Friends() {
         sendFriendRequest={sendFriendRequest}
       />
       <NotificationsCard
-        reduceMotion={reduceMotion}
         feedback={feedback}
         incomingRequests={incomingRequests}
         roomInvites={roomInvites}
@@ -461,13 +444,12 @@ export default function Friends() {
         respondToRoomInvite={respondToRoomInvite}
       />
       <RequestsGrid
-        reduceMotion={reduceMotion}
         loading={loading}
         incomingRequests={incomingRequests}
         outgoingRequests={outgoingRequests}
         respondToRequest={respondToRequest}
       />
-      <FriendsList reduceMotion={reduceMotion} loading={loading} friends={friends} removeFriend={removeFriend} />
-    </m.div>
+      <FriendsList loading={loading} friends={friends} removeFriend={removeFriend} />
+    </div>
   );
 }

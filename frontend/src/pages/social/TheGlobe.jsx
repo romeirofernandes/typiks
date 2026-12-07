@@ -16,7 +16,8 @@ import {
 } from "d3";
 import { feature } from "topojson-client";
 import { useQuery } from "@tanstack/react-query";
-import { m, useReducedMotion } from "framer-motion";
+import { m } from "framer-motion";
+import { enterAt } from "@/lib/ease";
 
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -903,7 +904,6 @@ export function GlobeToMapTransform() {
     handleZoomIn,
     handleZoomOut,
   } = useGlobeTransform();
-  const reduceMotion = useReducedMotion();
   const cardRef = useRef(null);
   const [cardWidth, setCardWidth] = useState(0);
 
@@ -920,9 +920,7 @@ export function GlobeToMapTransform() {
   return (
     <div className="flex h-full min-w-0 flex-col gap-4">
       <m.header
-        initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.25, delay: 0.06 }}
+        {...enterAt(0)}
         className="border-b border-border/70 pb-4"
       >
         <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground">
@@ -935,7 +933,7 @@ export function GlobeToMapTransform() {
         ref={cardRef}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.35 }}
+        transition={enterAt(1).transition}
         className="relative isolate flex w-full min-h-[300px] flex-1 items-center justify-center overflow-hidden rounded-md border border-border/70 bg-card"
       >
         <GlobeBackground isDark={isDark} />
@@ -965,9 +963,7 @@ export function GlobeToMapTransform() {
       </m.div>
 
       <m.section
-        initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, delay: 0.12 }}
+        {...enterAt(2)}
         className="space-y-4"
       >
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
