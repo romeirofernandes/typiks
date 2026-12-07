@@ -63,7 +63,7 @@ function ProfileIdentitySection({
       initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: 0.12 }}
-      className="grid gap-4 sm:grid-cols-2"
+      className="grid grid-cols-1 gap-4 sm:grid-cols-2"
     >
       <div className="rounded-lg border border-border/70 bg-background/40 p-3">
         <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground">
@@ -93,8 +93,8 @@ function ProfileIdentitySection({
         <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground">
           Email
         </p>
-        <div className="mt-1 flex items-center justify-between gap-3">
-          <p className="break-all text-sm text-foreground">
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
+          <p className="min-w-0 text-sm text-foreground wrap-anywhere">
             {currentUser?.email || "No email available"}
           </p>
           {!currentUser?.email ? (
@@ -202,7 +202,7 @@ function ProfileLocationSection({
       initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: 0.24 }}
-      className="grid items-stretch gap-6 xl:grid-cols-[minmax(290px,360px)_minmax(0,1fr)]"
+      className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-[minmax(290px,360px)_minmax(0,1fr)]"
     >
       <div className="h-full space-y-5 rounded-lg border border-border/70 bg-background/40 p-4">
         <div>
