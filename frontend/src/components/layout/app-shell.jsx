@@ -156,6 +156,16 @@ export default function AppShell() {
   const location = useLocation();
   const visualViewportHeight = useVisualViewportHeight();
 
+  // the shell is sized to the visual viewport, so when the phone keyboard opens
+  // the page shrinks under a focused field instead of the browser scrolling to
+  // it. bring the field (the typing input mid-race) back into the visible area.
+  useEffect(() => {
+    const field = document.activeElement;
+    if (!field?.matches?.("input, textarea") || !field.closest("main")) return;
+    if (!window.matchMedia("(pointer: coarse)").matches) return;
+    field.scrollIntoView({ block: "center" });
+  }, [visualViewportHeight]);
+
   const [expanded, setExpanded] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isAvatarPreviewOpen, setIsAvatarPreviewOpen] = useState(false);
