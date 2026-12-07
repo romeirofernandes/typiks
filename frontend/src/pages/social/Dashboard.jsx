@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useStats } from "@/hooks/useStats";
 import { useActivity } from "@/hooks/useActivity";
 import { Button } from "@/components/ui/button";
+import { TextSkeleton } from "@/components/ui/skeleton";
 import { useNavigate } from "react-router-dom";
 import { TypeGraph } from "@/components/charts/TypeGraph";
 import { RatingGrowthChart } from "@/components/charts/RatingGrowthChart";
@@ -16,7 +17,6 @@ import {
   getDashboardUsername,
   getGreeting,
 } from "./dashboard/dashboard-utils";
-import { DashboardSkeleton } from "./dashboard/DashboardSkeleton";
 import {
   ModeRatingsCard,
   QuickStatCard,
@@ -32,8 +32,7 @@ export default function Dashboard() {
   const reduceMotion = useReducedMotion();
 
   const { stats: userStats, loading: statsLoading } = useStats();
-  const { activity: activityData, maxCount: maxDailyCount, loading: activityLoading } =
-    useActivity(CONTRIBUTION_DAYS);
+  const { activity: activityData, maxCount: maxDailyCount } = useActivity(CONTRIBUTION_DAYS);
   const [selectedMode, setSelectedMode] = useState(15);
 
   const ratingTrendQuery = useQuery({
@@ -49,17 +48,15 @@ export default function Dashboard() {
 
   const ratingTrend = ratingTrendQuery.data ?? [];
   const typeGraphDays = Math.max(28, CONTRIBUTION_DAYS - TYPEGRAPH_REDUCED_DAYS);
-  const loading = statsLoading || activityLoading || ratingTrendQuery.isPending;
+  // The real layout renders straight away; only values wait for data, so
+  // nothing moves when it lands (and refetches never swap the page out).
+  const statsPending = statsLoading && userStats === undefined;
 
   const greeting = getGreeting();
   const username = getDashboardUsername(userStats, currentUser);
   const quickStats = buildQuickStats(userStats);
 
   const modeRows = useMemo(() => buildModeRows(userStats), [userStats]);
-
-  if (loading) {
-    return <DashboardSkeleton />;
-  }
 
   return (
     <m.div
@@ -75,7 +72,9 @@ export default function Dashboard() {
         className="border-b border-border/70 pb-4"
       >
         <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground">Dashboard</p>
-        <h1 className="mt-2 text-2xl font-semibold wrap-anywhere sm:text-3xl">{greeting}, {username}</h1>
+        <h1 className="mt-2 text-2xl font-semibold wrap-anywhere sm:text-3xl">{greeting},{" "}
+          {statsPending && !currentUser?.displayName ? <TextSkeleton className="w-40" /> : username}
+        </h1>
       </m.header>
 
       <m.section
@@ -96,7 +95,7 @@ export default function Dashboard() {
         className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
       >
         {quickStats.map((stat) => (
-          <QuickStatCard key={stat.label} stat={stat} />
+          <QuickStatCard key={stat.label} stat={stat} loading={statsPending} />
         ))}
       </m.section>
 
@@ -106,7 +105,7 @@ export default function Dashboard() {
         transition={{ duration: 0.3, delay: 0.24 }}
         className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1.95fr)]"
       >
-        <ModeRatingsCard modeRows={modeRows} />
+        <ModeRatingsCard modeRows={modeRows} loading={statsPending} />
 
         <TypeGraph
           title="Type Graph"
@@ -124,7 +123,7 @@ export default function Dashboard() {
       >
         <RatingGrowthHeader selectedMode={selectedMode} onSelectedModeChange={setSelectedMode} />
 
-        <RatingGrowthChart points={ratingTrend} />
+        <RatingGrowthChart points={ratingTrend} loading={ratingTrendQuery.isPending} />
       </m.section>
     </m.div>
   );

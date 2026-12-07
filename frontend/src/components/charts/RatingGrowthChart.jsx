@@ -25,7 +25,7 @@ function CustomTooltip({ point }) {
   );
 }
 
-export function RatingGrowthChart({ points }) {
+export function RatingGrowthChart({ points, loading = false }) {
   const chartData = useMemo(
     () =>
       points.map((point, index) => ({
@@ -44,10 +44,12 @@ export function RatingGrowthChart({ points }) {
   );
 
   // A line needs two points; one game would render an empty plot
-  if (chartData.length < 2) {
+  if (loading || chartData.length < 2) {
     return (
       <div className="flex min-h-56 items-center justify-center rounded-md border border-border/60 bg-background/50 px-4 text-center text-sm text-muted-foreground xl:h-full xl:min-h-0 xl:flex-1">
-        {chartData.length
+        {loading
+          ? null
+          : chartData.length
           ? `One game so far (${chartData[0].rating}). Play another in this mode to see a trend.`
           : "Play games in selected mode to generate trend."}
       </div>
