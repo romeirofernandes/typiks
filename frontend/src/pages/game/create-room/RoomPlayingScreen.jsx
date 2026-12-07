@@ -25,7 +25,7 @@ function PlayerScoreCards({
         <CardContent>
           <div className="font-sans text-3xl font-bold text-primary">{myProgress.score}</div>
           <div className="font-mono text-xs text-muted-foreground">
-            Word {(switcherTurn ? myTeamTurnState?.currentWordIndex : myProgress.currentWordIndex) + 1} / {wordCount}
+            Word {(switcherTurn ? myTeamTurnState?.currentWordIndex ?? 0 : myProgress.currentWordIndex) + 1} / {wordCount}
           </div>
         </CardContent>
       </Card>
