@@ -94,7 +94,7 @@ export default function Dashboard() {
         initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, delay: 0.18 }}
-        className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+        className="grid gap-3 min-[360px]:grid-cols-2 xl:grid-cols-4"
       >
         {quickStats.map((stat) => (
           <QuickStatCard key={stat.label} stat={stat} loading={statsPending} />
