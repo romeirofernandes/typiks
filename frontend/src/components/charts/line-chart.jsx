@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { ChartProvider } from "./chart-provider";
 import { Line } from "./line";
@@ -284,11 +285,14 @@ export function LineChart({
   xDataKey = "date",
   xScaleType = "time",
   margin: marginProp,
-  animationDuration = 1100,
+  animationDuration = 700,
   aspectRatio = "2 / 1",
   className = "",
   children,
 }) {
+  // the line draws itself in, which is pure movement: reduced motion shows it whole
+  const reduceMotion = useReducedMotion();
+  const drawDuration = reduceMotion ? 0 : animationDuration;
   const containerRef = useRef(null);
   const margin = { ...DEFAULT_MARGIN, ...marginProp };
 
@@ -301,7 +305,7 @@ export function LineChart({
       <ParentSize debounceTime={10}>
         {({ width, height }) => (
           <ChartInner
-            animationDuration={animationDuration}
+            animationDuration={drawDuration}
             containerRef={containerRef}
             data={data}
             height={height}

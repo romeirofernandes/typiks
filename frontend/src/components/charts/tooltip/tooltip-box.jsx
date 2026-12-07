@@ -2,6 +2,7 @@ import { createPortal } from "react-dom";
 import { m, useSpring } from "framer-motion";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { EASE_OUT } from "@/lib/ease";
 
 // Spring config for smooth tooltip movement
 const springConfig = { stiffness: 100, damping: 20 };
@@ -103,15 +104,16 @@ export function TooltipBox({
     exit={{ opacity: 0 }}
     initial={{ opacity: 0 }}
     ref={tooltipRef}
-    style={{ left: finalLeft, top: finalTop }}
+    // springs drive transform, not left/top, so following the pointer never relayouts
+    style={{ left: 0, top: 0, x: finalLeft, y: finalTop }}
     transition={{ duration: 0.1 }}>
     <m.div
       animate={{ scale: 1, opacity: 1, x: 0 }}
       className="min-w-[140px] overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-lg backdrop-blur-md"
-      initial={{ scale: 0.85, opacity: 0, x: isFlipped ? 20 : -20 }}
+      initial={{ scale: 0.96, opacity: 0, x: isFlipped ? 8 : -8 }}
       key={flipKey}
       style={{ transformOrigin }}
-      transition={{ type: "spring", stiffness: 300, damping: 25 }}>
+      transition={{ duration: 0.15, ease: EASE_OUT }}>
       {children}
     </m.div>
   </m.div>, container);
