@@ -1,7 +1,6 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { sendPasswordResetEmail } from "firebase/auth";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft01Icon, Moon02Icon, Sun03Icon } from "hugeicons-react";
 import { auth } from "@/firebase";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,12 +13,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
-import { useTheme } from "@/hooks/useTheme";
-import BackgroundGrid from "@/components/landing/BackgroundGrid";
+import AuthPageLayout from "@/components/layout/auth-page-layout";
 
 const ForgotPassword = () => {
   const navigate = useNavigate();
-  const { theme, toggleTheme } = useTheme();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -52,30 +49,7 @@ const ForgotPassword = () => {
   };
 
   return (
-    <BackgroundGrid>
-      <div className="relative text-foreground">
-        <div className="absolute top-0 left-0 right-0 p-6 flex justify-between items-center z-10 w-full max-w-7xl mx-auto">
-          <Button
-            onClick={() => navigate(-1)}
-            variant="secondary"
-            aria-label="Go back"
-          >
-            <ArrowLeft01Icon size={18} />
-          </Button>
-          <Button
-            onClick={toggleTheme}
-            aria-label="toggle theme"
-            variant="default"
-          >
-            {theme === "light" ? (
-              <Moon02Icon size={18} />
-            ) : (
-              <Sun03Icon size={18} />
-            )}
-          </Button>
-        </div>
-        <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10 pt-20">
-          <div className="w-full max-w-sm">
+    <AuthPageLayout backTo={-1}>
             <Card>
               <CardHeader>
                 <CardTitle>Forgot your password?</CardTitle>
@@ -138,10 +112,7 @@ const ForgotPassword = () => {
                 )}
               </CardContent>
             </Card>
-          </div>
-        </div>
-      </div>
-    </BackgroundGrid>
+    </AuthPageLayout>
   );
 };
 
