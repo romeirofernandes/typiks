@@ -47,8 +47,9 @@ function navButtonClassName({ expanded, active, muted, highlight }) {
   return cn(
     "h-11 border border-transparent transition-colors",
     expanded ? "w-full justify-start px-3" : "size-11 justify-center",
-    !active && "hover:border-border/70",
-    active && "hover:bg-transparent hover:text-foreground",
+    // The shared pill behind the list is the hover/active state; the button's
+    // own ghost hover would paint over it.
+    "hover:bg-transparent dark:hover:bg-transparent hover:text-foreground",
     muted && "pointer-events-none opacity-55 saturate-0",
     highlight && !muted && "bg-primary/40 text-foreground hover:bg-primary/50 dark:bg-primary/30 dark:hover:bg-primary/40"
   );
