@@ -7,8 +7,9 @@ import { useProvisionUser } from "@/lib/users-api";
 import { fetchRoomStatus, sanitizeRoomCode } from "@/lib/links";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { ArrowLeft01Icon, PlayCircleIcon } from "hugeicons-react";
-import BackgroundGrid from "@/components/landing/BackgroundGrid";
+import { PlayCircleIcon } from "hugeicons-react";
+import { StableLabel } from "@/components/ui/stable-label";
+import AuthPageLayout from "@/components/layout/auth-page-layout";
 
 const STATUS_LOADING = "loading";
 const STATUS_READY = "ready";
@@ -86,16 +87,8 @@ export default function JoinLink() {
   }
 
   return (
-    <BackgroundGrid>
-      <div className="relative text-foreground">
-        <div className="absolute left-0 right-0 top-0 z-10 mx-auto flex w-full max-w-7xl items-center justify-between p-6">
-          <Button onClick={() => navigate("/")} variant="secondary" aria-label="Go back">
-            <ArrowLeft01Icon size={18} />
-          </Button>
-        </div>
-
-        <div className="flex min-h-svh w-full items-center justify-center p-6 pt-20 md:p-10">
-          <div className="w-full max-w-md">
+    <AuthPageLayout backTo="/">
+          <div className="w-full">
             {status === STATUS_LOADING && isValidCode && (
               <RoomDetailCard code={roomCode} loading title="Joining room">
                 <div className="flex justify-center py-4">
@@ -141,12 +134,13 @@ export default function JoinLink() {
                     onClick={joinAsGuest}
                     disabled={joining}
                   >
-                    {joining ? (
-                      <Spinner className="size-4" />
-                    ) : (
-                      <PlayCircleIcon size={18} />
-                    )}
-                    {joining ? "Joining room..." : "Join as guest"}
+                    <StableLabel
+                      active={joining ? 1 : 0}
+                      labels={[
+                        <><PlayCircleIcon size={18} /> Join as guest</>,
+                        <><Spinner className="size-4" /> Joining room...</>,
+                      ]}
+                    />
                   </Button>
                   <Button
                     variant="outline"
@@ -166,27 +160,26 @@ export default function JoinLink() {
             )}
 
           </div>
-        </div>
-      </div>
-    </BackgroundGrid>
+    </AuthPageLayout>
   );
 }
 
 function RoomDetailCard({ code, title, loading = false, children }) {
   return (
-    <div className="rounded-lg border border-border/70 bg-card/60 p-6 text-center shadow-sm backdrop-blur">
+    <div className="overflow-hidden rounded-md border border-border bg-card">
       {code ? (
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-          Room {code}
-        </p>
+        <div className="border-b border-border px-6 py-5 text-center">
+          <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Room code</p>
+          <p className="mt-1 font-mono text-3xl font-semibold tracking-[0.3em] wrap-anywhere">{code}</p>
+        </div>
       ) : null}
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight">{title}</h1>
-      <div className="mt-4">{children}</div>
-      {loading ? (
-        <p className="mt-3 text-xs text-muted-foreground">
-          Room is live — getting you in…
-        </p>
-      ) : null}
+      <div className="p-6 text-center">
+        <h1 className="font-sans text-xl font-semibold">{title}</h1>
+        <div className="mt-4">{children}</div>
+        {loading ? (
+          <p className="mt-3 text-xs text-muted-foreground">Room is live, getting you in…</p>
+        ) : null}
+      </div>
     </div>
   );
 }
