@@ -59,7 +59,10 @@ export function SharedLayoutBg({
           <div
             key={key}
             className="relative"
-            onMouseEnter={() => {
+            onPointerEnter={(event) => {
+              // a tap fires enter but never leave, which would park the
+              // pill on whatever got touched; only a real mouse follows
+              if (event.pointerType !== "mouse") return;
               hovering.current = true;
               setHoverKey(key);
             }}
