@@ -5,11 +5,11 @@ import { enterAt } from "@/lib/ease";
 import { useAuth } from "@/hooks/useAuth";
 import { useStats } from "@/hooks/useStats";
 import { useActivity } from "@/hooks/useActivity";
-import { Button } from "@/components/ui/button";
 import { TextSkeleton } from "@/components/ui/skeleton";
 import { useNavigate } from "react-router-dom";
 import { TypeGraph } from "@/components/charts/TypeGraph";
 import { RatingGrowthChart } from "@/components/charts/RatingGrowthChart";
+import { PageHeader } from "@/components/layout/page-header";
 import { apiFetch } from "@/lib/api-client";
 import { userKeys } from "@/lib/query-keys";
 import {
@@ -20,12 +20,13 @@ import {
 } from "./dashboard/dashboard-utils";
 import {
   ModeRatingsCard,
-  QuickStatCard,
+  PlayLauncher,
+  RankedHero,
   RatingGrowthHeader,
+  StatStrip,
 } from "./dashboard/DashboardSections";
 
 const CONTRIBUTION_DAYS = 364; // 52 columns x 7 rows
-const TYPEGRAPH_REDUCED_DAYS = 0;
 
 export default function Dashboard() {
   const { state: { currentUser } } = useAuth();
@@ -49,7 +50,6 @@ export default function Dashboard() {
   });
 
   const ratingTrend = ratingTrendQuery.data ?? [];
-  const typeGraphDays = Math.max(28, CONTRIBUTION_DAYS - TYPEGRAPH_REDUCED_DAYS);
   // The real layout renders straight away; only values wait for data, so
   // nothing moves when it lands (and refetches never swap the page out).
   const statsPending = statsLoading && userStats === undefined;
@@ -57,44 +57,37 @@ export default function Dashboard() {
   const greeting = getGreeting();
   const username = getDashboardUsername(userStats, currentUser);
   const quickStats = buildQuickStats(userStats);
+  const rating = Number(userStats?.rating) || 800;
 
   const modeRows = useMemo(() => buildModeRows(userStats), [userStats]);
 
   return (
-    <div
-      className="flex min-h-full min-w-0 flex-col gap-4 xl:h-full"
-    >
-      <m.header
-        {...enterAt(0)}
-        className="border-b border-border/70 pb-4"
-      >
-        <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground">Dashboard</p>
-        <h1 className="mt-2 text-2xl font-semibold wrap-anywhere sm:text-3xl">{greeting},{" "}
-          {statsPending && !currentUser?.displayName ? <TextSkeleton className="w-40" /> : username}
-        </h1>
-      </m.header>
+    <div className="flex min-h-full min-w-0 flex-col gap-4">
+      <PageHeader
+        eyebrow="Dashboard"
+        title={
+          <>
+            {greeting},{" "}
+            {statsPending && !currentUser?.displayName ? <TextSkeleton className="w-40" /> : username}
+          </>
+        }
+      />
 
       <m.section
         {...enterAt(1)}
-        className="grid gap-3 md:grid-cols-3"
+        className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]"
       >
-        <Button className="h-14 text-sm sm:h-16 sm:text-base" onClick={() => navigate("/start-game")}>Start Ranked Match</Button>
-        <Button variant="outline" className="h-14 text-sm sm:h-16 sm:text-base" onClick={() => navigate("/create-room")}>Create Friendly Room</Button>
-        <Button variant="secondary" className="h-14 text-sm sm:h-16 sm:text-base" onClick={() => navigate("/leaderboard")}>Open Leaderboard</Button>
+        <RankedHero rating={rating} loading={statsPending} onPlay={() => navigate("/start-game")} />
+        <PlayLauncher onNavigate={navigate} />
       </m.section>
 
-      <m.section
-        {...enterAt(2)}
-        className="grid gap-3 min-[360px]:grid-cols-2 xl:grid-cols-4"
-      >
-        {quickStats.map((stat) => (
-          <QuickStatCard key={stat.label} stat={stat} loading={statsPending} />
-        ))}
+      <m.section {...enterAt(2)}>
+        <StatStrip stats={quickStats} loading={statsPending} />
       </m.section>
 
       <m.section
         {...enterAt(3)}
-        className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1.95fr)]"
+        className="grid min-w-0 grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
       >
         <ModeRatingsCard modeRows={modeRows} loading={statsPending} />
 
@@ -102,13 +95,13 @@ export default function Dashboard() {
           title="Type Graph"
           activityData={activityData}
           maxDailyCount={maxDailyCount}
-          days={typeGraphDays}
+          days={CONTRIBUTION_DAYS}
         />
       </m.section>
 
       <m.section
         {...enterAt(4)}
-        className="flex min-w-0 flex-1 flex-col rounded-md border border-border/70 bg-card/30 p-3 sm:p-4 xl:min-h-0"
+        className="flex min-h-80 min-w-0 flex-1 flex-col rounded-md border border-border/70 bg-card/30 p-3 sm:p-4"
       >
         <RatingGrowthHeader selectedMode={selectedMode} onSelectedModeChange={setSelectedMode} />
 
