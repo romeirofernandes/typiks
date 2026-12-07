@@ -310,7 +310,7 @@ export default function AppShell() {
               >
                 {/* stable gutter: with classic scrollbars (windows, "always show" on mac)
                     content doesn't reflow sideways when a page grows tall enough to scroll */}
-                <div className="h-full min-w-0 overflow-y-auto pr-1 [scrollbar-gutter:stable]">
+                <div className="h-full min-w-0 overflow-y-auto overscroll-y-contain pr-1 [scrollbar-gutter:stable]">
                   <Outlet />
                 </div>
               </main>

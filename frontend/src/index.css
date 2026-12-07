@@ -75,6 +75,34 @@ button {
     cursor: pointer;
 }
 
+/* phone baseline: no gray tap flash (buttons bring their own :active), no
+   landscape font inflation, no pull-to-refresh / page rubber-band behind the
+   app's own scrollers. form controls follow the app theme, not the OS. */
+html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    color-scheme: light;
+}
+html.dark {
+    color-scheme: dark;
+}
+html, body {
+    overscroll-behavior: none;
+}
+
+/* controls fire click without the double-tap-zoom wait, and a long press
+   doesn't select their label or pop the link callout. content text stays
+   selectable. */
+button, a, [role="button"], [role="tab"], [role="switch"], [role="combobox"], label {
+    touch-action: manipulation;
+}
+button, [role="button"], [role="tab"], [role="switch"] {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
 @theme inline {
     --radius-sm: calc(var(--radius) - 4px);
     --radius-md: calc(var(--radius) - 2px);
@@ -420,14 +448,23 @@ button {
     mask-composite: exclude;
   }
 
-  .typiks-glow-card:hover::before,
   .typiks-glow-card:focus-within::before {
     opacity: var(--glow-bg-opacity, 0.16);
   }
 
-  .typiks-glow-card:hover::after,
   .typiks-glow-card:focus-within::after {
     opacity: var(--glow-border-opacity, 0.65);
+  }
+
+  /* a tap fakes :hover and leaves it on; only real pointers get the glow */
+  @media (hover: hover) and (pointer: fine) {
+    .typiks-glow-card:hover::before {
+      opacity: var(--glow-bg-opacity, 0.16);
+    }
+
+    .typiks-glow-card:hover::after {
+      opacity: var(--glow-border-opacity, 0.65);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
