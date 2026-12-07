@@ -302,7 +302,13 @@ function userDetailFor(mode, real) {
   return { ...real, user: { ...user, username: SELF_NAME, country: LONGEST_COUNTRY, gamesPlayed: 128402, rating: 3104, nextWordCondition: "manual" } };
 }
 
+// The globe reads markerCountries (countries with >= minUsers players)
 function globeFor(mode, real) {
+  const out = globeCountriesFor(mode, real);
+  return { ...out, markerCountries: out.countries.filter((c) => c.userCount >= 1) };
+}
+
+function globeCountriesFor(mode, real) {
   const countries = Array.isArray(real?.countries) ? real.countries : [];
   if (mode === "empty") {
     return { ...real, countries: countries.map((c) => ({ ...c, avgRating: null, avgWinRate: null, mostPlayedMode: null, userCount: 0 })) };
