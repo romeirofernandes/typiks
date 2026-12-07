@@ -1020,6 +1020,8 @@ function GamePlayingState({
             spellCheck={false}
             inputMode="text"
             enterKeyHint="go"
+            // ios only raises the keyboard from a tap, not the post-countdown focus()
+            placeholder={isCoarsePointer ? "tap here to type" : undefined}
           />
           {/* Click area to refocus */}
           <div
