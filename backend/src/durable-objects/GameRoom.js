@@ -9,6 +9,11 @@ export const DEFAULT_MODE_SECONDS = 60;
 export const ALLOWED_MODE_SECONDS = new Set([15, 30, 60]);
 
 const MAX_PLAYER_INPUT_LENGTH = 32;
+// Anti-bot pacing: ~360 WPM sustained is beyond any human, so words that
+// arrive faster than this since round start are dropped. The grace covers
+// the first word and network jitter.
+const MAX_CHARS_PER_SECOND = 30;
+const PACING_GRACE_MS = 1000;
 const REMATCH_RESPONSE_WINDOW_MS = 10_000;
 const MATCH_WAIT_TIMEOUT_MS = 20_000;
 const ROOM_STATE_KEY = 'roomState';
@@ -879,6 +884,7 @@ export class GameRoom extends WSCoordinator {
 		}
 
 		if (normalizedInput === currentWord.toLowerCase()) {
+			if (this.isTypingTooFast(game, player)) return;
 			player.score++;
 			player.currentWordIndex++;
 
@@ -905,6 +911,16 @@ export class GameRoom extends WSCoordinator {
 				type: 'WRONG_WORD',
 			});
 		}
+	}
+
+	isTypingTooFast(game, player) {
+		if (!game.startTime) return false;
+		let chars = 0;
+		for (let i = 0; i <= player.currentWordIndex; i++) {
+			chars += (game.words[i]?.length ?? 0) + 1; // +1 for the space
+		}
+		const minElapsedMs = (chars / MAX_CHARS_PER_SECOND) * 1000 - PACING_GRACE_MS;
+		return Date.now() - game.startTime < minElapsedMs;
 	}
 
 	async endGame(gameId, reason = 'timeout', options = {}) {
