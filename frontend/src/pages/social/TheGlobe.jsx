@@ -1,4 +1,5 @@
 "use client";
+import { StableLabel } from "@/components/ui/stable-label";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -844,11 +845,10 @@ function GlobeControls({
         disabled={isAnimating}
         className="flex-1 cursor-pointer rounded px-2.5 text-xs sm:flex-none sm:min-w-[120px] sm:px-4 sm:text-sm"
       >
-        {isAnimating
-          ? "Animating..."
-          : progress[0] === 0
-            ? "Unroll Globe"
-            : "Roll to Globe"}
+        <StableLabel
+          active={isAnimating ? 2 : progress[0] === 0 ? 0 : 1}
+          labels={["Unroll Globe", "Roll to Globe", "Animating..."]}
+        />
       </Button>
       <Button
         onClick={onZoomIn}
