@@ -2,6 +2,7 @@ import { WSCoordinator } from './WSCoordinator.js';
 
 const PRESENCE_TIMEOUT_MS = 45_000;
 const ALARM_INTERVAL_MS = 15_000;
+const MAX_PRESENCE_SUBSCRIPTIONS = 500;
 
 export class PresenceHub extends WSCoordinator {
 	constructor(controller, env) {
@@ -142,10 +143,14 @@ export class PresenceHub extends WSCoordinator {
 
 			case 'SUBSCRIBE': {
 				const userIds = Array.isArray(payload?.userIds)
-					? payload.userIds.filter((id) => typeof id === 'string' && id.length > 0)
+					? payload.userIds
+							.filter((id) => typeof id === 'string' && id.length > 0)
+							.slice(0, MAX_PRESENCE_SUBSCRIPTIONS)
 					: [];
 				this.sessionSubscriptions.set(sessionId, new Set(userIds));
-				this.sendSnapshotToSession(sessionId);
+				// Subscriptions sent before AUTH resolves are kept; the snapshot
+				// goes out once the session is authenticated.
+				if (session.userId) this.sendSnapshotToSession(sessionId);
 				break;
 			}
 
@@ -192,6 +197,7 @@ export class PresenceHub extends WSCoordinator {
 	}
 
 	sendSnapshotToSession(sessionId) {
+		if (!this.sessions.get(sessionId)?.userId) return;
 		const subscriptions = this.sessionSubscriptions.get(sessionId);
 		if (!subscriptions || subscriptions.size === 0) {
 			this.sendToPlayer(sessionId, { type: 'PRESENCE_SNAPSHOT', onlineMap: {} });
@@ -220,6 +226,7 @@ export class PresenceHub extends WSCoordinator {
 		this.onlineStateByUser.set(userId, nextOnline);
 		for (const [sessionId, subscriptions] of this.sessionSubscriptions.entries()) {
 			if (!subscriptions?.has(userId)) continue;
+			if (!this.sessions.get(sessionId)?.userId) continue;
 			this.sendToPlayer(sessionId, {
 				type: 'PRESENCE_UPDATE',
 				userId,
