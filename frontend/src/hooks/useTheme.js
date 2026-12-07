@@ -30,7 +30,9 @@ export function useTheme() {
       });
     };
 
-    if (!document.startViewTransition) {
+    // the diagonal wipe is pure movement, reduced motion just swaps
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || reduce) {
       switchTheme();
       return;
     }
