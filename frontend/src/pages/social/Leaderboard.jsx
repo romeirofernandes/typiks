@@ -172,8 +172,12 @@ const Leaderboard = () => {
                   initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.25, delay: index * 0.04 }}
-                  className={`relative overflow-hidden rounded-md border border-border/70 bg-card p-3 shadow-sm ${
-                    player.rank === 1 ? "sm:min-h-[180px]" : player.rank === 2 ? "sm:min-h-[150px]" : "sm:min-h-[120px]"
+                  className={`relative overflow-hidden rounded-md border border-border/70 bg-card p-3 shadow-sm sm:row-start-1 ${
+                    player.rank === 1
+                      ? "sm:col-start-2 sm:min-h-[180px]"
+                      : player.rank === 2
+                        ? "sm:col-start-1 sm:min-h-[150px]"
+                        : "sm:col-start-3 sm:min-h-[120px]"
                   }`}
                 >
                   <div className={`absolute inset-x-0 bottom-0 h-2 ${
