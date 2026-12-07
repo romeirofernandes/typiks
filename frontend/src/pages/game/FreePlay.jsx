@@ -393,6 +393,8 @@ function FreePlayPlayingScreen({
   liveWpm,
   liveAccuracy,
   progress,
+  onRestart,
+  onGoToSetup,
 }) {
   return (
     <m.div
@@ -456,6 +458,8 @@ function FreePlayPlayingScreen({
                 spellCheck={false}
                 inputMode="text"
                 enterKeyHint="go"
+                // ios only raises the keyboard from a tap, not the post-countdown focus()
+                placeholder={isCoarsePointer ? "tap here to type" : undefined}
                 className={
                   isCoarsePointer
                     ? "mt-4 h-11 w-full rounded-md border border-border/70 bg-background px-3 text-base"
@@ -488,9 +492,18 @@ function FreePlayPlayingScreen({
             />
           </div>
         </div>
-        <p className="text-center font-mono text-xs text-muted-foreground">
+        <p className="text-center font-mono text-xs text-muted-foreground pointer-coarse:hidden">
           Tab + Enter restart · Double Esc back to setup
         </p>
+        {/* touch screens have no tab/esc, so the shortcuts become buttons */}
+        <div className="hidden justify-center gap-2 pointer-coarse:flex">
+          <Button type="button" variant="ghost" size="sm" onClick={onRestart} className="font-mono text-xs text-muted-foreground">
+            Restart
+          </Button>
+          <Button type="button" variant="ghost" size="sm" onClick={onGoToSetup} className="font-mono text-xs text-muted-foreground">
+            Back to setup
+          </Button>
+        </div>
       </div>
     </m.div>
   );
@@ -536,7 +549,7 @@ function FreePlayResultsScreen({ configLabel, results, samples, onPlayAgain, onG
           <Button variant="outline" onClick={onGoToSetup} className="w-full gap-2">
             <ArrowLeft01Icon className="h-4 w-4" /> Change Mode
           </Button>
-          <p className="text-center font-mono text-xs text-muted-foreground">
+          <p className="text-center font-mono text-xs text-muted-foreground pointer-coarse:hidden">
             Press Enter to play again
           </p>
         </CardContent>
@@ -1137,6 +1150,8 @@ export default function FreePlay() {
             liveWpm={liveWpm}
             liveAccuracy={liveAccuracy}
             progress={progress}
+            onRestart={startSession}
+            onGoToSetup={goToSetup}
           />
         ) : null}
 
