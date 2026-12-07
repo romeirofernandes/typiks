@@ -2,6 +2,7 @@ import { curveNatural } from "@visx/curve";
 import { LinePath } from "@visx/shape";
 
 import { m } from "framer-motion";
+import { HOVER_FADE } from "@/lib/ease";
 import { useCallback, useMemo } from "react";
 import { chartCssVars } from "./chart-context";
 import { useChart } from "./use-chart";
@@ -73,7 +74,7 @@ function HighlightSegment({
         strokeDasharray: animatedDasharray,
         strokeDashoffset: offsetSpring,
       }}
-      transition={{ duration: 0.4, ease: "easeInOut" }} />
+      transition={HOVER_FADE} />
   );
 }
 
@@ -147,7 +148,7 @@ export function Line({
         <m.g
           animate={{ opacity: isHovering && showHighlight ? 0.3 : 1 }}
           initial={{ opacity: 1 }}
-          transition={{ duration: 0.4, ease: "easeInOut" }}>
+          transition={HOVER_FADE}>
           <LinePath
             curve={curve}
             data={data}

@@ -25,3 +25,7 @@ export function enterAt(step = 0) {
     transition: { ...UI_TRANSITION, delay: step * 0.04 },
   };
 }
+
+// Hover-driven fades (chart dimming, axis labels): plain ease, quick, since they
+// fire every time the pointer crosses a chart
+export const HOVER_FADE = { duration: 0.15, ease: [0.25, 0.1, 0.25, 1] };
