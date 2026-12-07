@@ -115,7 +115,7 @@ function SearchableSelect({
       </button>
 
       {open && (
-        <div className="absolute z-50 mt-1 w-full min-w-[8rem] overflow-hidden rounded-md border border-border bg-popover text-popover-foreground shadow-md animate-in fade-in-0 zoom-in-95">
+        <div className="absolute z-50 mt-1 w-full min-w-[8rem] overflow-hidden rounded-md border border-border bg-popover text-popover-foreground shadow-md origin-top animate-in fade-in-0 zoom-in-95 ease-out">
           <div className="border-b border-border p-1">
             <input
               ref={inputRef}
