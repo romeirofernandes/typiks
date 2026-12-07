@@ -125,7 +125,7 @@ function MobileTopBar({
                   plain
                   className="transition-transform duration-200 hover:scale-105"
                 />
-                <span className="ml-2 truncate text-sm font-medium">{username}</span>
+                <span className="ml-2 truncate text-sm font-medium" title={username}>{username}</span>
               </Button>
 
               <Button

@@ -77,11 +77,12 @@ function ProfileIdentitySection({
             expandOnClick
             className="transition-transform duration-200 hover:scale-105"
           />
-          <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
-            <p className="truncate font-sans text-lg font-semibold">{username}</p>
+          <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <p className="min-w-0 font-sans text-lg font-semibold wrap-anywhere">{username}</p>
             <Button
               type="button"
               variant="outline"
+              className="shrink-0"
               onClick={openUsernameDialog}
             >
               Change
