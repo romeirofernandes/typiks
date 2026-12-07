@@ -57,7 +57,7 @@ export function SegmentedControl({
             disabled={disabled}
             onClick={() => onChange(option.value)}
             className={cn(
-              "relative isolate flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-sm px-3 text-sm font-medium outline-none transition-[color,scale] duration-150 ease-out active:scale-[0.97] pointer-coarse:h-11",
+              "relative isolate flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-sm px-2 text-sm sm:px-3 font-medium outline-none transition-[color,scale] duration-150 ease-out active:scale-[0.97] pointer-coarse:h-11",
               "focus-visible:ring-[3px] focus-visible:ring-ring/50",
               selected ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",
               segmentClassName

@@ -1,10 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { StableLabel } from "@/components/ui/stable-label";
 import { m } from "framer-motion";
-import { PROGRESS } from "@/lib/ease";
+import { PROGRESS, enterAt } from "@/lib/ease";
+import { NumberRoll } from "@/components/motion/number-roll";
 import Confetti from "react-confetti";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/layout/page-header";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { SetupField, SetupLayout } from "@/components/game/setup-layout";
 import { Button } from "@/components/ui/button";
 import { useViewport } from "@/hooks/useViewport";
 import { useIsCoarsePointer } from "@/hooks/useIsCoarsePointer";
@@ -27,28 +31,32 @@ const BOT_DIFFICULTIES = {
 
 const MODE_SECONDS = [15, 30, 60];
 
+const wpmRange = (preset) => preset.cpsRange.map((cps) => Math.round((cps * 60) / 5));
+const ART_SPEED = { easy: 0.5, medium: 1, hard: 1.9 };
+
 function BotHeader({ modeSeconds, timeLeft, gameState }) {
   return (
-    <m.div
-      initial={{ opacity: 0, y: -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="flex items-center justify-between border-b border-border/50 pb-2 sm:pb-4"
-    >
-      <div>
-        <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground">Bot Match</p>
-        <h2 className="mt-1 text-xl font-semibold sm:mt-2 sm:text-3xl">Practice Arena</h2>
-        <p className="mt-1 text-sm text-muted-foreground">{modeSeconds}s mode</p>
-      </div>
-
-      {gameState === "playing" ? (
-        <div className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 font-mono text-lg font-bold tabular-nums text-brand">
-          <Clock01Icon className="h-4 w-4" />
-          {timeLeft}
-        </div>
-      ) : null}
-    </m.div>
+    <PageHeader
+      eyebrow="Bot Match"
+      title="Practice Arena"
+      description={gameState === "setup" ? "Race a bot at a pace you pick. Nothing here touches your rating." : `${modeSeconds}s mode`}
+      actions={
+        gameState === "playing" ? (
+          <div className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 font-mono text-lg font-bold tabular-nums text-brand">
+            <Clock01Icon className="h-4 w-4" />
+            {timeLeft}
+          </div>
+        ) : null
+      }
+    />
   );
 }
+
+const TIMER_OPTIONS = MODE_SECONDS.map((mode) => ({ value: mode, label: `${mode}s` }));
+const DIFFICULTY_OPTIONS = Object.values(BOT_DIFFICULTIES).map((preset) => ({
+  value: preset.id,
+  label: preset.label,
+}));
 
 function BotConfigureCard({
   modeSeconds,
@@ -58,64 +66,40 @@ function BotConfigureCard({
   onStart,
   wordBankReady,
 }) {
-  return (
-    <div
-      className="flex h-full min-h-0 flex-1 flex-col gap-4"
-    >
-      <Card className="relative flex-1 overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(-45deg,var(--border)_0_0.9px,transparent_0.9px_12px)] dark:bg-[repeating-linear-gradient(-45deg,#1f1f1f_0_0.9px,transparent_0.9px_12px)]"
-        />
-        <CardHeader className="relative py-2 sm:py-6">
-          <CardTitle className="flex items-center gap-2">
-            <CpuIcon className="h-4 w-4" /> Configure Bot
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="relative flex flex-1 flex-col justify-center gap-4 py-3 sm:gap-8 sm:py-8">
-          <div className="mx-auto flex w-full max-w-sm flex-col gap-3 sm:gap-8">
-            <div className="space-y-2 sm:space-y-3">
-              <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Timer</p>
-              <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-col sm:gap-2.5">
-                {MODE_SECONDS.map((mode) => (
-                  <Button
-                    key={mode}
-                    type="button"
-                    variant={modeSeconds === mode ? "default" : "outline"}
-                    className={`h-10 w-full justify-center px-2 text-sm sm:h-12 sm:justify-start sm:px-4 sm:text-base ${modeSeconds === mode ? "" : "dark:bg-input dark:hover:bg-input hover:scale-[1.02] active:scale-[0.98]"}`}
-                    onClick={() => setModeSeconds(mode)}
-                  >
-                    {mode}s
-                  </Button>
-                ))}
-              </div>
-            </div>
+  const preset = BOT_DIFFICULTIES[difficulty];
+  const [low, high] = wpmRange(preset);
 
-            <div className="space-y-2 sm:space-y-3">
-              <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">Difficulty</p>
-              <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-col sm:gap-2.5">
-                {Object.values(BOT_DIFFICULTIES).map((preset) => (
-                  <Button
-                    key={preset.id}
-                    type="button"
-                    variant={difficulty === preset.id ? "default" : "outline"}
-                    className={`h-10 w-full justify-center px-2 text-sm sm:h-12 sm:justify-start sm:px-4 sm:text-base ${difficulty === preset.id ? "" : "dark:bg-input dark:hover:bg-input hover:scale-[1.02] active:scale-[0.98]"}`}
-                    onClick={() => setDifficulty(preset.id)}
-                  >
-                    {preset.label}
-                  </Button>
-                ))}
-              </div>
+  return (
+    <SetupLayout
+      artText={preset.label.toUpperCase()}
+      artSpeed={ART_SPEED[difficulty]}
+      caption={`you vs bot · ${modeSeconds}s`}
+      footer={
+        <>
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-border bg-border text-sm">
+            <div className="bg-card px-3 py-2">
+              <dt className="text-[11px] uppercase tracking-wider text-muted-foreground">Bot pace</dt>
+              <dd className="mt-0.5 font-semibold tabular-nums">{low}–{high} wpm</dd>
             </div>
-          </div>
-        </CardContent>
-        <div className="relative flex items-center justify-end px-5 pb-3 sm:px-6 sm:pb-6">
-          <Button size="lg" onClick={onStart} disabled={!wordBankReady}>
-            Start Bot Match
+            <div className="bg-card px-3 py-2">
+              <dt className="text-[11px] uppercase tracking-wider text-muted-foreground">Bot accuracy</dt>
+              <dd className="mt-0.5 font-semibold tabular-nums">{Math.round(preset.accuracy * 100)}%</dd>
+            </div>
+          </dl>
+          <Button size="lg" onClick={onStart} disabled={!wordBankReady} className="h-11 w-full gap-2">
+            <CpuIcon className="h-4 w-4" />
+            Start bot match
           </Button>
-        </div>
-      </Card>
-    </div>
+        </>
+      }
+    >
+      <SetupField label="Timer" hint="How long the race runs">
+        <SegmentedControl aria-label="Timer" value={modeSeconds} onChange={setModeSeconds} options={TIMER_OPTIONS} />
+      </SetupField>
+      <SetupField label="Difficulty" hint="How fast the bot types">
+        <SegmentedControl aria-label="Difficulty" value={difficulty} onChange={setDifficulty} options={DIFFICULTY_OPTIONS} />
+      </SetupField>
+    </SetupLayout>
   );
 }
 
@@ -291,38 +275,47 @@ function BotPlayingScreen({
   );
 }
 
+function BotScoreCell({ label, score, winner }) {
+  return (
+    <div className={`min-w-0 px-4 py-4 ${winner ? "bg-primary/10" : "bg-card"}`}>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-medium">{label}</p>
+        {winner ? (
+          <span className="rounded-sm bg-primary px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary-foreground">
+            Winner
+          </span>
+        ) : null}
+      </div>
+      <p className="mt-2 font-sans text-4xl font-semibold leading-none">
+        <NumberRoll value={score} />
+      </p>
+      <p className="mt-1 text-xs text-muted-foreground">words</p>
+    </div>
+  );
+}
+
 function BotResultScreen({ title, myScore, opponentScore, onPlayAgain, onBackToDashboard }) {
   return (
-    <div
-      className="flex flex-1 items-center justify-center py-12"
-    >
-      <Card className="w-full max-w-md overflow-hidden">
-        <CardHeader className="text-center">
-          <CardTitle className="font-sans text-2xl">{title}</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6 py-6">
-          <div className="grid grid-cols-2 gap-4">
-            <div className={`rounded-md p-4 text-center ${myScore >= opponentScore ? "bg-primary/10" : "bg-muted/50"}`}>
-              <p className="font-semibold">You</p>
-              <p className="font-sans text-3xl font-bold">{myScore}</p>
-              {myScore > opponentScore ? <span className="font-mono text-xs text-brand">WINNER</span> : null}
-            </div>
-            <div className={`rounded-md p-4 text-center ${opponentScore >= myScore ? "bg-primary/10" : "bg-muted/50"}`}>
-              <p className="font-semibold">Bot</p>
-              <p className="font-sans text-3xl font-bold">{opponentScore}</p>
-              {opponentScore > myScore ? <span className="font-mono text-xs text-brand">WINNER</span> : null}
-            </div>
-          </div>
-
-          <Button onClick={onPlayAgain} className="w-full gap-2">
-            <ZapIcon className="h-4 w-4" /> Play Again
+    <m.div {...enterAt(1)} className="flex flex-1 items-start justify-center py-2 sm:items-center sm:py-8">
+      <div className="w-full max-w-lg overflow-hidden rounded-md border border-border bg-card">
+        <div className="border-b border-border px-4 py-4 sm:px-5">
+          <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Result</p>
+          <h2 className="mt-1 font-sans text-2xl font-semibold">{title}</h2>
+        </div>
+        <div className="grid grid-cols-2 gap-px bg-border">
+          <BotScoreCell label="You" score={myScore} winner={myScore > opponentScore} />
+          <BotScoreCell label="Bot" score={opponentScore} winner={opponentScore > myScore} />
+        </div>
+        <div className="grid gap-2 border-t border-border p-4 sm:grid-cols-2 sm:p-5">
+          <Button onClick={onPlayAgain} className="h-11 gap-2">
+            <ZapIcon className="h-4 w-4" /> Play again
           </Button>
-          <Button variant="outline" onClick={onBackToDashboard} className="w-full gap-2">
-            <ArrowLeft01Icon className="h-4 w-4" /> Back to Dashboard
+          <Button variant="outline" onClick={onBackToDashboard} className="h-11 gap-2">
+            <ArrowLeft01Icon className="h-4 w-4" /> Dashboard
           </Button>
-        </CardContent>
-      </Card>
-    </div>
+        </div>
+      </div>
+    </m.div>
   );
 }
 
