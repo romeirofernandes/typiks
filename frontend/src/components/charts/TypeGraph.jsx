@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { formatCount, formatCountWithNoun } from "@/lib/utils";
 import {
   Tooltip,
   TooltipContent,
@@ -129,7 +130,7 @@ export function TypeGraph({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{title}</p>
         <p className="text-xs text-muted-foreground tabular-nums">
-          {totalGames} games in last {visibleDays} days
+          {formatCountWithNoun(totalGames, "game")} in last {visibleDays} days
         </p>
       </div>
 
@@ -171,7 +172,7 @@ export function TypeGraph({
         <span className="h-2.5 w-2.5 rounded-[2px] border border-border/50 bg-primary/45" />
         <span className="h-2.5 w-2.5 rounded-[2px] border border-border/50 bg-primary/70" />
         <span className="h-2.5 w-2.5 rounded-[2px] border border-border/50 bg-primary" />
-        <span className="tabular-nums">{resolvedMax || 0}+</span>
+        <span className="tabular-nums">{formatCount(resolvedMax)}+</span>
       </div>
     </div>
   );

@@ -8,6 +8,7 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 import { getTierByRating } from "@/lib/player-meta";
 import { apiFetch } from "@/lib/api-client";
 import { leaderboardKeys } from "@/lib/query-keys";
+import { formatCount, formatPercent } from "@/lib/utils";
 
 function getRankIcon(rank) {
   switch (rank) {
@@ -151,7 +152,7 @@ const Leaderboard = () => {
                         {getRankIcon(player.rank)}
                         <p className="text-sm font-medium">#{player.rank}</p>
                       </div>
-                      <span className="text-xs text-muted-foreground tabular-nums">{player.winRate}% WR</span>
+                      <span className="text-xs text-muted-foreground tabular-nums">{formatPercent(player.winRate)} WR</span>
                     </div>
                     <div className="mt-2 flex items-center gap-2">
                       <UserAvatar username={player.username} size="md" plain />
@@ -185,7 +186,7 @@ const Leaderboard = () => {
                       <p className="text-sm font-medium">#{player.rank}</p>
                     </div>
                     <span className="text-xs text-muted-foreground tabular-nums">
-                      {player.winRate}% WR
+                      {formatPercent(player.winRate)} WR
                     </span>
                   </div>
                   <div className="mt-2 flex items-center gap-2">
@@ -286,9 +287,9 @@ const Leaderboard = () => {
                               </span>
                             </td>
 
-                            <td className="px-4 py-3 text-right tabular-nums">{player.gamesPlayed}</td>
+                            <td className="px-4 py-3 text-right tabular-nums">{formatCount(player.gamesPlayed)}</td>
                             <td className="px-4 py-3 text-right font-medium tabular-nums">
-                              {player.winRate}%
+                              {formatPercent(player.winRate)}
                             </td>
                           </m.tr>
                         );

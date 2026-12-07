@@ -1,3 +1,5 @@
+import { formatCount, formatPercent } from "@/lib/utils";
+
 export const MODE_ORDER = [15, 30, 60];
 
 export function getGreeting(now = new Date()) {
@@ -22,15 +24,15 @@ export function buildQuickStats(userStats) {
   return [
     {
       label: "Games Played",
-      value: userStats?.gamesPlayed || 0,
+      value: formatCount(userStats?.gamesPlayed),
     },
     {
       label: "Wins",
-      value: userStats?.gamesWon || 0,
+      value: formatCount(userStats?.gamesWon),
     },
     {
       label: "Win Rate",
-      value: `${userStats?.winRate || 0}%`,
+      value: formatPercent(userStats?.winRate),
     },
     {
       label: "Global Rating",
