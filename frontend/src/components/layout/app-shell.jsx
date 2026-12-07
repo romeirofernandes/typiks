@@ -8,7 +8,6 @@ import { usePresenceSocket } from "@/hooks/usePresenceSocket";
 
 import BackgroundGrid from "@/components/landing/BackgroundGrid";
 import { SharedLayoutBg } from "@/components/motion/shared-layout-bg";
-import { ThemeToggleButton } from "@/components/theme-toggle-button";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -18,9 +17,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { auth } from "@/firebase";
-import { UserAvatar } from "@/components/ui/user-avatar";
 import {
-  ArrowLeft01Icon,
   GlobeIcon,
   PlayIcon,
   Menu01Icon,
@@ -33,7 +30,7 @@ import {
 } from "hugeicons-react";
 import { apiFetch } from "@/lib/api-client";
 import { meKeys } from "@/lib/query-keys";
-import { DesktopSidebar } from "./desktop-sidebar";
+import { DesktopSidebar, SidebarAccount } from "./desktop-sidebar";
 import { SidebarNavButton } from "./sidebar-nav-button";
 import { Logo } from "@/components/brand/logo";
 
@@ -64,6 +61,7 @@ function MobileTopBar({
   username,
   activeNavKey,
   navItems,
+  profileActive,
   onNavigateProfile,
   onSignOut,
 }) {
@@ -107,39 +105,20 @@ function MobileTopBar({
               </SharedLayoutBg>
             </nav>
 
-            <div className="flex flex-col gap-2 border-t border-border/80 pt-3">
-              <ThemeToggleButton variant="secondary" title="Toggle theme" className="w-full justify-center" />
-
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
+            <div className="rounded-lg border border-border/80 p-1">
+              <SidebarAccount
+                expanded
+                username={username}
+                profileActive={profileActive}
+                onNavigateProfile={() => {
                   onNavigateProfile();
                   setMobileOpen(false);
                 }}
-                className="h-11 w-full justify-start px-3"
-              >
-                <UserAvatar
-                  username={username}
-                  size="md"
-                  plain
-                  className="transition-transform duration-200 hover:scale-105"
-                />
-                <span className="ml-2 truncate text-sm font-medium" title={username}>{username}</span>
-              </Button>
-
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
+                onSignOut={() => {
                   onSignOut();
                   setMobileOpen(false);
                 }}
-                className="h-11 w-full justify-start border-destructive/40 px-3 text-destructive hover:bg-destructive/10 hover:text-destructive"
-              >
-                <ArrowLeft01Icon size={18} />
-                <span>Logout</span>
-              </Button>
+              />
             </div>
           </div>
         </SheetContent>
@@ -311,6 +290,7 @@ export default function AppShell() {
                 username={username}
                 activeNavKey={activeNavKey}
                 navItems={navItems}
+                profileActive={location.pathname === "/profile"}
                 onNavigateProfile={handleProfile}
                 onSignOut={handleSignOut}
               />

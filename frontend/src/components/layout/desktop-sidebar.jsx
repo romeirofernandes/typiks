@@ -3,7 +3,7 @@ import { ThemeToggleButton } from "@/components/theme-toggle-button";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { cn } from "@/lib/utils";
-import { ArrowLeft01Icon, UserIcon } from "hugeicons-react";
+import { ArrowLeft01Icon, Logout01Icon } from "hugeicons-react";
 import { SidebarHoverLabel, SidebarNavButton } from "./sidebar-nav-button";
 import { Logo } from "@/components/brand/logo";
 
@@ -56,80 +56,88 @@ function SidebarNav({ expanded, activeNavKey, navItems }) {
   );
 }
 
-function SidebarThemeItem({ expanded, isAvatarPreviewOpen }) {
-  return (
-    <div className={cn("group relative flex", !expanded && "justify-center")}>
-      <ThemeToggleButton
-        variant={isAvatarPreviewOpen ? "outline" : "secondary"}
-        title="Toggle theme"
-        className={cn(expanded ? "h-11 w-full justify-center" : "size-11")}
-      />
-
-      <SidebarHoverLabel expanded={expanded} label="Toggle theme" />
-    </div>
-  );
-}
-
-function SidebarProfileItem({
+// Account block at the foot of the sidebar (and the mobile drawer): who you
+// are, then two quiet utilities. Nothing here is loud; logout only turns red
+// when you point at it, and the theme toggle is a row, not a slab.
+export function SidebarAccount({
   expanded,
-  isAvatarPreviewOpen,
   username,
   profileActive,
   onNavigateProfile,
+  onSignOut,
 }) {
   if (!expanded) {
     return (
-      <SidebarNavButton
-        icon={UserIcon}
-        label="Profile"
-        active={profileActive}
-        expanded={expanded}
-        onClick={onNavigateProfile}
-        muted={isAvatarPreviewOpen}
-        highlight={!isAvatarPreviewOpen}
-      />
+      <div className="flex flex-col items-center gap-1">
+        <div className="group relative flex">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={onNavigateProfile}
+            aria-label="Profile"
+            aria-current={profileActive ? "page" : undefined}
+            className={cn("size-11 p-0", profileActive && "bg-secondary")}
+          >
+            <UserAvatar username={username} size="md" plain />
+          </Button>
+          <SidebarHoverLabel expanded={false} label="Profile" />
+        </div>
+        <div className="group relative flex">
+          <ThemeToggleButton variant="ghost" className="size-11 text-muted-foreground hover:text-foreground" />
+          <SidebarHoverLabel expanded={false} label="Toggle theme" />
+        </div>
+        <div className="group relative flex">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={onSignOut}
+            aria-label="Logout"
+            className="size-11 text-muted-foreground hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/15"
+          >
+            <Logout01Icon size={18} />
+          </Button>
+          <SidebarHoverLabel expanded={false} label="Logout" />
+        </div>
+      </div>
     );
   }
 
   return (
-    <Button
-      type="button"
-      variant="ghost"
-      onClick={onNavigateProfile}
-      className={cn(
-        "h-11 w-full justify-start px-2.5",
-        !isAvatarPreviewOpen && "bg-primary/40 text-foreground hover:bg-primary/50 dark:bg-primary/30 dark:hover:bg-primary/40"
-      )}
-    >
-      <UserAvatar
-        username={username}
-        size="md"
-        plain
-        className="transition-transform duration-200 hover:scale-105"
-      />
-        <span className="ml-1 truncate text-sm font-medium" title={username}>{username}</span>
-    </Button>
-  );
-}
-
-function SidebarLogoutItem({ expanded, isAvatarPreviewOpen, onSignOut }) {
-  return (
-    <div className={cn("group relative flex", !expanded && "justify-center")}>
+    <div className="flex flex-col gap-1">
       <Button
         type="button"
-        variant="destructive"
-        onClick={onSignOut}
-        aria-label="Logout"
+        variant="ghost"
+        onClick={onNavigateProfile}
+        aria-current={profileActive ? "page" : undefined}
         className={cn(
-          expanded ? "w-full justify-start px-3" : "size-11 justify-center",
-          isAvatarPreviewOpen && "bg-muted text-muted-foreground hover:bg-muted"
+          "h-12 w-full justify-start gap-2.5 px-2 pointer-coarse:h-12",
+          profileActive && "bg-secondary dark:bg-secondary"
         )}
       >
-        <ArrowLeft01Icon size={18} className="rotate-180" />
-        {expanded ? <span>Logout</span> : null}
+        <UserAvatar username={username} size="md" plain />
+        <span className="flex min-w-0 flex-1 flex-col items-start text-left leading-tight">
+          <span className="w-full truncate text-sm font-medium" title={username}>{username}</span>
+          <span className="text-[11px] font-normal text-muted-foreground">View profile</span>
+        </span>
       </Button>
-
-      <SidebarHoverLabel expanded={expanded} label="Logout" />
+      <div className="flex items-center gap-1">
+        <ThemeToggleButton
+          variant="ghost"
+          showLabel
+          className="h-10 flex-1 justify-start gap-2.5 px-3 text-muted-foreground hover:text-foreground pointer-coarse:h-11"
+        />
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={onSignOut}
+          aria-label="Logout"
+          title="Logout"
+          className="size-10 text-muted-foreground hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/15 pointer-coarse:size-11"
+        >
+          <Logout01Icon size={18} />
+        </Button>
+      </div>
     </div>
   );
 }
@@ -159,21 +167,15 @@ export function DesktopSidebar({
 
       <div
         className={cn(
-          "flex flex-col gap-2 border-t border-border/80 px-2 pt-3 transition-opacity",
+          "mx-2 flex flex-col gap-2 rounded-lg border border-border/80 bg-background/95 p-1 transition-opacity",
           isAvatarPreviewOpen && "pointer-events-none opacity-55 saturate-0"
         )}
       >
-        <SidebarThemeItem expanded={expanded} isAvatarPreviewOpen={isAvatarPreviewOpen} />
-        <SidebarProfileItem
+        <SidebarAccount
           expanded={expanded}
-          isAvatarPreviewOpen={isAvatarPreviewOpen}
           username={username}
           profileActive={profileActive}
           onNavigateProfile={onNavigateProfile}
-        />
-        <SidebarLogoutItem
-          expanded={expanded}
-          isAvatarPreviewOpen={isAvatarPreviewOpen}
           onSignOut={onSignOut}
         />
       </div>
