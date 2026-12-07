@@ -1,3 +1,4 @@
+import { resolveServerProfiles } from '../utils/serverProfiles.js';
 import { generateSeed, generateWords, WORD_DIFFICULTIES } from '../utils/wordGenerator.js';
 import { generateEntityId as createId } from '../services/ids.js';
 import { persistRoomMatchResult } from '../services/match-results.js';
@@ -1626,7 +1627,12 @@ export class PrivateRoom extends WSCoordinator {
 				try {
 					const joinedPlayerId = await this.authenticateAndGetPlayerId(message);
 					setPlayerId(joinedPlayerId);
-					this.handleJoin(joinedPlayerId, sessionId, message);
+					// Names and ratings come from D1, never from the client.
+					const profiles = await resolveServerProfiles(this.env, [joinedPlayerId]);
+					this.handleJoin(joinedPlayerId, sessionId, {
+						...message,
+						userInfo: profiles[joinedPlayerId],
+					});
 				} catch (error) {
 					console.error('ROOM_JOIN failed:', error);
 					this.sendRoomError(sessionId, 'Unauthorized');
