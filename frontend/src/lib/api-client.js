@@ -70,5 +70,11 @@ export async function apiFetch(
 
   const payload = await response.json().catch(() => ({}));
 
+  // Dev-only `?data=worst|empty|one` fixtures; stripped from prod builds.
+  if (import.meta.env.DEV) {
+    const { applyDataFixture } = await import("./dev/data-fixtures.js");
+    return { data: applyDataFixture(path, options.method || "GET", payload) };
+  }
+
   return { data: payload };
 }
