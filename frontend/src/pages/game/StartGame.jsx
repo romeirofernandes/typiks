@@ -63,7 +63,7 @@ export default function StartGame() {
         <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground">Ranked Match</p>
         <h1 className="mt-2 text-2xl font-semibold [font-family:var(--font-sans)] sm:text-3xl">Choose your mode</h1>
         <p className="mt-1 text-pretty text-sm text-muted-foreground">
-          Each timer keeps its own rating and average. Press <Kbd>1</Kbd> <Kbd>2</Kbd> <Kbd>3</Kbd> to jump in.
+          Each timer keeps its own rating and average.<span className="pointer-coarse:hidden"> Press <Kbd>1</Kbd> <Kbd>2</Kbd> <Kbd>3</Kbd> to jump in.</span>
         </p>
       </header>
 
@@ -120,7 +120,7 @@ function ModeCard({ mode, index, stats, loading, reduceMotion, onStart }) {
     >
       <div className="relative h-36 shrink-0 border-b border-border sm:h-44 md:h-auto md:min-h-48 md:flex-1">
         <ShaderBackground piece={piece} speed={hot ? mode.speed * 2.2 : mode.speed} />
-        <span className="absolute right-3 top-3">
+        <span className="absolute right-3 top-3 pointer-coarse:hidden">
           <Kbd>{index + 1}</Kbd>
         </span>
       </div>
