@@ -2,9 +2,8 @@ import React, { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { m } from "framer-motion";
 import { enterAt } from "@/lib/ease";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/layout/page-header";
 import { TextSkeleton } from "@/components/ui/skeleton";
-import { Award01Icon, StarIcon } from "hugeicons-react";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { getTierByRating } from "@/lib/player-meta";
 import { apiFetch } from "@/lib/api-client";
@@ -12,17 +11,21 @@ import { leaderboardKeys } from "@/lib/query-keys";
 import { formatCount, formatPercent } from "@/lib/utils";
 import { getRatingColor } from "@/pages/game/ranked/rating-color";
 
-function getRankIcon(rank) {
-  switch (rank) {
-    case 1:
-      return <Award01Icon className="h-5 w-5 text-chart-1" />;
-    case 2:
-      return <Award01Icon className="h-5 w-5 text-chart-2" />;
-    case 3:
-      return <Award01Icon className="h-5 w-5 text-chart-3" />;
-    default:
-      return null;
-  }
+// top three get a numbered chip: lime fill, ink fill, outline. Reads in both
+// themes, unlike three shades of green trophy
+const RANK_CHIP = {
+  1: "bg-primary text-primary-foreground border-primary",
+  2: "bg-foreground text-background border-foreground",
+  3: "bg-transparent text-foreground border-foreground/40",
+};
+
+function RankChip({ rank, className = "" }) {
+  const tone = RANK_CHIP[rank] ?? "border-transparent text-muted-foreground";
+  return (
+    <span className={`inline-flex h-6 min-w-6 items-center justify-center rounded-sm border px-1 text-xs font-semibold tabular-nums ${tone} ${className}`}>
+      {rank}
+    </span>
+  );
 }
 
 function getRatingBadge(rating) {
@@ -73,108 +76,61 @@ const Leaderboard = () => {
     [topThree]
   );
 
-  const mobilePodium = useMemo(
-    () => [1, 2, 3].map((rank) => topThree.find((player) => player.rank === rank)).filter(Boolean),
-    [topThree]
-  );
-
   return (
-    <div className="min-h-[78svh] text-foreground">
-      <div className="space-y-5">
-        <m.div
-          {...enterAt(0)}
-          className="space-y-4"
-        >
-          <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border/80 pb-4">
-            <div>
-              <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
-                Season Ranking
-              </p>
-              <h1 className="mt-1 text-2xl font-sans font-semibold sm:text-3xl">
-                Leaderboard
-              </h1>
-            </div>
-          </div>
+    <div className="text-foreground">
+      <div className="space-y-4">
+        <PageHeader
+          eyebrow="Season Ranking"
+          title="Leaderboard"
+          description="The ten highest rated typists right now. Ratings move after every ranked match."
+        />
 
-          {podium.length > 0 ? (
-            <>
-              <div className="grid grid-cols-1 gap-2 sm:hidden">
-                {mobilePodium.map((player) => (
-                  <div
-                    key={`mobile-${player.rank}`}
-                    className="rounded-md border border-border/70 bg-card p-3"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        {getRankIcon(player.rank)}
-                        <p className="text-sm font-medium">#{player.rank}</p>
-                      </div>
-                      <span className="text-xs text-muted-foreground tabular-nums">{value(formatPercent(player.winRate), "w-8")} WR</span>
-                    </div>
-                    <div className="mt-2 flex items-center gap-2">
-                      {avatar(player.username)}
-                      <p className="truncate text-lg font-semibold" title={player.username}>{value(player.username, "w-28")}</p>
-                    </div>
-                    <p className={`mt-1 text-sm font-medium tabular-nums ${getRatingColor(player.rating)}`}>
-                      {value(player.rating, "w-[4ch]")} rating
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="hidden gap-2 sm:grid sm:grid-cols-3 sm:items-end">
-                {podium.map((player) => (
-                <div
-                  key={player.rank}
-                  className={`relative overflow-hidden rounded-md border border-border/70 bg-card p-3 shadow-sm sm:row-start-1 ${
-                    player.rank === 1
-                      ? "sm:col-start-2 sm:min-h-[180px]"
-                      : player.rank === 2
-                        ? "sm:col-start-1 sm:min-h-[150px]"
-                        : "sm:col-start-3 sm:min-h-[120px]"
-                  }`}
-                >
-                  <div className={`absolute inset-x-0 bottom-0 h-2 ${
-                    player.rank === 1 ? "bg-chart-1/75" : player.rank === 2 ? "bg-chart-2/70" : "bg-chart-3/70"
-                  }`} />
-                  <div className="absolute inset-x-3 bottom-2 h-1 rounded-full bg-foreground/5" />
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      {getRankIcon(player.rank)}
-                      <p className="text-sm font-medium">#{player.rank}</p>
-                    </div>
-                    <span className="text-xs text-muted-foreground tabular-nums">
-                      {value(formatPercent(player.winRate), "w-8")} WR
-                    </span>
-                  </div>
-                  <div className="mt-2 flex items-center gap-2">
-                    {avatar(player.username)}
-                    <p className="truncate text-lg font-semibold" title={player.username}>{value(player.username, "w-28")}</p>
-                  </div>
-                  <p
-                    className={`mt-1 text-sm font-medium tabular-nums ${getRatingColor(
-                      player.rating
-                    )}`}
-                  >
-                    {value(player.rating, "w-[4ch]")} rating
-                  </p>
+        {podium.length > 0 ? (
+          <m.div {...enterAt(1)} className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-end">
+            {podium.map((player) => (
+              <div
+                key={player.rank}
+                className={`relative flex flex-col overflow-hidden rounded-md border bg-card ${
+                  player.rank === 1
+                    ? "order-first border-primary/70 sm:order-none sm:col-start-2"
+                    : player.rank === 2
+                      ? "border-border sm:col-start-1"
+                      : "border-border sm:col-start-3"
+                } sm:row-start-1`}
+              >
+                <div className="flex items-center justify-between gap-2 px-4 pt-4">
+                  <RankChip rank={player.rank} />
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    {value(formatPercent(player.winRate), "w-8")} WR
+                  </span>
                 </div>
-                ))}
+                <div className={`flex min-w-0 items-center gap-3 px-4 ${player.rank === 1 ? "pt-5 sm:pt-8" : "pt-4"}`}>
+                  {loading ? <AvatarSkeleton /> : <UserAvatar username={player.username} size={player.rank === 1 ? "lg" : "md"} plain />}
+                  <p className="min-w-0 truncate text-lg font-semibold" title={player.username}>{value(player.username, "w-28")}</p>
+                </div>
+                <div className="mt-auto flex items-end justify-between gap-3 px-4 pb-4 pt-4">
+                  <p className="font-sans text-3xl font-semibold leading-none tabular-nums">
+                    {value(player.rating, "w-[4ch]")}
+                  </p>
+                  <span className="pb-0.5 text-xs text-muted-foreground tabular-nums">
+                    {value(formatCount(player.gamesPlayed), "w-6")} games
+                  </span>
+                </div>
+                {/* plinth: the podium step, tallest for first */}
+                <div
+                  aria-hidden="true"
+                  className={`hidden border-t sm:block ${
+                    player.rank === 1 ? "h-10 border-primary/50 bg-primary" : player.rank === 2 ? "h-6 border-border bg-foreground/15" : "h-3 border-border bg-foreground/[0.07]"
+                  }`}
+                />
               </div>
-            </>
-          ) : null}
-        </m.div>
+            ))}
+          </m.div>
+        ) : null}
 
-        <m.div {...enterAt(1)}>
-          <Card className="border-border/80 bg-card/85 backdrop-blur-[1px]">
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <StarIcon className="h-5 w-5 text-brand" />
-                Rankings
-              </CardTitle>
-            </CardHeader>
-
-            <CardContent className="p-0">
+        <m.div {...enterAt(2)}>
+          <div className="overflow-hidden rounded-md border border-border bg-card">
+            <div>
               {leaderboard.length === 0 ? (
                 <div className="px-4 pb-6 pt-2 text-sm text-muted-foreground">
                   No players ranked yet.
@@ -185,8 +141,8 @@ const Leaderboard = () => {
                   {/* phones keep rank / player / rating; tier, win rate and games come back as width allows */}
                   <table className="w-full table-fixed">
                     <thead>
-                      <tr className="border-y border-border/80 text-left text-xs uppercase tracking-wide text-muted-foreground">
-                        <th className="w-16 px-3 py-3 sm:w-20 sm:px-4">Rank</th>
+                      <tr className="border-b border-border text-left text-[11px] uppercase tracking-wider text-muted-foreground">
+                        <th className="w-14 px-3 py-3 sm:w-16 sm:px-4">Rank</th>
                         <th className="px-3 py-3 sm:px-4">Player</th>
                         <th className="hidden w-32 px-4 py-3 md:table-cell">Tier</th>
                         <th className="w-20 px-3 py-3 text-right sm:w-24 sm:px-4">Rating</th>
@@ -202,17 +158,10 @@ const Leaderboard = () => {
                         return (
                           <tr
                             key={player.rank}
-                            className={`border-b border-border/70 ${
-                              player.rank <= 3 ? "bg-primary/5" : ""
-                            }`}
+                            className="border-b border-border/70 last:border-b-0"
                           >
                             <td className="px-3 py-3 sm:px-4">
-                              <div className="flex items-center gap-2 font-medium tabular-nums">
-                                <span className="inline-flex h-5 w-5 items-center justify-center">
-                                  {getRankIcon(player.rank)}
-                                </span>
-                                <span className="w-5 text-right">{player.rank}</span>
-                              </div>
+                              <RankChip rank={player.rank} />
                             </td>
 
                             <td className="px-3 py-3 sm:px-4">
@@ -252,8 +201,8 @@ const Leaderboard = () => {
                   </table>
                 </div>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </m.div>
 
       </div>
