@@ -96,10 +96,11 @@ const ForgotPassword = () => {
                         }}
                         required
                       />
+                      {/* reserved line: an error landing after submit doesn't push the button */}
+                      <p role="alert" className="min-h-4 text-xs text-destructive">
+                        {error}
+                      </p>
                     </div>
-                    {error ? (
-                      <p className="text-xs text-destructive">{error}</p>
-                    ) : null}
                     <Button
                       type="submit"
                       className="w-full"

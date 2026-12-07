@@ -115,8 +115,11 @@ export default function GuestUpgradePrompt({ open, onOpenChange }) {
                   required
                   minLength={6}
                 />
+                {/* reserved line: an error landing after submit doesn't push the button */}
+                <p role="alert" className="min-h-4 text-xs text-destructive">
+                  {error}
+                </p>
               </div>
-              {error ? <p className="text-xs text-destructive">{error}</p> : null}
               <Button type="submit" className="w-full gap-1.5" disabled={loading}>
                 {loading ? <Spinner className="size-4" /> : <FloppyDiskIcon className="h-4 w-4" />}
                 {loading ? "Saving..." : "Save my progress"}
