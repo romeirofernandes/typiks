@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { m } from "framer-motion";
 import { enterAt } from "@/lib/ease";
 import { PageHeader } from "@/components/layout/page-header";
+import { RankChip } from "@/components/ui/rank-chip";
 import { TextSkeleton } from "@/components/ui/skeleton";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { getTierByRating } from "@/lib/player-meta";
@@ -10,23 +11,6 @@ import { apiFetch } from "@/lib/api-client";
 import { leaderboardKeys } from "@/lib/query-keys";
 import { formatCount, formatPercent } from "@/lib/utils";
 import { getRatingColor } from "@/pages/game/ranked/rating-color";
-
-// top three get a numbered chip: lime fill, ink fill, outline. Reads in both
-// themes, unlike three shades of green trophy
-const RANK_CHIP = {
-  1: "bg-primary text-primary-foreground border-primary",
-  2: "bg-foreground text-background border-foreground",
-  3: "bg-transparent text-foreground border-foreground/40",
-};
-
-function RankChip({ rank, className = "" }) {
-  const tone = RANK_CHIP[rank] ?? "border-transparent text-muted-foreground";
-  return (
-    <span className={`inline-flex h-6 min-w-6 items-center justify-center rounded-sm border px-1 text-xs font-semibold tabular-nums ${tone} ${className}`}>
-      {rank}
-    </span>
-  );
-}
 
 function getRatingBadge(rating) {
   return getTierByRating(rating);
