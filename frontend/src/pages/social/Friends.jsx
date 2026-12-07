@@ -100,15 +100,16 @@ function AddFriendCard({
                       key={user.id}
                       className="flex items-center justify-between gap-3 rounded-md border border-border/70 bg-card/40 px-3 py-2"
                     >
-                      <div>
-                        <p className="inline-flex items-center gap-2 font-semibold">
+                      <div className="min-w-0">
+                        <p className="flex items-center gap-2 font-semibold">
                           <UserAvatar username={user.username} size="sm" />
-                          <span>{user.username}</span>
+                          <span className="min-w-0 wrap-anywhere">{user.username}</span>
                         </p>
                         <p className="text-xs text-muted-foreground">Rating: {user.rating}</p>
                       </div>
                       <Button
                         size="sm"
+                        className="shrink-0"
                         variant={actionDisabled ? "outline" : "default"}
                         disabled={actionDisabled}
                         onClick={() => sendFriendRequest(user.username)}
@@ -158,16 +159,16 @@ function NotificationsCard({
                 key={`notif-fr-${request.id}`}
                 className="flex flex-col gap-3 rounded-md border border-border/70 bg-card/30 p-3 sm:flex-row sm:items-center sm:justify-between"
               >
-                <div>
-                  <p className="inline-flex items-center gap-2 font-semibold">
+                <div className="min-w-0">
+                  <p className="flex items-start gap-2 font-semibold">
                     <UserAvatar username={request.senderUsername} size="sm" />
-                    <span>{request.senderUsername} sent you a friend request</span>
+                    <span className="min-w-0 wrap-anywhere">{request.senderUsername} sent you a friend request</span>
                   </p>
                   <p className="text-xs text-muted-foreground">
                     Rating: {request.senderRating} • {request.senderOnline ? "Online" : "Offline"}
                   </p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex shrink-0 gap-2">
                   <Button size="sm" onClick={() => respondToRequest(request.id, "accept")}>Accept</Button>
                   <Button size="sm" variant="outline" onClick={() => respondToRequest(request.id, "reject")}>Decline</Button>
                 </div>
@@ -179,16 +180,16 @@ function NotificationsCard({
                 key={`notif-ri-${invite.id}`}
                 className="flex flex-col gap-3 rounded-md border border-border/70 bg-card/30 p-3 sm:flex-row sm:items-center sm:justify-between"
               >
-                <div>
-                  <p className="inline-flex items-center gap-2 font-semibold">
+                <div className="min-w-0">
+                  <p className="flex items-start gap-2 font-semibold">
                     <UserAvatar username={invite.inviterUsername} size="sm" />
-                    <span>{invite.inviterUsername} invited you to room {invite.roomCode}</span>
+                    <span className="min-w-0 wrap-anywhere">{invite.inviterUsername} invited you to room {invite.roomCode}</span>
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {invite.inviterOnline ? "Inviter online" : "Inviter offline"}
                   </p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex shrink-0 gap-2">
                   <Button size="sm" onClick={() => respondToRoomInvite(invite.id, "accept")}>Join</Button>
                   <Button size="sm" variant="outline" onClick={() => respondToRoomInvite(invite.id, "reject")}>Dismiss</Button>
                 </div>
@@ -222,12 +223,12 @@ function RequestsGrid({ reduceMotion, incomingRequests, outgoingRequests, respon
                 key={request.id}
                 className="flex flex-col gap-2 rounded-md border border-border/70 bg-card/30 p-3"
               >
-                <div className="flex items-center justify-between gap-3">
-                  <p className="inline-flex items-center gap-2 font-semibold">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                  <p className="flex min-w-0 items-center gap-2 font-semibold">
                     <UserAvatar username={request.senderUsername} size="sm" />
-                    <span>{request.senderUsername}</span>
+                    <span className="min-w-0 wrap-anywhere">{request.senderUsername}</span>
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="whitespace-nowrap text-xs text-muted-foreground">
                     Rating: {request.senderRating} • {request.senderOnline ? "Online" : "Offline"}
                   </p>
                 </div>
@@ -260,16 +261,16 @@ function RequestsGrid({ reduceMotion, incomingRequests, outgoingRequests, respon
             outgoingRequests.map((request) => (
               <div
                 key={request.id}
-                className="flex items-center justify-between rounded-md border border-border/70 bg-card/30 p-3"
+                className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-md border border-border/70 bg-card/30 p-3"
               >
-                <div>
-                  <p className="inline-flex items-center gap-2 font-semibold">
+                <div className="min-w-0">
+                  <p className="flex items-center gap-2 font-semibold">
                     <UserAvatar username={request.receiverUsername} size="sm" />
-                    <span>{request.receiverUsername}</span>
+                    <span className="min-w-0 wrap-anywhere">{request.receiverUsername}</span>
                   </p>
                   <p className="text-xs text-muted-foreground">Waiting for response</p>
                 </div>
-                <p className="text-xs text-muted-foreground">
+                <p className="whitespace-nowrap text-xs text-muted-foreground">
                   Rating: {request.receiverRating} • {request.receiverOnline ? "Online" : "Offline"}
                 </p>
               </div>
@@ -308,14 +309,14 @@ function FriendsList({ reduceMotion, friends, removeFriend }) {
                   key={friend.id}
                   className="group flex flex-col gap-3 rounded-lg border border-border/50 bg-card p-4 transition-colors hover:border-border"
                 >
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                         <UserAvatar username={friend.username} />
                       </div>
-                      <div>
-                        <p className="font-semibold">{friend.username}</p>
-                        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                      <div className="min-w-0">
+                        <p className="font-semibold wrap-anywhere">{friend.username}</p>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
                           <span className="flex items-center gap-1">
                             <StarIcon className="h-3 w-3" />
                             {friend.rating}
