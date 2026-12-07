@@ -88,6 +88,10 @@ const ForgotPassword = () => {
                       <Input
                         id="forgot-email"
                         type="email"
+                        autoComplete="email"
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        spellCheck={false}
                         placeholder="m@example.com"
                         value={email}
                         onChange={(e) => {

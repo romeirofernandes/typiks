@@ -127,6 +127,7 @@ function CreateRoomForm({
               </span>
               <Input
                 type="number"
+                inputMode="numeric"
                 min={ROOM_SETTING_LIMITS.maxPlayers.min}
                 max={ROOM_SETTING_LIMITS.maxPlayers.max}
                 value={settingsForm.maxPlayers}
@@ -141,6 +142,7 @@ function CreateRoomForm({
               </span>
               <Input
                 type="number"
+                inputMode="numeric"
                 min={ROOM_SETTING_LIMITS.roundTimeSeconds.min}
                 max={ROOM_SETTING_LIMITS.roundTimeSeconds.max}
                 value={settingsForm.roundTimeSeconds}
@@ -155,6 +157,7 @@ function CreateRoomForm({
               </span>
               <Input
                 type="number"
+                inputMode="numeric"
                 min={ROOM_SETTING_LIMITS.wordCount.min}
                 max={ROOM_SETTING_LIMITS.wordCount.max}
                 value={settingsForm.wordCount}
@@ -244,6 +247,8 @@ function JoinRoomForm({ joinCode, setJoinCode, joinRoom, userLoading, wsStatus }
               autoComplete="off"
               spellCheck={false}
               autoCapitalize="characters"
+              autoCorrect="off"
+              enterKeyHint="go"
               className="h-12 text-center font-mono text-xl uppercase tracking-[0.3em] bg-input dark:bg-input"
             />
             <Button onClick={joinRoom} disabled={userLoading} className="h-12 w-full text-base">

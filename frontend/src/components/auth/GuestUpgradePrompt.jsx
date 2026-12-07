@@ -98,6 +98,10 @@ export default function GuestUpgradePrompt({ open, onOpenChange }) {
                 <Input
                   id="upgrade-email"
                   type="email"
+                  autoComplete="email"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -109,6 +113,7 @@ export default function GuestUpgradePrompt({ open, onOpenChange }) {
                 <Input
                   id="upgrade-password"
                   type="password"
+                  autoComplete="new-password"
                   placeholder="At least 6 characters"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}

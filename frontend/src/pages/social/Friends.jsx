@@ -71,6 +71,10 @@ function AddFriendCard({
                 }
               }}
               placeholder="Search username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="send"
               maxLength={24}
             />
             <Button onClick={debouncedSendFriendRequest} disabled={submitting || !username.trim()}>
