@@ -18,6 +18,7 @@ import { feature } from "topojson-client";
 import { useQuery } from "@tanstack/react-query";
 import { m } from "framer-motion";
 import { enterAt } from "@/lib/ease";
+import { PageHeader } from "@/components/layout/page-header";
 
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -818,7 +819,7 @@ function GlobeActiveMarkerTooltip({ activeMarker, activeMarkerUserCount, cardWid
 
 function GlobeStatCard({ label, value }) {
   return (
-    <div className="rounded-md border border-border/70 bg-card/85 p-4 backdrop-blur-[1px]">
+    <div className="min-w-0 bg-card px-4 py-3">
       <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
         {label}
       </p>
@@ -855,7 +856,7 @@ function GlobeControls({
       <Button
         onClick={onZoomIn}
         variant="outline"
-        className="min-w-10 shrink-0 cursor-pointer rounded px-0 sm:min-w-[42px]"
+        className="min-w-10 shrink-0 cursor-pointer rounded px-0 sm:min-w-[42px] bg-background/90 backdrop-blur-sm"
         aria-label="Zoom in"
       >
         +
@@ -863,10 +864,10 @@ function GlobeControls({
       <Button
         onClick={onZoomOut}
         variant="outline"
-        className="min-w-10 shrink-0 cursor-pointer rounded px-0 sm:min-w-[42px]"
+        className="min-w-10 shrink-0 cursor-pointer rounded px-0 sm:min-w-[42px] bg-background/90 backdrop-blur-sm"
         aria-label="Zoom out"
       >
-        -
+        −
       </Button>
       <Button
         onClick={onReset}
@@ -920,15 +921,11 @@ export function GlobeToMapTransform() {
 
   return (
     <div className="flex h-full min-w-0 flex-col gap-4">
-      <m.header
-        {...enterAt(0)}
-        className="border-b border-border/70 pb-4"
-      >
-        <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground">
-          Global Community
-        </p>
-        <h1 className="mt-2 text-2xl font-semibold sm:text-3xl">The Globe</h1>
-      </m.header>
+      <PageHeader
+        eyebrow="Global Community"
+        title="The Globe"
+        description="Where typiks players are typing from. Drag to spin, unroll it flat, tap a marker for the count."
+      />
 
       <m.div
         ref={cardRef}
@@ -963,11 +960,9 @@ export function GlobeToMapTransform() {
       />
       </m.div>
 
-      <m.section
-        {...enterAt(2)}
-        className="space-y-4"
-      >
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <m.section {...enterAt(2)}>
+        {/* one hairline strip, same as the dashboard stats */}
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border lg:grid-cols-4">
           <GlobeStatCard
             label="Countries mapped"
             value={globeStats ? globeStats.totalCountries : "—"}
