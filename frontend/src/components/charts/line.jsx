@@ -1,12 +1,81 @@
 import { curveNatural } from "@visx/curve";
 import { LinePath } from "@visx/shape";
 
-import { m, useMotionTemplate, useSpring } from "framer-motion";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { m } from "framer-motion";
+import { useCallback, useMemo } from "react";
 import { chartCssVars } from "./chart-context";
 import { useChart } from "./use-chart";
+import { useLineGrowAnimation, useLineHighlight } from "./use-line-animation";
 
-const SPRING_CONFIG = { stiffness: 180, damping: 28 };
+const EASING = "cubic-bezier(0.85, 0, 0.15, 1)";
+
+// Gradient definition for fading edges
+function FadeEdgesGradient({ gradientId, stroke }) {
+  return (
+    <defs>
+      <linearGradient id={gradientId} x1="0%" x2="100%" y1="0%" y2="0%">
+        <stop offset="0%" style={{ stopColor: stroke, stopOpacity: 0 }} />
+        <stop offset="15%" style={{ stopColor: stroke, stopOpacity: 1 }} />
+        <stop offset="85%" style={{ stopColor: stroke, stopOpacity: 1 }} />
+        <stop offset="100%" style={{ stopColor: stroke, stopOpacity: 0 }} />
+      </linearGradient>
+    </defs>
+  );
+}
+
+// Clip path for grow animation - unique per line
+function GrowClipPath({
+  dataKey,
+  innerHeight,
+  innerWidth,
+  isLoaded,
+  clipWidth,
+  animationDuration,
+}) {
+  return (
+    <defs>
+      <clipPath id={`grow-clip-${dataKey}`}>
+        <rect
+          height={innerHeight + 20}
+          style={{
+            transition:
+              !isLoaded && clipWidth > 0
+                ? `width ${animationDuration}ms ${EASING}`
+                : "none",
+          }}
+          width={isLoaded ? innerWidth : clipWidth}
+          x={0}
+          y={0} />
+      </clipPath>
+    </defs>
+  );
+}
+
+// Highlight segment on hover
+function HighlightSegment({
+  d,
+  stroke,
+  strokeWidth,
+  animatedDasharray,
+  offsetSpring,
+}) {
+  return (
+    <m.path
+      animate={{ opacity: 1 }}
+      d={d}
+      exit={{ opacity: 0 }}
+      fill="none"
+      initial={{ opacity: 0 }}
+      stroke={stroke}
+      strokeLinecap="round"
+      strokeWidth={strokeWidth}
+      style={{
+        strokeDasharray: animatedDasharray,
+        strokeDashoffset: offsetSpring,
+      }}
+      transition={{ duration: 0.4, ease: "easeInOut" }} />
+  );
+}
 
 export function Line({
   dataKey,
@@ -30,9 +99,11 @@ export function Line({
     xAccessor,
   } = useChart();
 
-  const pathRef = useRef(null);
-  const [pathLength, setPathLength] = useState(0);
-  const [clipWidth, setClipWidth] = useState(0);
+  const { pathRef, pathLength, clipWidth } = useLineGrowAnimation({
+    animate,
+    innerWidth,
+    isLoaded,
+  });
 
   // Unique gradient ID for this line
   const gradientId = useMemo(
@@ -40,112 +111,15 @@ export function Line({
     [dataKey]
   );
 
-  // Measure path length and trigger animation
-  useEffect(() => {
-    if (pathRef.current && animate) {
-      const len = pathRef.current.getTotalLength();
-      if (len > 0) {
-        setPathLength(len);
-        if (!isLoaded) {
-          requestAnimationFrame(() => {
-            setClipWidth(innerWidth);
-          });
-        }
-      }
-    }
-  }, [animate, innerWidth, isLoaded]);
-
-  // Binary search to find path length at a given X coordinate
-  const findLengthAtX = useCallback(targetX => {
-    const path = pathRef.current;
-    if (!path || pathLength === 0) {
-      return 0;
-    }
-    let low = 0;
-    let high = pathLength;
-    const tolerance = 0.5;
-
-    while (high - low > tolerance) {
-      const mid = (low + high) / 2;
-      const point = path.getPointAtLength(mid);
-      if (point.x < targetX) {
-        low = mid;
-      } else {
-        high = mid;
-      }
-    }
-    return (low + high) / 2;
-  }, [pathLength]);
-
-  // Calculate segment bounds for highlight from either selection or hover
-  const segmentBounds = useMemo(() => {
-    if (!pathRef.current || pathLength === 0) {
-      return { startLength: 0, segmentLength: 0, isActive: false };
-    }
-
-    // Selection takes priority over hover
-    if (selection?.active) {
-      const startLength = findLengthAtX(selection.startX);
-      const endLength = findLengthAtX(selection.endX);
-      return {
-        startLength,
-        segmentLength: endLength - startLength,
-        isActive: true,
-      };
-    }
-
-    if (!tooltipData) {
-      return { startLength: 0, segmentLength: 0, isActive: false };
-    }
-
-    const idx = tooltipData.index;
-    const startIdx = Math.max(0, idx - 1);
-    const endIdx = Math.min(data.length - 1, idx + 1);
-
-    const startPoint = data[startIdx];
-    const endPoint = data[endIdx];
-    if (!(startPoint && endPoint)) {
-      return { startLength: 0, segmentLength: 0, isActive: false };
-    }
-
-    const startX = xScale(xAccessor(startPoint)) ?? 0;
-    const endX = xScale(xAccessor(endPoint)) ?? 0;
-
-    const startLength = findLengthAtX(startX);
-    const endLength = findLengthAtX(endX);
-
-    return {
-      startLength,
-      segmentLength: endLength - startLength,
-      isActive: true,
-    };
-  }, [
-    tooltipData,
+  const { animatedDasharray, offsetSpring } = useLineHighlight({
+    pathRef,
+    pathLength,
     selection,
+    tooltipData,
     data,
     xScale,
-    pathLength,
     xAccessor,
-    findLengthAtX,
-  ]);
-
-  // Springs for smooth highlight animation (both offset AND segment length)
-  const offsetSpring = useSpring(0, SPRING_CONFIG);
-  const segmentLengthSpring = useSpring(0, SPRING_CONFIG);
-
-  // Update springs when segment bounds change
-  useEffect(() => {
-    offsetSpring.set(-segmentBounds.startLength);
-    segmentLengthSpring.set(segmentBounds.segmentLength);
-  }, [
-    segmentBounds.startLength,
-    segmentBounds.segmentLength,
-    offsetSpring,
-    segmentLengthSpring,
-  ]);
-
-  // Create animated strokeDasharray using motion template
-  const animatedDasharray = useMotionTemplate`${segmentLengthSpring} ${pathLength}`;
+  });
 
   // Get y value for a data point
   const getY = useCallback((d) => {
@@ -154,38 +128,19 @@ export function Line({
   }, [dataKey, yScale]);
 
   const isHovering = tooltipData !== null || selection?.active === true;
-  const easing = "cubic-bezier(0.85, 0, 0.15, 1)";
+  const showSegment = showHighlight && isHovering && isLoaded && pathRef.current;
 
   return (
     <>
-      {/* Gradient definition for fading edges */}
-      {fadeEdges && (
-        <defs>
-          <linearGradient id={gradientId} x1="0%" x2="100%" y1="0%" y2="0%">
-            <stop offset="0%" style={{ stopColor: stroke, stopOpacity: 0 }} />
-            <stop offset="15%" style={{ stopColor: stroke, stopOpacity: 1 }} />
-            <stop offset="85%" style={{ stopColor: stroke, stopOpacity: 1 }} />
-            <stop offset="100%" style={{ stopColor: stroke, stopOpacity: 0 }} />
-          </linearGradient>
-        </defs>
-      )}
-      {/* Clip path for grow animation - unique per line */}
+      {fadeEdges && <FadeEdgesGradient gradientId={gradientId} stroke={stroke} />}
       {animate && (
-        <defs>
-          <clipPath id={`grow-clip-${dataKey}`}>
-            <rect
-              height={innerHeight + 20}
-              style={{
-                transition:
-                  !isLoaded && clipWidth > 0
-                    ? `width ${animationDuration}ms ${easing}`
-                    : "none",
-              }}
-              width={isLoaded ? innerWidth : clipWidth}
-              x={0}
-              y={0} />
-          </clipPath>
-        </defs>
+        <GrowClipPath
+          animationDuration={animationDuration}
+          clipWidth={clipWidth}
+          dataKey={dataKey}
+          innerHeight={innerHeight}
+          innerWidth={innerWidth}
+          isLoaded={isLoaded} />
       )}
       {/* Main line with clip path */}
       <g clipPath={animate ? `url(#grow-clip-${dataKey})` : undefined}>
@@ -204,22 +159,13 @@ export function Line({
             y={getY} />
         </m.g>
       </g>
-      {/* Highlight segment on hover */}
-      {showHighlight && isHovering && isLoaded && pathRef.current && (
-        <m.path
-          animate={{ opacity: 1 }}
+      {showSegment && (
+        <HighlightSegment
+          animatedDasharray={animatedDasharray}
           d={pathRef.current.getAttribute("d") || ""}
-          exit={{ opacity: 0 }}
-          fill="none"
-          initial={{ opacity: 0 }}
+          offsetSpring={offsetSpring}
           stroke={stroke}
-          strokeLinecap="round"
-          strokeWidth={strokeWidth}
-          style={{
-            strokeDasharray: animatedDasharray,
-            strokeDashoffset: offsetSpring,
-          }}
-          transition={{ duration: 0.4, ease: "easeInOut" }} />
+          strokeWidth={strokeWidth} />
       )}
     </>
   );
