@@ -47,7 +47,7 @@ export default function Footer() {
     : [{ label: "Sign up", to: "/signup" }, { label: "Sign in", to: "/signin" }];
 
   return (
-    <footer className="relative z-10 mt-16 border-t border-border bg-background [font-family:var(--font-sans)] normal-case">
+    <footer className="relative z-10 mt-16 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] [font-family:var(--font-sans)] normal-case">
       <div className="mx-auto grid w-full max-w-5xl gap-12 px-4 pb-10 pt-16 sm:px-6 md:grid-cols-[minmax(0,1fr)_auto] md:gap-16">
         <div className="max-w-sm">
           <h2 className="text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">

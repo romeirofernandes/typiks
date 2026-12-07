@@ -1098,7 +1098,7 @@ function RematchRequestToast({ incomingRematch, onRespond }) {
       key="rematch-request"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="fixed bottom-4 right-4 z-50 w-[min(92vw,22rem)]"
+      className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-50 w-[min(92vw,22rem)]"
     >
       <Card className="border-primary/40 bg-background/95 shadow-xl backdrop-blur">
         <CardContent className="space-y-3 p-4">

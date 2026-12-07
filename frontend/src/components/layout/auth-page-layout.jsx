@@ -12,7 +12,7 @@ export default function AuthPageLayout({ backTo = "/", children }) {
   return (
     <BackgroundGrid>
       <div className="relative text-foreground">
-        <div className="absolute top-0 left-0 right-0 p-6 flex justify-between items-center z-10 w-full max-w-7xl mx-auto">
+        <div className="absolute top-0 left-0 right-0 p-6 pt-[max(1.5rem,env(safe-area-inset-top))] flex justify-between items-center z-10 w-full max-w-7xl mx-auto">
           <Button
             onClick={() => navigate(backTo)}
             variant="secondary"

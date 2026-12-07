@@ -90,6 +90,13 @@ html.dark {
 html, body {
     overscroll-behavior: none;
 }
+/* viewport-fit=cover lets the page paint under the notch; keep the content
+   out of the side insets (only non-zero in landscape on notched phones).
+   fixed bars pad themselves. */
+body {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+}
 
 /* controls fire click without the double-tap-zoom wait, and a long press
    doesn't select their label or pop the link callout. content text stays
