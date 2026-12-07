@@ -137,8 +137,8 @@ function ProfileTierSection({
       <div className="space-y-2">
         <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
           <div
-            className="h-full rounded-full bg-primary transition-[width]"
-            style={{ width: `${tierProgressPercent}%` }}
+            className="h-full w-full origin-left rounded-full bg-primary transition-transform duration-300 ease-out"
+            style={{ transform: `scaleX(${tierProgressPercent / 100})` }}
           />
         </div>
         <div className="flex items-center justify-between text-xs text-muted-foreground">
