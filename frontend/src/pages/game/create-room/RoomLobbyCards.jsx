@@ -155,12 +155,12 @@ export function InviteFriendsCard({
               return (
                 <div
                   key={friend.id}
-                  className="flex items-center justify-between rounded-md border border-border/60 bg-card/40 px-3 py-2"
+                  className="flex items-center justify-between gap-3 rounded-md border border-border/60 bg-card/40 px-3 py-2"
                 >
-                  <div>
-                    <p className="inline-flex items-center gap-2 font-semibold">
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-2 font-semibold">
                       <UserAvatar username={friend.username} size="sm" />
-                      <span>{friend.username}</span>
+                      <span className="min-w-0 wrap-anywhere">{friend.username}</span>
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {friend.rating} rating • {isOnline ? "Online" : "Offline"}
@@ -168,6 +168,7 @@ export function InviteFriendsCard({
                   </div>
                   <Button
                     size="sm"
+                    className="shrink-0"
                     variant={cannotInvite ? "outline" : "default"}
                     disabled={cannotInvite}
                     onClick={() => sendFriendInvite(friend.id)}
@@ -205,19 +206,19 @@ export function FfaMembersCard({ roomState, me, gameMode, myTeamId, sendSocketMe
             initial={{ opacity: 0, x: -10 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: index * 0.05 }}
-            className="flex items-center justify-between rounded-md border border-border/50 bg-card/50 p-3"
+            className="flex items-center justify-between gap-3 rounded-md border border-border/50 bg-card/50 p-3"
           >
-            <div className="flex items-center gap-3">
-              <div className={`flex h-8 w-8 items-center justify-center rounded-full ${
+            <div className="flex min-w-0 items-center gap-3">
+              <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
                 member.isLeader ? "bg-primary/20 text-primary" : "bg-muted"
               }`}>
                 <UserAvatar username={member.username} size="sm" />
               </div>
-              <div>
-                <p className="font-semibold">
+              <div className="min-w-0">
+                <p className="font-semibold wrap-anywhere">
                   {member.username}
                   {member.isLeader && (
-                    <span className="ml-2 font-mono text-xs text-primary">LEADER</span>
+                    <span className="ml-2 whitespace-nowrap font-mono text-xs text-primary">LEADER</span>
                   )}
                 </p>
                 <p className="font-mono text-xs text-muted-foreground">
@@ -225,9 +226,9 @@ export function FfaMembersCard({ roomState, me, gameMode, myTeamId, sendSocketMe
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
               <span
-                className={`rounded-full px-3 py-1 font-mono text-xs ${
+                className={`whitespace-nowrap rounded-full px-3 py-1 font-mono text-xs ${
                   member.ready || member.isLeader
                     ? "bg-primary/20 text-primary"
                     : "bg-muted text-muted-foreground"
@@ -336,7 +337,7 @@ export function CoopTeamsCard({
                       </Button>
                     </div>
                   ) : (
-                    <p className="font-semibold">{team.name}</p>
+                    <p className="font-semibold wrap-anywhere">{team.name}</p>
                   )}
                 </div>
                 <Button
@@ -345,7 +346,7 @@ export function CoopTeamsCard({
                   className="w-full"
                   onClick={() => assignMeToTeam(team.id)}
                 >
-                  {isMyTeam ? "Joined" : `Join ${team.name}`}
+                  <span className="truncate">{isMyTeam ? "Joined" : `Join ${team.name}`}</span>
                 </Button>
                 {isLeader && coopTeams.length > 2 ? (
                   <Button
@@ -364,11 +365,11 @@ export function CoopTeamsCard({
                     <p className="py-2 text-center text-xs text-muted-foreground">No players yet</p>
                   ) : (
                     players.map((member) => (
-                      <div key={member.id} className="flex items-center justify-between rounded bg-muted/40 px-2 py-1.5">
-                        <div className="flex items-center gap-2">
-                          <span className="inline-flex items-center gap-2 text-sm font-medium">
+                      <div key={member.id} className="flex items-center justify-between gap-2 rounded bg-muted/40 px-2 py-1.5">
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span className="flex min-w-0 items-center gap-2 text-sm font-medium">
                             <UserAvatar username={member.username} size="sm" />
-                            <span>{member.username}</span>
+                            <span className="truncate" title={member.username}>{member.username}</span>
                           </span>
                           {member.isLeader && (
                             <span className="font-mono text-xs text-primary">LEADER</span>

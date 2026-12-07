@@ -901,22 +901,22 @@ function GameCountdownState({ userStats, opponent, countdown }) {
         <CardContent className="space-y-6 py-8 text-center">
           {/* VS Display */}
           <div className="flex items-center justify-center gap-4">
-            <div className="text-right">
-              <p className="inline-flex items-center gap-2 font-semibold">
+            <div className="min-w-0 flex-1 text-right">
+              <p className="inline-flex max-w-full items-center gap-2 font-semibold">
                 <UserAvatar username={userStats.username} size="sm" />
-                <span>{userStats.username}</span>
+                <span className="min-w-0 wrap-anywhere">{userStats.username}</span>
               </p>
               <p className={`font-mono text-sm ${getRatingColor(userStats.rating)}`}>
                 {userStats.rating}
               </p>
             </div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted font-sans text-lg font-bold text-muted-foreground">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-muted font-sans text-lg font-bold text-muted-foreground">
               VS
             </div>
-            <div className="text-left">
-              <p className="inline-flex items-center gap-2 font-semibold">
+            <div className="min-w-0 flex-1 text-left">
+              <p className="inline-flex max-w-full items-center gap-2 font-semibold">
                 <UserAvatar username={opponent?.username || "Opponent"} size="sm" />
-                <span>{opponent?.username}</span>
+                <span className="min-w-0 wrap-anywhere">{opponent?.username}</span>
               </p>
               <p className={`font-mono text-sm ${getRatingColor(opponent?.rating)}`}>
                 {opponent?.rating}
@@ -970,7 +970,7 @@ function GamePlayingState({
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">
               <UserAvatar username={userStats.username} size="sm" />
-              {userStats.username} (You)
+              <span className="min-w-0 wrap-anywhere">{userStats.username} (You)</span>
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -985,7 +985,7 @@ function GamePlayingState({
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">
               <UserAvatar username={opponent?.username || "Opponent"} size="sm" />
-              {opponent?.username}
+              <span className="min-w-0 wrap-anywhere">{opponent?.username}</span>
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -1102,7 +1102,7 @@ function RematchRequestToast({ incomingRematch, onRespond }) {
     >
       <Card className="border-primary/40 bg-background/95 shadow-xl backdrop-blur">
         <CardContent className="space-y-3 p-4">
-          <p className="text-sm">
+          <p className="text-sm wrap-anywhere">
             <span className="font-semibold">{incomingRematch.fromUsername}</span> wants a rematch.
           </p>
           <div className="grid grid-cols-2 gap-2">

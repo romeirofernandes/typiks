@@ -19,12 +19,12 @@ function getResultTitle(gameResults, currentUser) {
 
 function PlayerScoreCard({ player }) {
   return (
-    <div className={`rounded-md p-4 text-center ${
+    <div className={`min-w-0 rounded-md p-4 text-center ${
       player.won ? "bg-primary/10" : "bg-muted/50"
     }`}>
       <div className="flex flex-col items-center gap-2">
         <UserAvatar username={player.username} size="md" plain />
-        <span className="font-semibold">{player.username}</span>
+        <span className="max-w-full font-semibold wrap-anywhere">{player.username}</span>
       </div>
       <p className="font-sans text-3xl font-bold">
         {player.score}
