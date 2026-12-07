@@ -31,6 +31,7 @@ import { openWebSocket } from "@/lib/websocket";
 import { buildMatchInitialState, matchReducer } from "@/lib/match/matchReducer";
 import { WordDisplay } from "@/components/game/WordDisplay";
 import { getRatingColor } from "./ranked/rating-color";
+import { PageHeader } from "@/components/layout/page-header";
 import { GameResultsState } from "./ranked/GameResultsState";
 
 function formatTime(seconds) {
@@ -771,28 +772,19 @@ function useGameSession() {
 
 function GameHeader({ modeSeconds, gameState, timeLeft }) {
   return (
-    <m.div
-      initial={{ opacity: 0, y: -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="flex items-center justify-between border-b border-border/50 pb-4"
-    >
-      <div>
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-          Ranked Match
-        </p>
-        <h2 className="font-sans text-xl font-semibold tracking-tight">Live Game</h2>
-        <p className="mt-1 font-mono text-xs uppercase tracking-[0.12em] text-muted-foreground">
-          {modeSeconds}s mode
-        </p>
-      </div>
-
-      {gameState === "playing" && (
-        <div className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 font-mono text-lg font-bold tabular-nums text-brand">
-          <Clock01Icon className="h-4 w-4" />
-          {formatTime(timeLeft)}
-        </div>
-      )}
-    </m.div>
+    <PageHeader
+      eyebrow="Ranked Match"
+      title="Live Game"
+      description={`${modeSeconds}s mode`}
+      actions={
+        gameState === "playing" ? (
+          <div className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 font-mono text-lg font-bold tabular-nums text-brand">
+            <Clock01Icon className="h-4 w-4" />
+            {formatTime(timeLeft)}
+          </div>
+        ) : null
+      }
+    />
   );
 }
 
