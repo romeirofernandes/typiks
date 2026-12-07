@@ -39,7 +39,7 @@ function CardTitle({
   return (
     (<div
       data-slot="card-title"
-      className={cn("leading-none font-semibold", className)}
+      className={cn("font-sans leading-none font-semibold", className)}
       {...props} />)
   );
 }
