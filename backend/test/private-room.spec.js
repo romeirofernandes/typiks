@@ -557,3 +557,18 @@ describe('PrivateRoom mid-round leaves', () => {
 		expect(room.gameState).not.toBe('playing');
 	});
 });
+
+describe('PrivateRoom ghost members', () => {
+	it('drops restored members that never reconnect', () => {
+		const room = createRoom();
+		room.ownerId = 'leader';
+		addMember(room, 'leader');
+		addMember(room, 'ghost');
+		room.members.get('ghost').sessionId = null;
+
+		room.sweepGhostMembers();
+
+		expect(room.members.has('ghost')).toBe(false);
+		expect(room.members.has('leader')).toBe(true);
+	});
+});
