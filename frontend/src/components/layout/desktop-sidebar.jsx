@@ -23,7 +23,7 @@ function SidebarHeader({ expanded, onToggleExpanded }) {
       >
         <ArrowLeft01Icon
           size={18}
-          className={cn("transition-transform duration-300", !expanded && "rotate-180")}
+          className={cn("transition-transform duration-200 ease-out", !expanded && "rotate-180")}
         />
       </Button>
     </div>
@@ -148,7 +148,7 @@ export function DesktopSidebar({
   return (
     <aside
       className={cn(
-        "relative z-30 hidden shrink-0 flex-col justify-between py-2 transition-[width] duration-300 lg:flex",
+        "relative z-30 hidden shrink-0 flex-col justify-between py-2 transition-[width] duration-200 ease-out lg:flex",
         expanded ? "w-60" : "w-[4.5rem]"
       )}
     >
