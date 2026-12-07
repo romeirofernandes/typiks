@@ -1,3 +1,4 @@
+import { Children } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -9,9 +10,9 @@ import { cn } from "@/lib/utils";
 export function StableLabel({ labels, active = 0, className }) {
   return (
     <span className={cn("inline-grid", className)}>
-      {labels.map((label, index) => (
+      {/* Labels are positional (active is an index), so Children.map's position keys are the right identity */}
+      {Children.map(labels, (label, index) => (
         <span
-          key={index}
           aria-hidden={index === active ? undefined : true}
           className={cn(
             "col-start-1 row-start-1 inline-flex items-center justify-center gap-2",
