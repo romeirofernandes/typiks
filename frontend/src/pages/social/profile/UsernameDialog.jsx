@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { StableLabel } from "@/components/ui/stable-label";
 import { Input } from "@/components/ui/input";
 import {
   AlertDialog,
@@ -136,7 +137,7 @@ export function UsernameDialog({
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isSavingUsername}>Cancel</AlertDialogCancel>
             <Button type="submit" disabled={isSavingUsername}>
-              {isSavingUsername ? "Saving..." : "Save Username"}
+              <StableLabel active={isSavingUsername ? 1 : 0} labels={["Save Username", "Saving..."]} />
             </Button>
           </AlertDialogFooter>
         </form>

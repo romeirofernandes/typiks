@@ -1,4 +1,5 @@
 import { m, AnimatePresence } from "framer-motion";
+import { StableLabel } from "@/components/ui/stable-label";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -98,12 +99,19 @@ export function RoomCodeCard({
                 className="gap-2"
                 disabled={linkCopied}
               >
-                {linkCopied ? (
-                  <CheckmarkCircle01Icon className="h-4 w-4" />
-                ) : (
-                  <Link01Icon className="h-4 w-4" />
-                )}
-                {linkCopied ? "Link copied!" : "Copy invite link"}
+                <StableLabel
+                  active={linkCopied ? 1 : 0}
+                  labels={[
+                    <>
+                      <Link01Icon className="h-4 w-4" />
+                      Copy invite link
+                    </>,
+                    <>
+                      <CheckmarkCircle01Icon className="h-4 w-4" />
+                      Link copied!
+                    </>,
+                  ]}
+                />
               </Button>
             )}
             {isLeader && isLobbyState && (
@@ -173,7 +181,10 @@ export function InviteFriendsCard({
                     disabled={cannotInvite}
                     onClick={() => sendFriendInvite(friend.id)}
                   >
-                    {alreadyInvited ? "Invited" : isInviting ? "Sending..." : "Invite"}
+                    <StableLabel
+                      active={alreadyInvited ? 2 : isInviting ? 1 : 0}
+                      labels={["Invite", "Sending...", "Invited"]}
+                    />
                   </Button>
                 </div>
               );

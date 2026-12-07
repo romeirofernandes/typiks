@@ -1,4 +1,5 @@
 import { useAuth } from "@/hooks/useAuth";
+import { StableLabel } from "@/components/ui/stable-label";
 import { useNavigate } from "react-router-dom";
 import { m, useReducedMotion } from "framer-motion";
 import { useFriends } from "@/hooks/useFriends";
@@ -73,7 +74,7 @@ function AddFriendCard({
               maxLength={24}
             />
             <Button onClick={debouncedSendFriendRequest} disabled={submitting || !username.trim()}>
-              {submitting ? "Sending..." : "Send Request"}
+              <StableLabel active={submitting ? 1 : 0} labels={["Send Request", "Sending..."]} />
             </Button>
           </div>
 
@@ -85,13 +86,13 @@ function AddFriendCard({
                 <p className="text-sm text-muted-foreground">No matching users found.</p>
               ) : (
                 searchResults.map((user) => {
-                  const actionLabel = user.isFriend
-                    ? "Friends"
+                  const actionIndex = user.isFriend
+                    ? 3
                     : user.hasOutgoingRequest
-                      ? "Pending"
+                      ? 1
                       : user.hasIncomingRequest
-                        ? "Respond"
-                        : "Add";
+                        ? 2
+                        : 0;
 
                   const actionDisabled =
                     submitting || user.isFriend || user.hasOutgoingRequest || user.hasIncomingRequest;
@@ -115,7 +116,7 @@ function AddFriendCard({
                         disabled={actionDisabled}
                         onClick={() => sendFriendRequest(user.username)}
                       >
-                        {actionLabel}
+                        <StableLabel active={actionIndex} labels={["Add", "Pending", "Respond", "Friends"]} />
                       </Button>
                     </div>
                   );

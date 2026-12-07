@@ -1,4 +1,5 @@
 import { m, AnimatePresence } from "framer-motion";
+import { StableLabel } from "@/components/ui/stable-label";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -198,14 +199,16 @@ function CreateRoomForm({
               Private games don't affect your rating.
             </p>
             <Button onClick={createRoom} disabled={busy || userLoading} className="w-full sm:w-auto">
-              {busy ? (
-                <span className="flex items-center gap-2">
-                  <Spinner className="size-4 text-current" />
-                  Creating...
-                </span>
-              ) : (
-                "Create Room"
-              )}
+              <StableLabel
+                active={busy ? 1 : 0}
+                labels={[
+                  "Create Room",
+                  <>
+                    <Spinner className="size-4 text-current" />
+                    Creating...
+                  </>,
+                ]}
+              />
             </Button>
           </div>
         </CardContent>
