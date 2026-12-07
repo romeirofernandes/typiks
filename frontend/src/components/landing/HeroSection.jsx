@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Keyboard } from "@/components/ui/keyboard";
 import { useAuth } from "@/hooks/useAuth";
+import { usePlatformStats } from "@/hooks/useStats";
+import CountUp from "@/components/CountUp";
 
 function scrollToTestimonials(e) {
   e?.preventDefault?.();
@@ -12,6 +14,7 @@ function scrollToTestimonials(e) {
 
 export default function HeroSection() {
   const { state: { currentUser } } = useAuth();
+  const { data: platformStats } = usePlatformStats();
 
   return (
     <section className="min-h-screen flex items-center justify-center pt-32 pb-8 px-4 [font-family:var(--font-sans)] normal-case overflow-hidden">
@@ -38,6 +41,15 @@ export default function HeroSection() {
             See what others have to say
           </Button>
         </div>
+
+        {platformStats?.totalGames > 0 ? (
+          <p className="font-mono text-xs sm:text-sm text-muted-foreground tabular-nums">
+            <CountUp to={platformStats.totalGames} separator="," className="text-foreground font-semibold" />{" "}
+            races played by{" "}
+            <CountUp to={platformStats.totalUsers} separator="," className="text-foreground font-semibold" />{" "}
+            typists
+          </p>
+        ) : null}
 
         <div className="w-full overflow-visible pt-1 sm:pt-2">
             <Keyboard size="lg" theme="typiks" options={{ sound: true, haptics: true, nativeBehavior: true }} />
