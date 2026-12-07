@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { StableLabel } from "@/components/ui/stable-label";
 import { m, AnimatePresence } from "framer-motion";
 import Confetti from "react-confetti";
 import { useNavigate } from "react-router-dom";
@@ -241,14 +242,19 @@ function BotPlayingScreen({
             onClick={() => inputRef.current?.focus()}
             className="cursor-text rounded-md border border-border/50 bg-muted/30 p-4 text-center"
           >
+            {/* hint and typed text share one cell, so the box keeps the hint's
+                height (2 lines on phones) when typing starts */}
             <p className="font-mono text-sm text-muted-foreground">
-              {input.length > 0 ? (
-                <span>Typing: <span className="text-foreground">{input}</span></span>
-              ) : (
-                isAutoAdvanceEnabled
-                  ? "Type the full word correctly to auto-advance..."
-                  : `Type the word, then press ${activeSubmitLabel} to submit...`
-              )}
+              <StableLabel
+                className="w-full"
+                active={input.length > 0 ? 1 : 0}
+                labels={[
+                  isAutoAdvanceEnabled
+                    ? "Type the full word correctly to auto-advance..."
+                    : `Type the word, then press ${activeSubmitLabel} to submit...`,
+                  <span key="typing" className="min-w-0 wrap-anywhere">Typing: <span className="text-foreground">{input}</span></span>,
+                ]}
+              />
             </p>
           </div>
 
