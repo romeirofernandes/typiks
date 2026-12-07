@@ -34,8 +34,9 @@ app.get('/api/stats', async (c) => {
 					totalUsers: sql`count(*)`.as('total_users'),
 				})
 				.from(users);
+			// Every game bumps games_played for both players, so halve it.
 			return {
-				totalGames: stats?.totalGames || 0,
+				totalGames: Math.round(Number(stats?.totalGames || 0) / 2),
 				totalUsers: stats?.totalUsers || 0,
 			};
 		});
