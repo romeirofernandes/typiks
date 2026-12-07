@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useLayoutEffect } from 'react';
 
 const EASINGS = {
   linear: t => t,
@@ -69,7 +69,7 @@ const ShinyText = ({
   const syncRef = useRef(null);
   const content = children ?? text;
 
-  settingsRef.current = {
+  const settings = {
     color,
     shineColor,
     speed: Math.max(0.1, speed),
@@ -87,6 +87,9 @@ const ShinyText = ({
     pauseOnHover,
     disabled
   };
+  useLayoutEffect(() => {
+    settingsRef.current = settings;
+  });
 
   useEffect(() => {
     syncRef.current?.();
