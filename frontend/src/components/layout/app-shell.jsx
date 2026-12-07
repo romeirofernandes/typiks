@@ -76,12 +76,12 @@ function MobileTopBar({
           </Button>
         </SheetTrigger>
 
-        <SheetContent side="left" className="w-[18rem] border-r border-border p-0">
-          <SheetHeader className="border-b border-border px-4 py-4">
+        <SheetContent side="left" className="w-[18rem] border-r border-border p-0 pl-[env(safe-area-inset-left)]">
+          <SheetHeader className="border-b border-border px-4 py-4 pt-[max(1rem,env(safe-area-inset-top))]">
             <SheetTitle className="text-2xl font-sans leading-none"><Logo markClassName="size-6" /></SheetTitle>
           </SheetHeader>
 
-          <div className="flex h-full flex-col justify-between p-3">
+          <div className="flex min-h-0 flex-1 flex-col justify-between gap-3 overflow-y-auto overscroll-contain p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <nav className="flex flex-col" aria-label="Mobile sidebar actions">
               <SharedLayoutBg
                 activeKey={activeNavKey}
@@ -280,7 +280,7 @@ export default function AppShell() {
   return (
     <BackgroundGrid>
       <div className="min-h-svh text-foreground font-mono antialiased">
-        <div className="h-svh w-full p-3" style={{ height: visualViewportHeight }}>
+        <div className="h-svh w-full p-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]" style={{ height: visualViewportHeight }}>
           <div className="flex h-full w-full flex-col gap-3 lg:flex-row">
             <DesktopSidebar
               expanded={expanded}

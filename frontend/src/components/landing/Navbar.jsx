@@ -19,7 +19,7 @@ export default function Navbar() {
   }, []);
 
   return (
-    <header className="fixed inset-x-0 top-4 z-50 flex justify-center px-4 sm:top-6">
+    <header className="fixed inset-x-0 top-[calc(1rem+env(safe-area-inset-top))] z-50 flex justify-center px-[max(1rem,env(safe-area-inset-left),env(safe-area-inset-right))] sm:top-[calc(1.5rem+env(safe-area-inset-top))]">
       <div
         className={cn(
           "w-full max-w-5xl border transition-[background-color,border-color,box-shadow] duration-200",
