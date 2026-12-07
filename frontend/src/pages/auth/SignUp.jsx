@@ -1,46 +1,10 @@
-import React from "react";
 import { SignUpForm } from "@/components/signup-form";
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft01Icon, Moon02Icon, Sun03Icon } from "hugeicons-react";
-import { Button } from "@/components/ui/button";
-import { useTheme } from "@/hooks/useTheme";
-import BackgroundGrid from "@/components/landing/BackgroundGrid";
+import AuthPageLayout from "@/components/layout/auth-page-layout";
 
-const SignUp = () => {
-  const navigate = useNavigate();
-  const { theme, toggleTheme } = useTheme();
-
-  return (
-    <BackgroundGrid>
-      <div className="relative text-foreground">
-        <div className="absolute top-0 left-0 right-0 p-6 flex justify-between items-center z-10 w-full max-w-7xl mx-auto">
-        <Button
-          onClick={() => navigate("/")}
-          variant="secondary"
-          aria-label="Go back"
-        >
-          <ArrowLeft01Icon size={18} />
-        </Button>
-        <Button
-          onClick={toggleTheme}
-          aria-label="toggle theme"
-          variant="default"
-        >
-          {theme === "light" ? (
-            <Moon02Icon size={18} />
-          ) : (
-            <Sun03Icon size={18} />
-          )}
-        </Button>
-      </div>
-      <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10 pt-20">
-        <div className="w-full max-w-sm">
-          <SignUpForm />
-        </div>
-      </div>
-    </div>
-    </BackgroundGrid>
-  );
-};
+const SignUp = () => (
+  <AuthPageLayout>
+    <SignUpForm />
+  </AuthPageLayout>
+);
 
 export default SignUp;
