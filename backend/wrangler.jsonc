@@ -52,8 +52,7 @@
 		{
 			"binding": "DB",
 			"database_name": "typiks",
-			"database_id": "8bccfddd-18c3-4aa4-bdd6-a8d1e6c3f521",
-			"remote": true
+			"database_id": "8bccfddd-18c3-4aa4-bdd6-a8d1e6c3f521"
 		}
 	],
 	"durable_objects": {
