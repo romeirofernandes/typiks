@@ -891,8 +891,9 @@ const KEYBOARD_THEMES = {
   typiks: {
     variants: {
       accent:  { bg: "var(--primary)",   text: "var(--primary-foreground)" },
-      accent2: { bg: "var(--chart-2)",   text: "var(--foreground)" },
-      accent3: { bg: "var(--chart-4)",   text: "var(--foreground)" },
+      // lime + ink only: editing/arrow keys are inked, modifiers + space a lime wash
+      accent2: { bg: "var(--foreground)", text: "var(--background)" },
+      accent3: { bg: "color-mix(in oklab, var(--primary) 38%, var(--card))", text: "var(--foreground)" },
       dark:    { bg: "var(--muted)",     text: "var(--foreground)" },
       light:   { bg: "var(--card)",      text: "var(--card-foreground)" },
     },
@@ -997,6 +998,7 @@ function resolveKeyVariant(themeName, keyCode) {
 function toRgba(color, alpha) {
   if (
     color.startsWith("var(") ||
+    color.startsWith("color-mix(") ||
     color.startsWith("oklch(") ||
     color.startsWith("hsl(") ||
     color.startsWith("rgb(")
