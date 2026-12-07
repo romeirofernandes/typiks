@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import {
     matchParticipants,
     matches,
@@ -7,9 +7,38 @@ import {
     users,
 } from '../db/schema.js';
 import { calculateNewRatings } from '../utils/rating.js';
-import { ensureUserModeRows, deriveHighestRating } from './user-stats.js';
+import { ensureUserModeRows } from './user-stats.js';
+import { DEFAULT_RATING, GAME_STATUS_FINISHED } from '../config.js';
 import { generateEntityId } from './ids.js';
-import { GAME_STATUS_FINISHED } from '../config.js';
+
+function rankedStatUpdates(db, { userId, modeSeconds, won, isDraw, score, ratingDelta, now }) {
+    const lost = !won && !isDraw;
+    return [
+        db
+            .update(userModeStats)
+            .set({
+                gamesPlayed: sql`${userModeStats.gamesPlayed} + 1`,
+                gamesWon: sql`${userModeStats.gamesWon} + ${won ? 1 : 0}`,
+                gamesLost: sql`${userModeStats.gamesLost} + ${lost ? 1 : 0}`,
+                gamesDrawn: sql`${userModeStats.gamesDrawn} + ${isDraw ? 1 : 0}`,
+                totalScore: sql`${userModeStats.totalScore} + ${score}`,
+                rating: sql`${userModeStats.rating} + ${ratingDelta}`,
+                updatedAt: now,
+            })
+            .where(and(eq(userModeStats.userId, userId), eq(userModeStats.modeSeconds, modeSeconds))),
+        // users.rating caches the peak mode rating; recompute it from the row
+        // just updated (batch statements run in order).
+        db
+            .update(users)
+            .set({
+                gamesPlayed: sql`coalesce(${users.gamesPlayed}, 0) + 1`,
+                gamesWon: sql`coalesce(${users.gamesWon}, 0) + ${won ? 1 : 0}`,
+                gamesLost: sql`coalesce(${users.gamesLost}, 0) + ${lost ? 1 : 0}`,
+                rating: sql`max(${DEFAULT_RATING}, coalesce((select max(rating) from user_mode_stats where user_id = ${userId}), ${DEFAULT_RATING}))`,
+            })
+            .where(eq(users.id, userId)),
+    ];
+}
 
 // Pure rating computation shared by ranked persistence + tests.
 export function computeRankedOutcome(playerModeStats, opponentModeStats, { playerWon, isDraw }) {
@@ -162,15 +191,6 @@ export async function persistRankedMatchResult(db, input) {
     const playerPlacement = isDraw ? 1 : Boolean(player1.won) ? 1 : 2;
     const opponentPlacement = isDraw ? 1 : Boolean(player2.won) ? 1 : 2;
 
-    // users.rating is a derived cache owned by user-stats: the peak across the
-// user's ranked mode rows, recomputed for the mode just played.
-    const nextPlayerRating = deriveHighestRating(
-        playerModeRows.map((row) => (row.modeSeconds === modeSeconds ? { ...row, rating: playerRating } : row))
-    );
-    const nextOpponentRating = deriveHighestRating(
-        opponentModeRows.map((row) => (row.modeSeconds === modeSeconds ? { ...row, rating: opponentRating } : row))
-    );
-
     await db.batch([
         db.insert(matches).values({
             id: gameId,
@@ -246,48 +266,26 @@ export async function persistRankedMatchResult(db, input) {
                 createdAt: now,
             },
         ]),
-        db
-            .update(userModeStats)
-            .set({
-                gamesPlayed: Number(playerModeStats.gamesPlayed) + 1,
-                gamesWon: !isDraw && Boolean(player1.won) ? Number(playerModeStats.gamesWon) + 1 : playerModeStats.gamesWon,
-                gamesLost: !isDraw && !Boolean(player1.won) ? Number(playerModeStats.gamesLost) + 1 : playerModeStats.gamesLost,
-                gamesDrawn: isDraw ? Number(playerModeStats.gamesDrawn) + 1 : playerModeStats.gamesDrawn,
-                totalScore: Number(playerModeStats.totalScore) + player1.score,
-                rating: playerRating,
-                updatedAt: now,
-            })
-            .where(and(eq(userModeStats.userId, player1.id), eq(userModeStats.modeSeconds, modeSeconds))),
-        db
-            .update(userModeStats)
-            .set({
-                gamesPlayed: Number(opponentModeStats.gamesPlayed) + 1,
-                gamesWon: !isDraw && Boolean(player2.won) ? Number(opponentModeStats.gamesWon) + 1 : opponentModeStats.gamesWon,
-                gamesLost: !isDraw && !Boolean(player2.won) ? Number(opponentModeStats.gamesLost) + 1 : opponentModeStats.gamesLost,
-                gamesDrawn: isDraw ? Number(opponentModeStats.gamesDrawn) + 1 : opponentModeStats.gamesDrawn,
-                totalScore: Number(opponentModeStats.totalScore) + player2.score,
-                rating: opponentRating,
-                updatedAt: now,
-            })
-            .where(and(eq(userModeStats.userId, player2.id), eq(userModeStats.modeSeconds, modeSeconds))),
-        db
-            .update(users)
-            .set({
-                gamesPlayed: Number(playerRow[0].gamesPlayed) + 1,
-                gamesWon: !isDraw && Boolean(player1.won) ? Number(playerRow[0].gamesWon) + 1 : playerRow[0].gamesWon,
-                gamesLost: !isDraw && !Boolean(player1.won) ? Number(playerRow[0].gamesLost) + 1 : playerRow[0].gamesLost,
-                rating: nextPlayerRating,
-            })
-            .where(eq(users.id, player1.id)),
-        db
-            .update(users)
-            .set({
-                gamesPlayed: Number(opponentRow[0].gamesPlayed) + 1,
-                gamesWon: !isDraw && Boolean(player2.won) ? Number(opponentRow[0].gamesWon) + 1 : opponentRow[0].gamesWon,
-                gamesLost: !isDraw && !Boolean(player2.won) ? Number(opponentRow[0].gamesLost) + 1 : opponentRow[0].gamesLost,
-                rating: nextOpponentRating,
-            })
-            .where(eq(users.id, player2.id)),
+        // Counters and ratings are applied as SQL deltas so two ranked games
+        // finishing at once for the same player can't overwrite each other.
+        ...rankedStatUpdates(db, {
+            userId: player1.id,
+            modeSeconds,
+            won: !isDraw && Boolean(player1.won),
+            isDraw,
+            score: player1.score,
+            ratingDelta: playerRating - playerModeStats.rating,
+            now,
+        }),
+        ...rankedStatUpdates(db, {
+            userId: player2.id,
+            modeSeconds,
+            won: !isDraw && Boolean(player2.won),
+            isDraw,
+            score: player2.score,
+            ratingDelta: opponentRating - opponentModeStats.rating,
+            now,
+        }),
     ]);
 
     const ratings = matchRatingsDto(
