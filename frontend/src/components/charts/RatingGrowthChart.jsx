@@ -43,10 +43,13 @@ export function RatingGrowthChart({ points }) {
     [points]
   );
 
-  if (!chartData.length) {
+  // A line needs two points; one game would render an empty plot
+  if (chartData.length < 2) {
     return (
-      <div className="flex min-h-56 items-center justify-center rounded-md border border-border/60 bg-background/50 text-sm text-muted-foreground xl:h-full xl:min-h-0 xl:flex-1">
-        Play games in selected mode to generate trend.
+      <div className="flex min-h-56 items-center justify-center rounded-md border border-border/60 bg-background/50 px-4 text-center text-sm text-muted-foreground xl:h-full xl:min-h-0 xl:flex-1">
+        {chartData.length
+          ? `One game so far (${chartData[0].rating}). Play another in this mode to see a trend.`
+          : "Play games in selected mode to generate trend."}
       </div>
     );
   }
@@ -67,7 +70,8 @@ export function RatingGrowthChart({ points }) {
         >
           <Grid horizontal />
           <Line dataKey="rating" stroke="var(--chart-line-primary)" strokeWidth={2.5} />
-          <XAxis numTicks={6} formatTick={(value) => `${Math.round(value)}`} />
+          {/* never more ticks than games, or rounding repeats labels (1 1 2 2) */}
+          <XAxis numTicks={Math.min(6, chartData.length)} formatTick={(value) => `${Math.round(value)}`} />
           <ChartTooltip content={(ctx) => <CustomTooltip {...ctx} />} showDatePill={false} />
         </LineChart>
       </div>
