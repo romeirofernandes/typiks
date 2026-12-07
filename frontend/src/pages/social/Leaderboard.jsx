@@ -128,7 +128,7 @@ const Leaderboard = () => {
                       <p className="truncate text-lg font-semibold" title={player.username}>{value(player.username, "w-28")}</p>
                     </div>
                     <p className={`mt-1 text-sm font-medium tabular-nums ${getRatingColor(player.rating)}`}>
-                      {value(player.rating, "w-10")} rating
+                      {value(player.rating, "w-[4ch]")} rating
                     </p>
                   </m.div>
                 ))}
@@ -171,7 +171,7 @@ const Leaderboard = () => {
                       player.rating
                     )}`}
                   >
-                    {value(player.rating, "w-10")} rating
+                    {value(player.rating, "w-[4ch]")} rating
                   </p>
                 </m.div>
                 ))}
@@ -247,7 +247,8 @@ const Leaderboard = () => {
                               <span
                                 className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${loading ? "border-border" : badge.color}`}
                               >
-                                {value(badge.label, "w-12")}
+                                {/* own span so the skeleton sits in a text line (inline-flex has none) */}
+                                <span>{value(badge.label, "w-12")}</span>
                               </span>
                             </td>
 
@@ -257,7 +258,7 @@ const Leaderboard = () => {
                                   player.rating
                                 )}`}
                               >
-                                {value(player.rating, "w-10")}
+                                {value(player.rating, "w-[4ch]")}
                               </span>
                             </td>
 
