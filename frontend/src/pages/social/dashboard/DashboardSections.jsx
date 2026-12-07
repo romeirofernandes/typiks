@@ -1,3 +1,4 @@
+import { formatCountWithNoun } from "@/lib/utils";
 import { MODE_ORDER } from "./dashboard-utils";
 
 export function QuickStatCard({ stat }) {
@@ -18,14 +19,14 @@ function ModeRatingRow({ mode }) {
           <span className="font-mono tabular-nums">{mode.rating}</span>
         </div>
         <div className="flex flex-col gap-1 text-muted-foreground">
-          <span className="font-mono tabular-nums">{mode.gamesPlayed} games</span>
+          <span className="font-mono tabular-nums">{formatCountWithNoun(mode.gamesPlayed, "game")}</span>
           <span className="font-mono tabular-nums">avg {mode.averageScore.toFixed(1)}</span>
         </div>
       </div>
       <div className="hidden grid-cols-[56px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2 text-sm @md:grid">
         <span className="font-mono tabular-nums text-muted-foreground">{mode.modeSeconds}s</span>
         <span className="font-mono tabular-nums">{mode.rating}</span>
-        <span className="font-mono tabular-nums text-muted-foreground">{mode.gamesPlayed} games</span>
+        <span className="font-mono tabular-nums text-muted-foreground">{formatCountWithNoun(mode.gamesPlayed, "game")}</span>
         <span className="font-mono tabular-nums text-muted-foreground">avg {mode.averageScore.toFixed(1)}</span>
       </div>
     </div>

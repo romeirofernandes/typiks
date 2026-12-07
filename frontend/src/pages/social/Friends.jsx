@@ -18,6 +18,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { formatCount } from "@/lib/utils";
 import { Delete02Icon, UserIcon, StarIcon, GameController01Icon } from "hugeicons-react";
 
 function FriendsHeader({ reduceMotion }) {
@@ -323,7 +324,7 @@ function FriendsList({ reduceMotion, friends, removeFriend }) {
                           </span>
                           <span className="flex items-center gap-1">
                             <GameController01Icon className="h-3 w-3" />
-                            {friend.gamesPlayed}
+                            {formatCount(friend.gamesPlayed)}
                           </span>
                           <span className={friend.online ? "text-primary" : "text-muted-foreground"}>
                             {friend.online ? "Online" : "Offline"}
