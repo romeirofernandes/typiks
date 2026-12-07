@@ -32,6 +32,7 @@ const COOP_MODES = {
 const DEFAULT_TEAM_NAMES = ['Team Alpha', 'Team Beta', 'Team Gamma', 'Team Delta', 'Team Epsilon', 'Team Zeta'];
 
 const ROOM_STATE_KEY = 'roomState';
+const GHOST_MEMBER_GRACE_MS = 30_000;
 const PROGRESS_PERSIST_INTERVAL_MS = 1000;
 const COUNTDOWN_TICK_MS = 1000;
 const COUNTDOWN_START_MS = 3000;
@@ -317,6 +318,13 @@ export class PrivateRoom extends WSCoordinator {
 			await this.resumeCountdown();
 		}
 
+		// Sockets don't survive a restart and their close handlers never run, so
+		// restored members are ghosts until they rejoin. Give them a grace
+		// window, then drop whoever didn't come back.
+		if (this.members.size > 0) {
+			this.ghostSweepTimer = setTimeout(() => this.sweepGhostMembers(), GHOST_MEMBER_GRACE_MS);
+		}
+
 		// Self-healing: if a pending alarm was lost (e.g. a crash between the
 		// snapshot write and setAlarm), re-arm it from persisted state.
 		if (
@@ -334,6 +342,13 @@ export class PrivateRoom extends WSCoordinator {
 			} catch (error) {
 				console.error('Failed to reconcile pending alarm:', error);
 			}
+		}
+	}
+
+	sweepGhostMembers() {
+		this.ghostSweepTimer = null;
+		for (const member of Array.from(this.members.values())) {
+			if (!member.sessionId) this.handlePlayerLeave(member.id, 'disconnected');
 		}
 	}
 
