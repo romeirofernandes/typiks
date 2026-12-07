@@ -819,7 +819,10 @@ function GlobeStatCard({ label, value }) {
       <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
         {label}
       </p>
-      <p className="mt-1.5 truncate text-lg font-semibold text-foreground">
+      <p
+        className="mt-1.5 line-clamp-2 text-lg font-semibold text-foreground wrap-break-word"
+        title={typeof value === "string" ? value : undefined}
+      >
         {value}
       </p>
     </div>
@@ -835,11 +838,11 @@ function GlobeControls({
   onReset,
 }) {
   return (
-    <div className="absolute bottom-2 right-2 z-20 flex max-w-full flex-wrap items-center justify-end gap-1.5 sm:bottom-4 sm:right-4 sm:gap-2">
+    <div className="absolute inset-x-2 bottom-2 z-20 flex flex-wrap items-center justify-end gap-1.5 sm:left-auto sm:bottom-4 sm:right-4 sm:gap-2">
       <Button
         onClick={onAnimate}
         disabled={isAnimating}
-        className="min-w-0 flex-1 cursor-pointer rounded px-2.5 text-xs sm:flex-none sm:min-w-[120px] sm:px-4 sm:text-sm"
+        className="flex-1 cursor-pointer rounded px-2.5 text-xs sm:flex-none sm:min-w-[120px] sm:px-4 sm:text-sm"
       >
         {isAnimating
           ? "Animating..."
