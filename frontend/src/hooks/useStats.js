@@ -33,7 +33,7 @@ export function useStats({ enabled = true } = {}) {
 export function usePlatformStats() {
   return useQuery({
     queryKey: ["platform-stats"],
-    queryFn: () => apiFetch("/api/stats"),
+    queryFn: () => apiFetch("/api/stats").then((res) => res.data),
     staleTime: 5 * 60 * 1000,
   });
 }
