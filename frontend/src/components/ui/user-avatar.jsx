@@ -22,7 +22,7 @@ export function UserAvatar({
       ? "h-20 w-20"
       : "h-8 w-8";
   const wrapperClass = cn(
-    "inline-flex items-center justify-center rounded-full overflow-hidden",
+    "inline-flex shrink-0 items-center justify-center rounded-full overflow-hidden",
     plain ? "" : "border border-border/60 bg-background shadow-sm",
     dimensions,
     className
