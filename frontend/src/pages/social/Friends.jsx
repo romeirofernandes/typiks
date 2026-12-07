@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { StableLabel } from "@/components/ui/stable-label";
 import { useNavigate } from "react-router-dom";
@@ -5,7 +6,7 @@ import { m } from "framer-motion";
 import { enterAt } from "@/lib/ease";
 import { useFriends } from "@/hooks/useFriends";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/layout/page-header";
 import { Input } from "@/components/ui/input";
 import { TextSkeleton } from "@/components/ui/skeleton";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -21,24 +22,23 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { formatCount } from "@/lib/utils";
-import { Delete02Icon, UserIcon, StarIcon, GameController01Icon } from "hugeicons-react";
+import { Delete02Icon, UserMultipleIcon } from "hugeicons-react";
 
-function FriendsHeader() {
+function RailPanel({ title, count, children }) {
   return (
-    <m.div
-      {...enterAt(0)}
-      className="border-b border-border/70 pb-5"
-    >
-      <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground">Friends</p>
-      <h1 className="mt-2 text-2xl font-semibold sm:text-3xl">Friends & Requests</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Add friends by username and manage incoming requests.
-      </p>
-    </m.div>
+    <section className="rounded-md border border-border bg-card">
+      <h2 className="flex items-center justify-between border-b border-border px-4 py-3 font-sans text-sm font-semibold">
+        {title}
+        {count !== undefined ? <span className="font-mono text-xs font-normal text-muted-foreground tabular-nums">{count}</span> : null}
+      </h2>
+      <div className="p-4">{children}</div>
+    </section>
   );
 }
 
 function AddFriendCard({
+  inputRef,
+  feedback,
   username,
   setUsername,
   debouncedSendFriendRequest,
@@ -48,16 +48,12 @@ function AddFriendCard({
   sendFriendRequest,
 }) {
   return (
-    <m.div
-      {...enterAt(1)}
-    >
-      <Card>
-        <CardHeader>
-          <CardTitle>Add Friend</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="flex flex-col gap-3 sm:flex-row">
+    <RailPanel title="Add friend">
+        <div className="space-y-3">
+          <div className="flex flex-col gap-2 sm:flex-row xl:flex-col">
             <Input
+              ref={inputRef}
+              aria-label="Search username"
               value={username}
               onChange={(event) => setUsername(event.target.value)}
               onKeyDown={(event) => {
@@ -74,16 +70,17 @@ function AddFriendCard({
               maxLength={24}
             />
             <Button onClick={debouncedSendFriendRequest} disabled={submitting || !username.trim()}>
-              <StableLabel active={submitting ? 1 : 0} labels={["Send Request", "Sending..."]} />
+              <StableLabel active={submitting ? 1 : 0} labels={["Send request", "Sending..."]} />
             </Button>
           </div>
+          {feedback ? <p className="text-xs text-muted-foreground">{feedback}</p> : null}
 
           {username.trim().length >= 2 ? (
-            <div className="space-y-2 rounded-md border border-border/70 bg-card/30 p-3">
+            <div className="divide-y divide-border rounded-sm border border-border">
               {searchingUsers ? (
-                <p className="text-sm text-muted-foreground">Searching users...</p>
+                <p className="px-3 py-2.5 text-sm text-muted-foreground">Searching users...</p>
               ) : searchResults.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No matching users found.</p>
+                <p className="px-3 py-2.5 text-sm text-muted-foreground">No matching users found.</p>
               ) : (
                 searchResults.map((user) => {
                   const actionIndex = user.isFriend
@@ -100,7 +97,7 @@ function AddFriendCard({
                   return (
                     <div
                       key={user.id}
-                      className="flex items-center justify-between gap-3 rounded-md border border-border/70 bg-card/40 px-3 py-2"
+                      className="flex items-center justify-between gap-3 px-3 py-2"
                     >
                       <div className="min-w-0">
                         <p className="flex items-center gap-2 font-semibold">
@@ -124,80 +121,52 @@ function AddFriendCard({
               )}
             </div>
           ) : null}
-        </CardContent>
-      </Card>
-    </m.div>
+        </div>
+    </RailPanel>
   );
 }
 
-function NotificationsCard({
-  feedback,
-  incomingRequests,
-  roomInvites,
-  respondToRequest,
-  respondToRoomInvite,
-}) {
+function PresenceDot({ online }) {
   return (
-    <m.div
-      {...enterAt(2)}
-    >
-      {feedback ? (
-        <p className="rounded-md border border-border/70 bg-card/40 px-3 py-2 text-sm text-muted-foreground">
-          {feedback}
-        </p>
-      ) : null}
+    <span className="inline-flex items-center gap-1.5">
+      <span aria-hidden="true" className={`size-1.5 rounded-full ${online ? "bg-success" : "bg-muted-foreground/40"}`} />
+      {online ? "Online" : "Offline"}
+    </span>
+  );
+}
 
-      {(incomingRequests.length > 0 || roomInvites.length > 0) ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Notifications</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {incomingRequests.map((request) => (
-              <div
-                key={`notif-fr-${request.id}`}
-                className="flex flex-col gap-3 rounded-md border border-border/70 bg-card/30 p-3 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div className="min-w-0">
-                  <p className="flex items-start gap-2 font-semibold">
-                    <UserAvatar username={request.senderUsername} size="sm" />
-                    <span className="min-w-0 wrap-anywhere">{request.senderUsername} sent you a friend request</span>
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    Rating: {request.senderRating} • {request.senderOnline ? "Online" : "Offline"}
-                  </p>
-                </div>
-                <div className="flex shrink-0 gap-2">
-                  <Button size="sm" onClick={() => respondToRequest(request.id, "accept")}>Accept</Button>
-                  <Button size="sm" variant="outline" onClick={() => respondToRequest(request.id, "reject")}>Decline</Button>
-                </div>
-              </div>
-            ))}
+function PersonRow({ name, meta, children }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2.5 first:pt-0 last:pb-0">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <UserAvatar username={name} size="sm" />
+        <div className="min-w-0">
+          <p className="text-sm font-medium wrap-anywhere">{name}</p>
+          <p className="text-xs text-muted-foreground">{meta}</p>
+        </div>
+      </div>
+      {children ? <div className="flex shrink-0 gap-2">{children}</div> : null}
+    </div>
+  );
+}
 
-            {roomInvites.map((invite) => (
-              <div
-                key={`notif-ri-${invite.id}`}
-                className="flex flex-col gap-3 rounded-md border border-border/70 bg-card/30 p-3 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div className="min-w-0">
-                  <p className="flex items-start gap-2 font-semibold">
-                    <UserAvatar username={invite.inviterUsername} size="sm" />
-                    <span className="min-w-0 wrap-anywhere">{invite.inviterUsername} invited you to room {invite.roomCode}</span>
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {invite.inviterOnline ? "Inviter online" : "Inviter offline"}
-                  </p>
-                </div>
-                <div className="flex shrink-0 gap-2">
-                  <Button size="sm" onClick={() => respondToRoomInvite(invite.id, "accept")}>Join</Button>
-                  <Button size="sm" variant="outline" onClick={() => respondToRoomInvite(invite.id, "reject")}>Dismiss</Button>
-                </div>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      ) : null}
-    </m.div>
+function RoomInvitesCard({ roomInvites, respondToRoomInvite }) {
+  if (roomInvites.length === 0) return null;
+  return (
+    <RailPanel title="Room invites" count={roomInvites.length}>
+      <div className="divide-y divide-border">
+        {roomInvites.map((invite) => (
+          <PersonRow
+            key={invite.id}
+            name={invite.inviterUsername}
+            meta={<>Room <span className="font-semibold tracking-wider text-foreground">{invite.roomCode}</span> · <PresenceDot online={invite.inviterOnline} /></>}
+          >
+            <Button size="sm" onClick={() => respondToRoomInvite(invite.id, "accept")}>Join</Button>
+            <Button size="sm" variant="outline" onClick={() => respondToRoomInvite(invite.id, "reject")}>Dismiss</Button>
+          </PersonRow>
+        ))}
+      </div>
+    </RailPanel>
   );
 }
 
@@ -217,182 +186,147 @@ function ListLoading({ className = "", wrapsOnPhone = false }) {
   );
 }
 
-function RequestsGrid({ loading, incomingRequests, outgoingRequests, respondToRequest }) {
+function RequestsCard({ loading, incomingRequests, outgoingRequests, respondToRequest }) {
+  const count = loading ? <TextSkeleton className="w-3" /> : incomingRequests.length + outgoingRequests.length;
   return (
-    <m.div
-      {...enterAt(3)}
-      className="grid gap-4 lg:grid-cols-2"
-    >
-      <Card>
-        <CardHeader>
-          <CardTitle>Incoming Requests ({loading ? <TextSkeleton className="w-3" /> : incomingRequests.length})</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
+    <RailPanel title="Requests" count={count}>
+      <div className="space-y-4">
+        <div>
+          <p className="mb-2 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Incoming</p>
           {loading ? (
             <ListLoading />
           ) : incomingRequests.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No incoming requests.</p>
+            <p className="text-sm text-muted-foreground">Nothing waiting on you.</p>
           ) : (
-            incomingRequests.map((request) => (
-              <div
-                key={request.id}
-                className="flex flex-col gap-2 rounded-md border border-border/70 bg-card/30 p-3"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                  <p className="flex min-w-0 items-center gap-2 font-semibold">
-                    <UserAvatar username={request.senderUsername} size="sm" />
-                    <span className="min-w-0 wrap-anywhere">{request.senderUsername}</span>
-                  </p>
-                  <p className="whitespace-nowrap text-xs text-muted-foreground">
-                    Rating: {request.senderRating} • {request.senderOnline ? "Online" : "Offline"}
-                  </p>
-                </div>
-                <div className="flex gap-2">
-                  <Button size="sm" onClick={() => respondToRequest(request.id, "accept")}>
-                    Accept
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => respondToRequest(request.id, "reject")}
-                  >
-                    Decline
-                  </Button>
-                </div>
-              </div>
-            ))
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Outgoing Requests ({loading ? <TextSkeleton className="w-3" /> : outgoingRequests.length})</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {loading ? (
-            <ListLoading />
-          ) : outgoingRequests.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No pending outgoing requests.</p>
-          ) : (
-            outgoingRequests.map((request) => (
-              <div
-                key={request.id}
-                className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-md border border-border/70 bg-card/30 p-3"
-              >
-                <div className="min-w-0">
-                  <p className="flex items-center gap-2 font-semibold">
-                    <UserAvatar username={request.receiverUsername} size="sm" />
-                    <span className="min-w-0 wrap-anywhere">{request.receiverUsername}</span>
-                  </p>
-                  <p className="text-xs text-muted-foreground">Waiting for response</p>
-                </div>
-                <p className="whitespace-nowrap text-xs text-muted-foreground">
-                  Rating: {request.receiverRating} • {request.receiverOnline ? "Online" : "Offline"}
-                </p>
-              </div>
-            ))
-          )}
-        </CardContent>
-      </Card>
-    </m.div>
-  );
-}
-
-function FriendsList({ loading, friends, removeFriend }) {
-  return (
-    <m.div
-      {...enterAt(4)}
-    >
-      <Card className="flex-1">
-        <CardHeader className="pb-4">
-          <CardTitle className="flex items-center gap-2 font-sans text-lg">
-            <UserIcon className="h-5 w-5" />
-            Friends
-            <span className="ml-1 font-mono text-sm text-muted-foreground">
-              ({loading ? <TextSkeleton className="w-3" /> : friends.length})
-            </span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <ListLoading className="py-8 text-center" wrapsOnPhone />
-          ) : friends.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">
-              No friends yet. Add friends using their username above.
-            </p>
-          ) : (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {friends.map((friend) => (
-                <div
-                  key={friend.id}
-                  className="group flex flex-col gap-3 rounded-lg border border-border/50 bg-card p-4 transition-colors hover:border-border"
+            <div className="divide-y divide-border">
+              {incomingRequests.map((request) => (
+                <PersonRow
+                  key={request.id}
+                  name={request.senderUsername}
+                  meta={<>{request.senderRating} · <PresenceDot online={request.senderOnline} /></>}
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-brand">
-                        <UserAvatar username={friend.username} />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-semibold wrap-anywhere">{friend.username}</p>
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
-                          <span className="flex items-center gap-1">
-                            <StarIcon className="h-3 w-3" />
-                            {friend.rating}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <GameController01Icon className="h-3 w-3" />
-                            {formatCount(friend.gamesPlayed)}
-                          </span>
-                          <span className={friend.online ? "text-brand" : "text-muted-foreground"}>
-                            {friend.online ? "Online" : "Offline"}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                    <AlertDialog>
-                      <AlertDialogTrigger asChild>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          aria-label={`Remove ${friend.username}`}
-                          className="h-8 w-8 shrink-0 p-0 text-muted-foreground transition-opacity hover:bg-destructive/10 hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
-                        >
-                          <Delete02Icon className="h-4 w-4" />
-                        </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>Remove friend?</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            This will remove {friend.username} from your friends list.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
-                          <AlertDialogAction
-                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                            onClick={() => removeFriend(friend.id)}
-                          >
-                            Remove
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
-                  </div>
-                </div>
+                  <Button size="sm" onClick={() => respondToRequest(request.id, "accept")}>Accept</Button>
+                  <Button size="sm" variant="outline" onClick={() => respondToRequest(request.id, "reject")}>Decline</Button>
+                </PersonRow>
               ))}
             </div>
           )}
-        </CardContent>
-      </Card>
-    </m.div>
+        </div>
+        <div className="border-t border-border pt-4">
+          <p className="mb-2 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Sent</p>
+          {loading ? (
+            <ListLoading />
+          ) : outgoingRequests.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No pending requests.</p>
+          ) : (
+            <div className="divide-y divide-border">
+              {outgoingRequests.map((request) => (
+                <PersonRow
+                  key={request.id}
+                  name={request.receiverUsername}
+                  meta={<>Waiting · {request.receiverRating} · <PresenceDot online={request.receiverOnline} /></>}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </RailPanel>
+  );
+}
+
+function FriendsList({ loading, friends, removeFriend, onFindFriends }) {
+  const onlineCount = friends.filter((friend) => friend.online).length;
+  return (
+    <section className="flex min-w-0 flex-col rounded-md border border-border bg-card">
+      <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+        <h2 className="font-sans text-sm font-semibold">
+          Your friends{" "}
+          <span className="font-mono text-xs font-normal text-muted-foreground tabular-nums">
+            {loading ? <TextSkeleton className="w-3" /> : friends.length}
+          </span>
+        </h2>
+        <p className="text-xs text-muted-foreground tabular-nums">
+          {loading ? (
+            <TextSkeleton className="w-14" />
+          ) : (
+            <span className="inline-flex items-center gap-1.5">
+              <span aria-hidden="true" className={`size-1.5 rounded-full ${onlineCount > 0 ? "bg-success" : "bg-muted-foreground/40"}`} />
+              {formatCount(onlineCount)} online
+            </span>
+          )}
+        </p>
+      </div>
+
+      {loading ? (
+        <ListLoading className="px-4 py-10 text-center" wrapsOnPhone />
+      ) : friends.length === 0 ? (
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-12 text-center">
+          <span className="flex size-10 items-center justify-center rounded-md border border-border bg-background text-muted-foreground">
+            <UserMultipleIcon size={18} />
+          </span>
+          <div>
+            <p className="font-sans font-semibold">No friends yet</p>
+            <p className="mt-1 max-w-xs text-sm text-pretty text-muted-foreground">
+              Add someone by username and you can invite them straight into a room.
+            </p>
+          </div>
+          <Button variant="outline" size="sm" onClick={onFindFriends}>Find someone</Button>
+        </div>
+      ) : (
+        <ul className="divide-y divide-border">
+          {friends.map((friend) => (
+            <li key={friend.id} className="group flex items-center gap-3 px-4 py-3">
+              <UserAvatar username={friend.username} />
+              <div className="min-w-0 flex-1">
+                <p className="font-medium wrap-anywhere">{friend.username}</p>
+                <p className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground tabular-nums">
+                  <span>{friend.rating} rating</span>
+                  <span>{formatCount(friend.gamesPlayed)} games</span>
+                  <PresenceDot online={friend.online} />
+                </p>
+              </div>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={`Remove ${friend.username}`}
+                    className="shrink-0 text-muted-foreground transition-opacity hover:bg-destructive/10 hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
+                  >
+                    <Delete02Icon className="h-4 w-4" />
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Remove friend?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This will remove {friend.username} from your friends list.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction
+                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                      onClick={() => removeFriend(friend.id)}
+                    >
+                      Remove
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
 export default function Friends() {
   const { state: { currentUser } } = useAuth();
   const navigate = useNavigate();
+  const searchInputRef = useRef(null);
 
   const {
     loading,
@@ -423,33 +357,40 @@ export default function Friends() {
   });
 
   return (
-    <div
-      className="flex h-full flex-col gap-5"
-    >
-      <FriendsHeader />
-      <AddFriendCard
-        username={username}
-        setUsername={setUsername}
-        debouncedSendFriendRequest={debouncedSendFriendRequest}
-        submitting={submitting}
-        searchingUsers={searchingUsers}
-        searchResults={searchResults}
-        sendFriendRequest={sendFriendRequest}
+    <div className="flex min-h-full flex-col gap-4">
+      <PageHeader
+        eyebrow="Friends"
+        title="Friends"
+        description="Add people by username, answer requests, and pull friends into private rooms."
       />
-      <NotificationsCard
-        feedback={feedback}
-        incomingRequests={incomingRequests}
-        roomInvites={roomInvites}
-        respondToRequest={respondToRequest}
-        respondToRoomInvite={respondToRoomInvite}
-      />
-      <RequestsGrid
-        loading={loading}
-        incomingRequests={incomingRequests}
-        outgoingRequests={outgoingRequests}
-        respondToRequest={respondToRequest}
-      />
-      <FriendsList loading={loading} friends={friends} removeFriend={removeFriend} />
+      <m.div {...enterAt(1)} className="grid min-h-0 flex-1 items-start gap-3 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="flex min-w-0 flex-col gap-3 xl:order-last">
+          <AddFriendCard
+            inputRef={searchInputRef}
+            feedback={feedback}
+            username={username}
+            setUsername={setUsername}
+            debouncedSendFriendRequest={debouncedSendFriendRequest}
+            submitting={submitting}
+            searchingUsers={searchingUsers}
+            searchResults={searchResults}
+            sendFriendRequest={sendFriendRequest}
+          />
+          <RoomInvitesCard roomInvites={roomInvites} respondToRoomInvite={respondToRoomInvite} />
+          <RequestsCard
+            loading={loading}
+            incomingRequests={incomingRequests}
+            outgoingRequests={outgoingRequests}
+            respondToRequest={respondToRequest}
+          />
+        </div>
+        <FriendsList
+          loading={loading}
+          friends={friends}
+          removeFriend={removeFriend}
+          onFindFriends={() => searchInputRef.current?.focus()}
+        />
+      </m.div>
     </div>
   );
 }
