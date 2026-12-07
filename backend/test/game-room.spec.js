@@ -101,6 +101,25 @@ describe('GameRoom websocket session handling', () => {
 		});
 	});
 
+	it('drops words typed faster than a human could', () => {
+		const room = createRoom();
+		const game = createGame();
+		game.words = Array.from({ length: 50 }, () => 'keyboard');
+		game.player1.score = 0;
+		game.player1.currentWordIndex = 0;
+		room.activeGames.set(game.id, game);
+		room.playerToGame.set('p1', game.id);
+
+		// Grace allows the first couple of words, then a bot burst is ignored.
+		for (let i = 0; i < 50; i++) room.handlePlayerInput('p1', 'keyboard');
+		expect(game.player1.score).toBeLessThan(5);
+
+		// The same words typed at a human pace count.
+		game.startTime = Date.now() - 60_000;
+		for (let i = 0; i < 10; i++) room.handlePlayerInput('p1', 'keyboard');
+		expect(game.player1.score).toBeGreaterThanOrEqual(10);
+	});
+
 	it('rebinds reconnecting players to the active game session', () => {
 		const room = createRoom();
 		const game = createGame();
