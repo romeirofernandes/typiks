@@ -114,7 +114,8 @@ function ModeCard({ mode, index, stats, loading, reduceMotion, onStart }) {
       transition={{ duration: 0.25, delay: index * 0.05, ease: EASE_OUT }}
       className={cn(
         "group relative flex min-h-0 cursor-pointer flex-col overflow-hidden rounded-md border border-border bg-card text-left outline-none",
-        "transition-[border-color,transform] duration-150 ease-out active:scale-[0.985]",
+        // tailwind v4 scale-* is the `scale` property, so that's what transitions (not transform)
+        "transition-[border-color,scale] duration-150 ease-out active:scale-[0.985]",
         "hover:border-primary/70 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/40"
       )}
     >

@@ -36,14 +36,14 @@ export default function Navbar() {
               type="button"
               onClick={toggleTheme}
               aria-label="Toggle theme"
-              className="grid size-10 place-items-center border border-border bg-card text-foreground transition-colors hover:bg-muted"
+              className="grid size-10 place-items-center border border-border bg-card text-foreground transition-[background-color,scale] duration-150 ease-out hover:bg-muted active:scale-[0.97]"
             >
               {theme === "light" ? <Moon02Icon size={18} /> : <Sun03Icon size={18} />}
             </button>
 
             <Link
               to={currentUser ? "/dashboard" : "/signup"}
-              className="flex h-10 items-center justify-center bg-primary px-4 text-sm normal-case text-primary-foreground transition-colors hover:bg-primary/90 sm:px-5"
+              className="flex h-10 items-center justify-center bg-primary px-4 text-sm normal-case text-primary-foreground transition-[background-color,scale] duration-150 ease-out hover:bg-primary/90 active:scale-[0.97] sm:px-5"
             >
               {currentUser ? "Dashboard" : "Sign Up"}
             </Link>
