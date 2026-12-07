@@ -1,7 +1,11 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
 import { m } from "framer-motion";
-import { LINE_SCROLL, PROGRESS } from "@/lib/ease";
+import { LINE_SCROLL, PROGRESS, enterAt } from "@/lib/ease";
+import { NumberRoll } from "@/components/motion/number-roll";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/layout/page-header";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { SetupField, SetupLayout } from "@/components/game/setup-layout";
 import { Button } from "@/components/ui/button";
 import { useIsCoarsePointer } from "@/hooks/useIsCoarsePointer";
 import { buildWordBank, pickWords } from "@/lib/typing/words";
@@ -68,15 +72,6 @@ function Stepper({ label, value, min, max, step, onChange, suffix = "" }) {
           <PlusSignIcon className="h-4 w-4" />
         </Button>
       </div>
-    </div>
-  );
-}
-
-function Stat({ label, value }) {
-  return (
-    <div className="rounded-md border border-border/70 bg-background/50 p-3 text-center">
-      <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">{label}</p>
-      <p className="mt-1 font-sans text-xl font-bold tabular-nums sm:text-2xl">{value}</p>
     </div>
   );
 }
@@ -159,36 +154,37 @@ const Word = memo(function Word({ text, state, typed }) {
 });
 
 function FreePlayHeader({ configLabel, gameState, sessionConfig, remaining, run }) {
+  const pill = "flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 font-mono text-lg font-bold tabular-nums text-brand";
   return (
-    <m.div
-      initial={{ opacity: 0, y: -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="flex items-center justify-between border-b border-border/50 pb-2 sm:pb-4"
-    >
-      <div>
-        <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground">Free Play</p>
-        <h2 className="mt-1 text-xl font-semibold sm:mt-2 sm:text-3xl">Free Play</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {gameState === "setup" ? "Practice at your own pace" : configLabel}
-        </p>
-      </div>
-
-      {gameState === "playing" ? (
-        sessionConfig.type === "time" ? (
-          <div className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 font-mono text-lg font-bold tabular-nums text-brand">
-            <Clock01Icon className="h-4 w-4" />
-            {remaining}
-          </div>
-        ) : (
-          <div className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 font-mono text-lg font-bold tabular-nums text-brand">
-            <CheckmarkCircle01Icon className="h-4 w-4" />
-            {run.index} / {sessionConfig.target}
-          </div>
-        )
-      ) : null}
-    </m.div>
+    <PageHeader
+      eyebrow="Free Play"
+      title="Free Play"
+      description={gameState === "setup" ? "Practice at your own pace. No opponents, no rating, just you and the words." : configLabel}
+      actions={
+        gameState === "playing" ? (
+          sessionConfig.type === "time" ? (
+            <div className={pill}>
+              <Clock01Icon className="h-4 w-4" />
+              {remaining}
+            </div>
+          ) : (
+            <div className={pill}>
+              <CheckmarkCircle01Icon className="h-4 w-4" />
+              {run.index} / {sessionConfig.target}
+            </div>
+          )
+        ) : null
+      }
+    />
   );
 }
+
+const SESSION_TYPE_OPTIONS = [
+  { value: "time", label: "Time" },
+  { value: "words", label: "Words" },
+];
+const TIME_OPTIONS = [...TIME_PRESETS.map((seconds) => ({ value: seconds, label: `${seconds}s` })), { value: "custom", label: "Custom" }];
+const WORDS_OPTIONS = [...WORDS_PRESETS.map((count) => ({ value: count, label: String(count) })), { value: "custom", label: "Custom" }];
 
 function FreePlaySetupScreen({
   mode,
@@ -203,145 +199,58 @@ function FreePlaySetupScreen({
   setCustomWords,
   wordBankReady,
   onStart,
+  sessionConfig,
+  configLabel,
 }) {
-  return (
-    <div
-      className="flex h-full min-h-0 flex-1 flex-col gap-4"
-    >
-      <Card className="relative flex-1 overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(-45deg,var(--border)_0_0.9px,transparent_0.9px_12px)] dark:bg-[repeating-linear-gradient(-45deg,#1f1f1f_0_0.9px,transparent_0.9px_12px)]"
-        />
-        <CardHeader className="relative py-2 sm:py-6">
-          <CardTitle>Configure Session</CardTitle>
-        </CardHeader>
-        <CardContent className="relative flex flex-1 flex-col justify-center gap-4 py-3 sm:gap-8 sm:py-8">
-          <div className="mx-auto flex w-full max-w-sm flex-col gap-3 sm:gap-8">
-            <div role="tablist" aria-label="Session type" className="grid grid-cols-2 gap-2">
-              <Button
-                type="button"
-                role="tab"
-                aria-selected={mode === "time"}
-                variant={mode === "time" ? "default" : "outline"}
-                className="h-10 sm:h-12 sm:text-base"
-                onClick={() => setMode("time")}
-              >
-                Time
-              </Button>
-              <Button
-                type="button"
-                role="tab"
-                aria-selected={mode === "words"}
-                variant={mode === "words" ? "default" : "outline"}
-                className="h-10 sm:h-12 sm:text-base"
-                onClick={() => setMode("words")}
-              >
-                Words
-              </Button>
-            </div>
+  const isTime = mode === "time";
+  const isCustom = isTime ? timePreset === "custom" : wordsPreset === "custom";
 
-            {mode === "time" ? (
-              <div className="space-y-2 sm:space-y-3">
-                <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
-                  Duration
-                </p>
-                <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-col sm:gap-2.5">
-                  {TIME_PRESETS.map((seconds) => (
-                    <Button
-                      key={seconds}
-                      type="button"
-                      variant={timePreset === seconds ? "default" : "outline"}
-                      className={`h-10 w-full justify-center px-2 text-sm sm:h-12 sm:justify-start sm:px-4 sm:text-base ${
-                        timePreset === seconds
-                          ? ""
-                          : "dark:bg-input dark:hover:bg-input hover:scale-[1.02] active:scale-[0.98]"
-                      }`}
-                      onClick={() => setTimePreset(seconds)}
-                    >
-                      {seconds}s
-                    </Button>
-                  ))}
-                  <Button
-                    type="button"
-                    variant={timePreset === "custom" ? "default" : "outline"}
-                    className={`h-10 w-full justify-center px-2 text-sm sm:h-12 sm:justify-start sm:px-4 sm:text-base ${
-                      timePreset === "custom"
-                        ? ""
-                        : "dark:bg-input dark:hover:bg-input hover:scale-[1.02] active:scale-[0.98]"
-                    }`}
-                    onClick={() => setTimePreset("custom")}
-                  >
-                    Custom
-                  </Button>
-                </div>
-                {timePreset === "custom" ? (
-                  <Stepper
-                    label="Seconds"
-                    value={customTime}
-                    min={CUSTOM_TIME_MIN}
-                    max={CUSTOM_TIME_MAX}
-                    step={CUSTOM_TIME_STEP}
-                    onChange={setCustomTime}
-                    suffix="s"
-                  />
-                ) : null}
-              </div>
-            ) : (
-              <div className="space-y-2 sm:space-y-3">
-                <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">
-                  Word count
-                </p>
-                <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-col sm:gap-2.5">
-                  {WORDS_PRESETS.map((count) => (
-                    <Button
-                      key={count}
-                      type="button"
-                      variant={wordsPreset === count ? "default" : "outline"}
-                      className={`h-10 w-full justify-center px-2 text-sm sm:h-12 sm:justify-start sm:px-4 sm:text-base ${
-                        wordsPreset === count
-                          ? ""
-                          : "dark:bg-input dark:hover:bg-input hover:scale-[1.02] active:scale-[0.98]"
-                      }`}
-                      onClick={() => setWordsPreset(count)}
-                    >
-                      {count}
-                    </Button>
-                  ))}
-                  <Button
-                    type="button"
-                    variant={wordsPreset === "custom" ? "default" : "outline"}
-                    className={`h-10 w-full justify-center px-2 text-sm sm:h-12 sm:justify-start sm:px-4 sm:text-base ${
-                      wordsPreset === "custom"
-                        ? ""
-                        : "dark:bg-input dark:hover:bg-input hover:scale-[1.02] active:scale-[0.98]"
-                    }`}
-                    onClick={() => setWordsPreset("custom")}
-                  >
-                    Custom
-                  </Button>
-                </div>
-                {wordsPreset === "custom" ? (
-                  <Stepper
-                    label="Words"
-                    value={customWords}
-                    min={CUSTOM_WORDS_MIN}
-                    max={CUSTOM_WORDS_MAX}
-                    step={CUSTOM_WORDS_STEP}
-                    onChange={setCustomWords}
-                  />
-                ) : null}
-              </div>
-            )}
-          </div>
-        </CardContent>
-        <div className="relative flex flex-col items-end gap-3 px-5 pb-3 sm:flex-row sm:items-center sm:justify-end sm:px-6 sm:pb-6">
-          <Button size="lg" onClick={onStart} disabled={!wordBankReady}>
-            Start Free Play
-          </Button>
+  return (
+    <SetupLayout
+      artText={String(isTime ? sessionConfig.seconds : sessionConfig.target)}
+      artSpeed={0.8}
+      caption={configLabel}
+      footer={
+        <Button size="lg" onClick={onStart} disabled={!wordBankReady} className="h-11 w-full gap-2">
+          Start free play
+        </Button>
+      }
+    >
+      <SetupField label="Session" hint={isTime ? "Type until the clock runs out" : "Type a fixed number of words"}>
+        <SegmentedControl aria-label="Session type" value={mode} onChange={setMode} options={SESSION_TYPE_OPTIONS} />
+      </SetupField>
+
+      <SetupField label={isTime ? "Duration" : "Word count"}>
+        {isTime ? (
+          <SegmentedControl aria-label="Duration" value={timePreset} onChange={setTimePreset} options={TIME_OPTIONS} />
+        ) : (
+          <SegmentedControl aria-label="Word count" value={wordsPreset} onChange={setWordsPreset} options={WORDS_OPTIONS} />
+        )}
+        {/* the stepper's row is always there, so picking Custom doesn't push the footer */}
+        <div className={isCustom ? "" : "invisible"} aria-hidden={isCustom ? undefined : true}>
+          {isTime ? (
+            <Stepper
+              label="Seconds"
+              value={customTime}
+              min={CUSTOM_TIME_MIN}
+              max={CUSTOM_TIME_MAX}
+              step={CUSTOM_TIME_STEP}
+              onChange={setCustomTime}
+              suffix="s"
+            />
+          ) : (
+            <Stepper
+              label="Words"
+              value={customWords}
+              min={CUSTOM_WORDS_MIN}
+              max={CUSTOM_WORDS_MAX}
+              step={CUSTOM_WORDS_STEP}
+              onChange={setCustomWords}
+            />
+          )}
         </div>
-      </Card>
-    </div>
+      </SetupField>
+    </SetupLayout>
   );
 }
 
@@ -497,47 +406,51 @@ function FreePlayPlayingScreen({
 }
 
 function FreePlayResultsScreen({ configLabel, results, samples, onPlayAgain, onGoToSetup }) {
+  const stats = [
+    { label: "Accuracy", value: results ? `${Math.round(results.accuracy)}%` : "–" },
+    { label: "Words", value: results ? results.completedWords : "–" },
+    { label: "Errors", value: results ? results.wrongChars : "–" },
+    { label: "Time", value: results ? formatSeconds(results.elapsed / 1000) : "–" },
+  ];
   return (
-    <div
-      className="flex flex-1 items-start justify-center py-2 sm:py-6"
-    >
-      <Card className="w-full max-w-lg overflow-hidden">
-        <CardHeader className="py-4 text-center">
-          <CardTitle className="font-sans text-xl">Session Complete</CardTitle>
-          <p className="mt-1 text-sm text-muted-foreground">{configLabel}</p>
-        </CardHeader>
-        <CardContent className="space-y-6 py-4">
-          <div className="text-center">
-            <p className="font-mono text-xs uppercase tracking-[0.15em] text-muted-foreground">
-              Speed
+    <m.div {...enterAt(1)} className="flex flex-1 items-start justify-center py-2 sm:py-6">
+      <div className="w-full max-w-2xl overflow-hidden rounded-md border border-border bg-card">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border px-4 py-4 sm:px-5">
+          <div>
+            <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Session complete · {configLabel}</p>
+            <p className="mt-2 flex items-baseline gap-2 font-sans">
+              <span className="text-6xl font-semibold leading-none">
+                <NumberRoll value={results ? Math.round(results.wpm) : 0} />
+              </span>
+              <span className="font-mono text-sm text-muted-foreground">wpm</span>
             </p>
-            <div className="mt-1 font-sans text-5xl font-bold tabular-nums">
-              {results ? Math.round(results.wpm) : 0}
+          </div>
+        </div>
+
+        <dl className="grid grid-cols-2 gap-px border-b border-border bg-border sm:grid-cols-4">
+          {stats.map((stat) => (
+            <div key={stat.label} className="bg-card px-4 py-3">
+              <dt className="text-[11px] uppercase tracking-wider text-muted-foreground">{stat.label}</dt>
+              <dd className="mt-1 text-xl font-semibold tabular-nums">{stat.value}</dd>
             </div>
-            <p className="mt-1 font-mono text-sm text-muted-foreground">wpm</p>
-          </div>
+          ))}
+        </dl>
 
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <Stat label="Accuracy" value={results ? `${Math.round(results.accuracy)}%` : "–"} />
-            <Stat label="Words" value={results ? results.completedWords : "–"} />
-            <Stat label="Errors" value={results ? results.wrongChars : "–"} />
-            <Stat label="Time" value={results ? formatSeconds(results.elapsed / 1000) : "–"} />
-          </div>
-
+        <div className="px-2 pt-3 sm:px-3">
           <SessionWpmChart samples={samples} />
+        </div>
 
-          <Button onClick={onPlayAgain} className="w-full gap-2">
-            <RotateClockwiseIcon className="h-4 w-4" /> Play Again
+        <div className="grid gap-2 border-t border-border p-4 sm:grid-cols-2 sm:p-5">
+          <Button onClick={onPlayAgain} className="h-11 gap-2">
+            <RotateClockwiseIcon className="h-4 w-4" /> Play again
+            <kbd className="ml-1 rounded-sm border border-primary-foreground/25 px-1 font-mono text-[10px] pointer-coarse:hidden">↵</kbd>
           </Button>
-          <Button variant="outline" onClick={onGoToSetup} className="w-full gap-2">
-            <ArrowLeft01Icon className="h-4 w-4" /> Change Mode
+          <Button variant="outline" onClick={onGoToSetup} className="h-11 gap-2">
+            <ArrowLeft01Icon className="h-4 w-4" /> Change mode
           </Button>
-          <p className="text-center font-mono text-xs text-muted-foreground pointer-coarse:hidden">
-            Press Enter to play again
-          </p>
-        </CardContent>
-      </Card>
-    </div>
+        </div>
+      </div>
+    </m.div>
   );
 }
 
@@ -1112,6 +1025,8 @@ export default function FreePlay() {
           setCustomWords={setCustomWords}
           wordBankReady={wordBank.length > 0}
           onStart={startSession}
+          sessionConfig={sessionConfig}
+          configLabel={configLabel}
         />
       ) : null}
 
