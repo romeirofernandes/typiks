@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>typiks</title>
     <meta
       name="description"
@@ -13,7 +13,10 @@
       content="typing game, multiplayer typing, typing race, real-time game, typing leaderboard"
     />
     <meta name="robots" content="index,follow" />
-    <meta name="theme-color" content="#d9e96e" />
+    <!-- browser chrome / status bar matches the page background, not the brand lime.
+         useTheme rewrites both tags when the in-app toggle overrides the OS scheme -->
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d0d0d" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
