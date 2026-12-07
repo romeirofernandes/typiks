@@ -18,7 +18,7 @@ export const WordDisplay = memo(function WordDisplay({ word, input }) {
         return (
           <span
             key={charIndex}
-            className={`relative inline-block min-w-[0.45em] align-baseline transition-colors duration-75 ${
+            className={`relative inline-block min-w-[0.45em] align-baseline ${
               isCorrect
                 ? "text-primary"
                 : isWrong

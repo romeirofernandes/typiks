@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
 import { m, AnimatePresence } from "framer-motion";
+import { LINE_SCROLL, PROGRESS } from "@/lib/ease";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useIsCoarsePointer } from "@/hooks/useIsCoarsePointer";
@@ -80,12 +81,12 @@ function Stat({ label, value }) {
   );
 }
 
+// plain span, no layoutId glide: that measured layout on every keystroke and
+// left the caret trailing behind fast typing
 function Caret() {
   return (
-    <m.span
-      layoutId="caret"
+    <span
       className="absolute -left-[2px] top-0 h-full w-[3px] bg-primary"
-      transition={{ type: "tween", duration: 0.12, ease: "easeOut" }}
       style={{ animation: "blink 1s ease-in-out infinite" }}
     />
   );
@@ -112,12 +113,10 @@ const Word = memo(function Word({ text, state, typed }) {
     if (typed.length === text.length) {
       content = [
         ...content,
-        <m.span
+        <span
           key="end-caret"
-          layoutId="caret"
           className="absolute top-0 h-full w-[3px] bg-primary"
           style={{ right: "0.45em", animation: "blink 1s ease-in-out infinite" }}
-          transition={{ type: "tween", duration: 0.12, ease: "easeOut" }}
         />,
       ];
     }
@@ -419,7 +418,7 @@ function FreePlayPlayingScreen({
                   ref={flowRef}
                   initial={false}
                   animate={{ y: -scrollOffset }}
-                  transition={{ type: "tween", duration: 0.3, ease: "easeOut" }}
+                  transition={LINE_SCROLL}
                   className="relative font-mono text-2xl leading-[1.7] tracking-wide text-foreground [overflow-wrap:anywhere] sm:text-3xl"
                 >
                   {words.map((word, wordIndex) => {
@@ -488,7 +487,7 @@ function FreePlayPlayingScreen({
               className="h-full w-full origin-left rounded-full bg-primary"
               initial={{ scaleX: 0 }}
               animate={{ scaleX: progress }}
-              transition={{ duration: 0.3 }}
+              transition={PROGRESS}
             />
           </div>
         </div>
