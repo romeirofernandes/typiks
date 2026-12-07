@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { StableLabel } from "@/components/ui/stable-label";
 import { m, AnimatePresence } from "framer-motion";
+import { PROGRESS } from "@/lib/ease";
 import Confetti from "react-confetti";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -279,7 +280,7 @@ function BotPlayingScreen({
               className="h-full w-full origin-left rounded-full bg-primary"
               initial={{ scaleX: 0 }}
               animate={{ scaleX: currentWordIndex / Math.max(1, words.length) }}
-              transition={{ duration: 0.3 }}
+              transition={PROGRESS}
             />
           </div>
         </div>
@@ -293,7 +294,7 @@ function BotPlayingScreen({
               className="h-full w-full origin-left rounded-full bg-destructive"
               initial={{ scaleX: 0 }}
               animate={{ scaleX: opponentWordIndex / Math.max(1, words.length) }}
-              transition={{ duration: 0.3 }}
+              transition={PROGRESS}
             />
           </div>
         </div>

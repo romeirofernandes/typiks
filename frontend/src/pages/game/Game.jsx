@@ -4,6 +4,7 @@ import {
   m,
   AnimatePresence,
 } from "framer-motion";
+import { PROGRESS } from "@/lib/ease";
 import Confetti from "react-confetti";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
@@ -1067,7 +1068,7 @@ function GamePlayingState({
               className="h-full w-full origin-left rounded-full bg-primary"
               initial={{ scaleX: 0 }}
               animate={{ scaleX: currentWordIndex / words.length }}
-              transition={{ duration: 0.3 }}
+              transition={PROGRESS}
             />
           </div>
         </div>
@@ -1085,7 +1086,7 @@ function GamePlayingState({
               className="h-full w-full origin-left rounded-full bg-destructive"
               initial={{ scaleX: 0 }}
               animate={{ scaleX: opponentWordIndex / words.length }}
-              transition={{ duration: 0.3 }}
+              transition={PROGRESS}
             />
           </div>
         </div>

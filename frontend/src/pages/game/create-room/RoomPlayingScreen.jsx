@@ -1,4 +1,5 @@
 import { m } from "framer-motion";
+import { PROGRESS } from "@/lib/ease";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -211,7 +212,7 @@ function MatchProgressBar({ label, value, wordCount, tone }) {
           className={`h-full w-full origin-left rounded-full ${classes.bar}`}
           initial={{ scaleX: 0 }}
           animate={{ scaleX: ratio }}
-          transition={{ duration: 0.3 }}
+          transition={PROGRESS}
         />
       </div>
     </div>
