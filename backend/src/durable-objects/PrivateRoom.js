@@ -743,7 +743,13 @@ export class PrivateRoom extends WSCoordinator {
 		}
 
 		if (this.gameState === 'playing') {
-			this.endGame('player_left', { leftPlayerId: playerId });
+			// One flaky connection shouldn't end the round for everyone: drop the
+			// player and only end once there's nobody left to race.
+			if (this.dropPlayerFromRound(playerId, member.teamId)) {
+				this.endGame('player_left', { leftPlayerId: playerId });
+			} else {
+				this.sendProgress();
+			}
 		}
 
 		if (this.ownerId === playerId) {
@@ -765,6 +771,33 @@ export class PrivateRoom extends WSCoordinator {
 			reason,
 		});
 		this.broadcastRoomState();
+	}
+
+	// Removes a departed player from the live round. Returns true when the round
+	// can no longer continue (fewer than 2 players, or fewer than 2 teams in coop).
+	dropPlayerFromRound(playerId, teamId) {
+		if (!this.game) return true;
+		this.game.progress?.delete(playerId);
+
+		const team = teamId ? this.game.teamProgress?.get(teamId) : null;
+		if (team) {
+			const leavingIndex = team.memberIds.indexOf(playerId);
+			if (leavingIndex !== -1) {
+				team.memberIds.splice(leavingIndex, 1);
+				if (leavingIndex < team.activeMemberIndex) team.activeMemberIndex -= 1;
+				if (team.activeMemberIndex >= team.memberIds.length) team.activeMemberIndex = 0;
+				team.currentInput = '';
+			}
+		}
+
+		if (this.members.size < 2) return true;
+		if (this.settings.gameMode === 'coop') {
+			const teamsLeft = new Set(
+				Array.from(this.members.values(), (m) => m.teamId).filter(Boolean)
+			);
+			if (teamsLeft.size < 2) return true;
+		}
+		return false;
 	}
 
 	sendRoomError(sessionId, error) {

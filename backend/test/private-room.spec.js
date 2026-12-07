@@ -529,3 +529,31 @@ describe('PrivateRoom persistence & recovery', () => {
 		expect(storage.keys()).not.toContain('roomState');
 	});
 });
+
+describe('PrivateRoom mid-round leaves', () => {
+	it('keeps the round going when one of three players leaves', () => {
+		const room = createRoom();
+		room.ownerId = 'leader';
+		addMember(room, 'leader');
+		addMember(room, 'p2');
+		addMember(room, 'p3');
+		makePlayingGame(room);
+
+		room.handlePlayerLeave('p3', 'disconnected');
+
+		expect(room.gameState).toBe('playing');
+		expect(room.members.has('p3')).toBe(false);
+	});
+
+	it('ends the round when only one player is left', () => {
+		const room = createRoom();
+		room.ownerId = 'leader';
+		addMember(room, 'leader');
+		addMember(room, 'p2');
+		makePlayingGame(room);
+
+		room.handlePlayerLeave('p2', 'disconnected');
+
+		expect(room.gameState).not.toBe('playing');
+	});
+});
