@@ -7,7 +7,9 @@ export async function cachedJson(c, ttlSeconds, compute) {
 
 	if (cache) {
 		const hit = await cache.match(key);
-		if (hit) return hit;
+		// Cached responses have immutable headers; copy so middleware (CORS)
+		// can still add its own.
+		if (hit) return new Response(hit.body, hit);
 	}
 
 	const body = await compute();

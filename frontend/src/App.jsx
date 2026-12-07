@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/sonner";
 
 const AppShell = lazy(() => import("./components/layout/app-shell"));
 const NewLanding = lazy(() => import("./pages/NewLanding"));
+const LandingV2 = lazy(() => import("./pages/LandingV2"));
 const SignUp = lazy(() => import("./pages/auth/SignUp"));
 const SignIn = lazy(() => import("./pages/auth/SignIn"));
 const ForgotPassword = lazy(() => import("./pages/auth/ForgotPassword"));
@@ -35,6 +36,7 @@ export default function App() {
         >
           <Routes>
             <Route path="/" element={<NewLanding />} />
+            <Route path="/v2" element={<LandingV2 />} />
             <Route path="/join/:code" element={<JoinLink />} />
             <Route path="/signup" element={<SignUp />} />
             <Route path="/signin" element={<SignIn />} />
