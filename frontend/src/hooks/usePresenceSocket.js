@@ -80,7 +80,9 @@ export function usePresenceSocket({ currentUser, onNotificationPoke }) {
   const presencePingTimerRef = useRef(null);
   const presenceReconnectTimerRef = useRef(null);
   const onNotificationPokeRef = useRef(onNotificationPoke);
-  onNotificationPokeRef.current = onNotificationPoke;
+  useEffect(() => {
+    onNotificationPokeRef.current = onNotificationPoke;
+  }, [onNotificationPoke]);
 
   // react-doctor-disable-next-line effect-needs-cleanup -- presence socket + timers are stored in refs and released on unmount below; isMounted guard prevents socket creation after cleanup
   useEffect(() => {
