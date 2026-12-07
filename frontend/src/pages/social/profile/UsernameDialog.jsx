@@ -63,19 +63,26 @@ function UsernameStatusIcon({ availability }) {
   return null;
 }
 
+// One reserved line under the input for availability or the save error, so
+// the footer buttons don't hop as the status appears/clears while typing.
 function UsernameStatusText({ availability, usernameError }) {
-  if (usernameError || availability === "idle") {
-    return null;
-  }
+  const text = usernameError
+    ? usernameError
+    : availability === "idle"
+      ? ""
+      : AVAILABILITY_TEXT[availability] ?? "Checking...";
 
   return (
     <p
+      aria-live="polite"
       className={cn(
-        "text-xs",
-        AVAILABILITY_TEXT_CLASS[availability] ?? "text-destructive"
+        "min-h-4 text-xs",
+        usernameError
+          ? "text-destructive"
+          : AVAILABILITY_TEXT_CLASS[availability] ?? "text-destructive"
       )}
     >
-      {AVAILABILITY_TEXT[availability] ?? "Checking..."}
+      {text}
     </p>
   );
 }
@@ -131,9 +138,6 @@ export function UsernameDialog({
               usernameError={usernameError}
             />
           </div>
-          {usernameError ? (
-            <p className="text-xs text-destructive">{usernameError}</p>
-          ) : null}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isSavingUsername}>Cancel</AlertDialogCancel>
             <Button type="submit" disabled={isSavingUsername}>
