@@ -125,7 +125,7 @@ function SearchableSelect({
               onKeyDown={handleKeyDown}
               placeholder="Search..."
               aria-label="Search options"
-              className="w-full rounded-sm bg-transparent px-2 py-1.5 text-sm outline-none placeholder:text-muted-foreground"
+              className="w-full rounded-sm bg-transparent px-2 py-1.5 text-base outline-none pointer-fine:text-sm placeholder:text-muted-foreground"
             />
           </div>
           <div
