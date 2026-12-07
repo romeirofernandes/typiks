@@ -1,191 +1,159 @@
-import { useMemo } from "react";
-import { useStats } from "@/hooks/useStats";
-import { m, useReducedMotion } from "framer-motion";
-import { Skeleton } from "@/components/ui/skeleton";
-import { SharedLayoutBg } from "@/components/motion/shared-layout-bg";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { m, useReducedMotion } from "framer-motion";
+import { useStats } from "@/hooks/useStats";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ShaderBackground } from "@/components/backgrounds/shader-background";
+import { useIsDark } from "@/hooks/useIsDark";
+import { asciiTextPiece } from "@/components/backgrounds/pieces";
+import { EASE_OUT } from "@/lib/ease";
+import { cn } from "@/lib/utils";
 
-const RANKED_MODES = [15, 30, 60];
+const RANKED_MODES = [
+  { seconds: 15, name: "Sprint", blurb: "One breath. No room for typos.", speed: 1.8 },
+  { seconds: 30, name: "Classic", blurb: "The standard race. Pace and accuracy.", speed: 1.1 },
+  { seconds: 60, name: "Endurance", blurb: "Hold your speed for a full minute.", speed: 0.6 },
+];
 
-const MODE_BACKGROUNDS = {
-  15: {
-    light: "/ranked_bgs/15seconds-light.png",
-    dark: "/ranked_bgs/15seconds-dark.png",
-  },
-  30: {
-    light: "/ranked_bgs/30seconds-light.png",
-    dark: "/ranked_bgs/30seconds-dark.png",
-  },
-  60: {
-    light: "/ranked_bgs/60seconds-light.png",
-    dark: "/ranked_bgs/60seconds-dark.png",
-  },
-};
+const DEFAULT_RATING = 800;
 
-const defaultModeStats = (modeSeconds) => ({
-  modeSeconds,
-  rating: 800,
-  gamesPlayed: 0,
-  averageScore: 0,
-});
+function useModeStats(stats) {
+  return useMemo(() => {
+    const byMode = new Map((stats?.modeStats || []).map((entry) => [entry.modeSeconds, entry]));
+    return Object.fromEntries(
+      RANKED_MODES.map(({ seconds }) => {
+        const entry = byMode.get(seconds);
+        return [
+          seconds,
+          {
+            rating: entry?.rating || DEFAULT_RATING,
+            gamesPlayed: entry?.gamesPlayed || 0,
+            averageScore: Number(entry?.averageScore || 0),
+          },
+        ];
+      })
+    );
+  }, [stats]);
+}
 
 export default function StartGame() {
   const navigate = useNavigate();
   const reduceMotion = useReducedMotion();
-  const { stats, loading: loadingStats } = useStats();
+  const { stats, loading } = useStats();
+  const modeStats = useModeStats(stats);
 
-  const modeStats = useMemo(() => {
-    if (!stats) return [];
-    const byMode = new Map((stats.modeStats || []).map((entry) => [entry.modeSeconds, entry]));
-    return RANKED_MODES.map((modeSeconds) => {
-      const entry = byMode.get(modeSeconds);
-      if (!entry) return defaultModeStats(modeSeconds);
-      return {
-        modeSeconds,
-        rating: entry.rating || 800,
-        gamesPlayed: entry.gamesPlayed || 0,
-        averageScore: Number(entry.averageScore || 0),
-      };
-    });
-  }, [stats]);
+  const start = (seconds) =>
+    navigate("/game", { state: { fromDashboard: true, modeSeconds: seconds } });
 
-  const featuredModes = useMemo(
-    () =>
-      (modeStats.length
-        ? modeStats
-        : RANKED_MODES.map((modeSeconds) => defaultModeStats(modeSeconds))
-      ).map((mode) => ({
-        ...mode,
-        title: `${mode.modeSeconds}s Ranked`,
-      })),
-    [modeStats]
-  );
+  // 1 / 2 / 3 queue a mode straight from the keyboard
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+      if (event.target instanceof HTMLElement && event.target.closest("input, textarea, [contenteditable]")) return;
+      const mode = RANKED_MODES[Number(event.key) - 1];
+      if (mode) navigate("/game", { state: { fromDashboard: true, modeSeconds: mode.seconds } });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [navigate]);
 
   return (
-    <m.div
-      initial={{ opacity: 0, y: reduceMotion ? 0 : -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35 }}
-      className="flex min-h-full min-w-0 flex-col"
-    >
-      <m.div
-        initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.25, delay: 0.06 }}
-        className="border-b border-border/70 pb-4"
-      >
+    <div className="flex min-h-full min-w-0 flex-col">
+      <header className="border-b border-border/70 pb-4">
         <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground">Ranked Match</p>
-        <h1 className="mt-2 text-2xl font-semibold sm:text-3xl">Choose Your Mode</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Choose a timer. Each mode keeps separate rating and score average.
+        <h1 className="mt-2 text-2xl font-semibold [font-family:var(--font-sans)] sm:text-3xl">Choose your mode</h1>
+        <p className="mt-1 text-pretty text-sm text-muted-foreground">
+          Each timer keeps its own rating and average. Press <Kbd>1</Kbd> <Kbd>2</Kbd> <Kbd>3</Kbd> to jump in.
         </p>
-      </m.div>
+      </header>
 
-      <SharedLayoutBg
-        inset={1}
-        className="mt-6 grid min-h-0 grid-cols-1 gap-6 sm:flex-1 sm:grid-cols-2 lg:grid-cols-3"
-        pillClassName="rounded-md"
-      >
-        {loadingStats
-          ? RANKED_MODES.map((modeSeconds) => (
-              <article
-                key={`skeleton-${modeSeconds}`}
-                className="flex h-full flex-col overflow-hidden rounded-md border border-border/70 bg-card/45"
-              >
-                <Skeleton className="absolute inset-0" />
-                <div className="relative z-10 mt-auto flex items-center gap-4 p-3 sm:p-4">
-                  <Skeleton className="h-3 w-16" />
-                  <Skeleton className="h-3 w-16" />
-                  <Skeleton className="ml-auto h-3 w-20" />
-                </div>
-              </article>
-            ))
-          : null}
-
-        {!loadingStats
-          ? featuredModes.map((mode, index) => {
-              const backgrounds = MODE_BACKGROUNDS[mode.modeSeconds];
-              return (
-                <ModeCard
-                  key={mode.modeSeconds}
-                  mode={mode}
-                  backgrounds={backgrounds}
-                  delay={0.12 + index * 0.06}
-                  reduceMotion={reduceMotion}
-                  onStart={() =>
-                    navigate("/game", {
-                      state: {
-                        fromDashboard: true,
-                        modeSeconds: mode.modeSeconds,
-                      },
-                    })
-                  }
-                />
-              );
-            })
-          : null}
-      </SharedLayoutBg>
-    </m.div>
+      <div className="mt-6 grid min-h-0 flex-1 grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
+        {RANKED_MODES.map((mode, index) => (
+          <ModeCard
+            key={mode.seconds}
+            mode={mode}
+            index={index}
+            stats={modeStats[mode.seconds]}
+            loading={loading}
+            reduceMotion={reduceMotion}
+            onStart={() => start(mode.seconds)}
+          />
+        ))}
+      </div>
+    </div>
   );
 }
 
-function ModeCard({ mode, backgrounds, onStart, delay = 0, reduceMotion = false }) {
+function Kbd({ children }) {
   return (
-    <m.article
-      onClick={onStart}
-      role="button"
-      tabIndex={0}
-      aria-label={`Start ${mode.label} game`}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          onStart();
-        }
-      }}
-      initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay }}
-      className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-md bg-transparent max-sm:aspect-[2/3]"
-    >
-      {backgrounds ? (
-        <>
-          <div className="pointer-events-none absolute inset-2 overflow-hidden rounded-sm">
-            <img
-              src={backgrounds.light}
-              alt=""
-              loading="eager"
-              decoding="async"
-              className="ranked-bg h-full w-full object-cover object-top sm:object-fill dark:hidden"
-            />
-            <img
-              src={backgrounds.dark}
-              alt=""
-              loading="eager"
-              decoding="async"
-              className="ranked-bg hidden h-full w-full object-cover object-top sm:object-fill dark:block"
-            />
-          </div>
-        </>
-      ) : null}
+    <kbd className="inline-grid h-5 min-w-5 place-items-center rounded-sm border border-border bg-muted px-1 font-mono text-[11px] text-foreground">
+      {children}
+    </kbd>
+  );
+}
 
-      <div
-        className="relative z-10 mt-auto p-3 sm:p-4"
-      >
-        <div className="ml-auto flex w-fit items-center gap-3 rounded-md border border-border/50 bg-background/80 px-3 py-2 backdrop-blur-sm">
-          <div className="text-right">
-            <p className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">Rating</p>
-            <p className="text-base font-bold leading-none tabular-nums text-foreground">{mode.rating}</p>
-          </div>
-          <div className="h-7 w-px bg-border/60" />
-          <div className="text-right">
-            <p className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">Avg</p>
-            <p className="text-base font-bold leading-none tabular-nums text-foreground">{mode.averageScore.toFixed(1)}</p>
-          </div>
-        </div>
-        <p className="mt-1.5 text-right text-[11px] text-muted-foreground tabular-nums">
-          {mode.gamesPlayed} games played
-        </p>
+function ModeCard({ mode, index, stats, loading, reduceMotion, onStart }) {
+  const isDark = useIsDark();
+  const [hot, setHot] = useState(false);
+  const piece = useMemo(
+    () => asciiTextPiece(isDark, { text: String(mode.seconds), cell: 8, fit: 0.78, haze: 0.5 }),
+    [isDark, mode.seconds]
+  );
+
+  return (
+    <m.button
+      type="button"
+      onClick={onStart}
+      onPointerEnter={() => setHot(true)}
+      onPointerLeave={() => setHot(false)}
+      onFocus={() => setHot(true)}
+      onBlur={() => setHot(false)}
+      aria-label={`Start ${mode.seconds} second ranked match`}
+      initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25, delay: index * 0.05, ease: EASE_OUT }}
+      className={cn(
+        "group relative flex min-h-0 cursor-pointer flex-col overflow-hidden rounded-md border border-border bg-card text-left outline-none",
+        "transition-[border-color,transform] duration-150 ease-out active:scale-[0.985]",
+        "hover:border-primary/70 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/40"
+      )}
+    >
+      <div className="relative h-36 shrink-0 border-b border-border sm:h-44 md:h-auto md:min-h-48 md:flex-1">
+        <ShaderBackground piece={piece} speed={hot ? mode.speed * 2.2 : mode.speed} />
+        <span className="absolute right-3 top-3">
+          <Kbd>{index + 1}</Kbd>
+        </span>
       </div>
-    </m.article>
+
+      <div className="flex flex-col gap-4 p-4">
+        <div className="min-w-0">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-xl font-semibold [font-family:var(--font-sans)]">{mode.name}</h2>
+            <span className="shrink-0 font-mono text-xs text-muted-foreground transition-colors group-hover:text-foreground">
+              Queue <span aria-hidden="true">↵</span>
+            </span>
+          </div>
+          {/* Two lines reserved so all three art panels end at the same height */}
+          <p className="mt-1 min-h-[2lh] text-pretty text-sm text-muted-foreground">{mode.blurb}</p>
+        </div>
+
+        <dl className="grid grid-cols-3 divide-x divide-border rounded-sm border border-border">
+          <Stat label="Rating" value={stats.rating} loading={loading} />
+          <Stat label="Avg" value={stats.averageScore.toFixed(1)} loading={loading} />
+          <Stat label="Games" value={stats.gamesPlayed} loading={loading} />
+        </dl>
+      </div>
+    </m.button>
+  );
+}
+
+function Stat({ label, value, loading }) {
+  return (
+    <div className="min-w-0 px-3 py-2">
+      <dt className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{label}</dt>
+      <dd className="mt-1 h-5 text-base font-semibold leading-5 tabular-nums">
+        {loading ? <Skeleton className="mt-0.5 h-4 w-10" /> : value}
+      </dd>
+    </div>
   );
 }
