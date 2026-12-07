@@ -636,6 +636,10 @@ function Key({ width = 50, children, className, keyCode, dims }) {
     releaseKey(keyCode, "pointer");
   };
 
+  // a key press is the feedback for a keystroke, so going down is instant;
+  // only the release eases back up
+  const keyTransition = isPressed ? "duration-0" : "duration-100 ease-out";
+
   // Calculate pressed state height reduction
   const pressedHeightReduction = Math.round(dims.keyHeight * 0.1); // 10% reduction when pressed
   const outerHeight = isPressed ? dims.keyHeight - pressedHeightReduction : dims.keyHeight;
@@ -658,7 +662,8 @@ function Key({ width = 50, children, className, keyCode, dims }) {
     >
       <div
         className={cn(
-          "relative overflow-hidden rounded-[4px] rounded-t-[12px] border border-border/70 flex items-start justify-center transition-all duration-100",
+          "relative overflow-hidden rounded-[4px] rounded-t-[12px] border border-border/70 flex items-start justify-center transition-[height,border-radius]",
+          keyTransition,
           isPressed && "rounded-t-[10px]"
         )}
         style={{
@@ -672,7 +677,7 @@ function Key({ width = 50, children, className, keyCode, dims }) {
       >
         <div
           className={cn(
-            "relative z-10 border border-t-0 border-border/70 transition-all duration-100",
+            "relative z-10 border border-t-0 border-border/70",
             "font-medium flex flex-col items-center justify-between p-1 gap-0.5 select-none",
             className
           )}
@@ -690,14 +695,16 @@ function Key({ width = 50, children, className, keyCode, dims }) {
 
         <div
           className={cn(
-            "absolute z-0 bottom-0 right-0 h-px w-8 rotate-70 translate-x-3.5 bg-foreground/15 transition-all duration-100",
+            "absolute z-0 bottom-0 right-0 h-px w-8 rotate-70 translate-x-3.5 bg-foreground/15 transition-[rotate]",
+            keyTransition,
             isPressed && "rotate-60"
           )}
           style={{ width: Math.round(32 * (dims.scale || 1)) }}
         />
         <div
           className={cn(
-            "absolute z-0 bottom-0 left-0 h-px w-8 -rotate-70 -translate-x-3.5 bg-foreground/15 transition-all duration-100",
+            "absolute z-0 bottom-0 left-0 h-px w-8 -rotate-70 -translate-x-3.5 bg-foreground/15 transition-[rotate]",
+            keyTransition,
             isPressed && "-rotate-60"
           )}
           style={{ width: Math.round(32 * (dims.scale || 1)) }}
