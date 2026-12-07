@@ -1,5 +1,7 @@
 import { m } from "framer-motion";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { enterAt } from "@/lib/ease";
+import { NumberRoll } from "@/components/motion/number-roll";
+import { RankChip } from "@/components/ui/rank-chip";
 import { UserAvatar } from "@/components/ui/user-avatar";
 
 export function RoomResultsScreen({
@@ -13,10 +15,11 @@ export function RoomResultsScreen({
   wordCount,
 }) {
   return (
-    <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
-        <Card className="border-primary/30 bg-card/80">
-          <CardHeader className="text-center">
-            <CardTitle className="font-sans text-2xl wrap-anywhere">
+    <m.div {...enterAt(0)}>
+        <div className="overflow-hidden rounded-md border border-border bg-card">
+          <div className="border-b border-border px-4 py-4 sm:px-5">
+            <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">Private match</p>
+            <h2 className="mt-1 font-sans text-2xl font-semibold wrap-anywhere">
             {gameResult.isDraw
               ? "It's a Draw!"
               : isCoopResult && winningTeam
@@ -24,24 +27,24 @@ export function RoomResultsScreen({
               : isMeWinner
               ? "You Won"
               : "Better Luck Next Time!"}
-          </CardTitle>
-          <p className="text-sm text-muted-foreground">Private match summary</p>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="grid gap-2 rounded-md border border-border/60 bg-card/50 px-3 py-2 text-xs sm:grid-cols-3">
-              <div className="flex items-center justify-between sm:block">
-                <span className="text-muted-foreground">Your score</span>
-                <span className="font-mono font-semibold">{myProgressScore} pts</span>
+            </h2>
+          </div>
+          <dl className="grid grid-cols-3 gap-px border-b border-border bg-border">
+            {[
+              ["Your score", <NumberRoll key="s" value={`${myProgressScore}`} />, "pts"],
+              ["Words", <NumberRoll key="w" value={`${myWordsCompleted}`} />, null],
+              ["Accuracy", <NumberRoll key="a" value={`${myAccuracy}%`} />, null],
+            ].map(([label, value, unit]) => (
+              <div key={label} className="min-w-0 bg-card px-4 py-3">
+                <dt className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</dt>
+                <dd className="mt-1 text-xl font-semibold">
+                  {value}
+                  {unit ? <span className="ml-1 text-xs font-normal text-muted-foreground">{unit}</span> : null}
+                </dd>
               </div>
-              <div className="flex items-center justify-between sm:block">
-                <span className="text-muted-foreground">Words completed</span>
-                <span className="font-mono font-semibold">{myWordsCompleted}</span>
-              </div>
-              <div className="flex items-center justify-between sm:block">
-                <span className="text-muted-foreground">Accuracy proxy</span>
-                <span className="font-mono font-semibold">{myAccuracy}%</span>
-              </div>
-            </div>
+            ))}
+          </dl>
+          <div className="space-y-3 p-4 sm:p-5">
             {isCoopResult ? (
               <div className="grid gap-3 md:grid-cols-2">
                 {(gameResult.teamResults || []).map((team) => {
@@ -96,26 +99,22 @@ export function RoomResultsScreen({
               })}
             </div>
           ) : (
-            (gameResult.rankings || []).map((entry, index) => (
-              <div
-                key={entry.playerId}
-                className={`flex items-center justify-between gap-3 rounded-md border px-3 py-2 ${
-                  index === 0 ? "border-primary/50 bg-primary/5" : "border-border/60"
-                }`}
-              >
-                <div className="min-w-0">
-                  <p className="flex items-center gap-2 font-semibold">
-                    <UserAvatar username={entry.username} size="sm" />
-                    <span className="min-w-0 wrap-anywhere">#{index + 1} {entry.username}</span>
-                  </p>
-                  <p className="text-xs text-muted-foreground">{entry.correctChars ?? 0} chars</p>
-                </div>
-                <p className="shrink-0 font-mono text-lg font-bold">{entry.score}</p>
-              </div>
-            ))
+            <ol className="divide-y divide-border">
+              {(gameResult.rankings || []).map((entry, index) => (
+                <li key={entry.playerId} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
+                  <RankChip rank={index + 1} />
+                  <UserAvatar username={entry.username} size="sm" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium wrap-anywhere">{entry.username}</p>
+                    <p className="text-xs text-muted-foreground tabular-nums">{entry.correctChars ?? 0} chars</p>
+                  </div>
+                  <p className="shrink-0 font-sans text-xl font-semibold tabular-nums">{entry.score}</p>
+                </li>
+              ))}
+            </ol>
           )}
-        </CardContent>
-      </Card>
+          </div>
+        </div>
     </m.div>
   );
 }
