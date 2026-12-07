@@ -75,7 +75,7 @@ export default function Dashboard() {
         className="border-b border-border/70 pb-4"
       >
         <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground">Dashboard</p>
-        <h1 className="mt-2 text-2xl font-semibold sm:text-3xl">{greeting}, {username}</h1>
+        <h1 className="mt-2 text-2xl font-semibold wrap-anywhere sm:text-3xl">{greeting}, {username}</h1>
       </m.header>
 
       <m.section

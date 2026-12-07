@@ -155,7 +155,7 @@ const Leaderboard = () => {
                     </div>
                     <div className="mt-2 flex items-center gap-2">
                       <UserAvatar username={player.username} size="md" plain />
-                      <p className="truncate text-lg font-semibold">{player.username}</p>
+                      <p className="truncate text-lg font-semibold" title={player.username}>{player.username}</p>
                     </div>
                     <p className={`mt-1 text-sm font-medium tabular-nums ${getRatingColor(player.rating)}`}>
                       {player.rating} rating
@@ -190,7 +190,7 @@ const Leaderboard = () => {
                   </div>
                   <div className="mt-2 flex items-center gap-2">
                     <UserAvatar username={player.username} size="md" plain />
-                    <p className="truncate text-lg font-semibold">{player.username}</p>
+                    <p className="truncate text-lg font-semibold" title={player.username}>{player.username}</p>
                   </div>
                   <p
                     className={`mt-1 text-sm font-medium tabular-nums ${getRatingColor(
