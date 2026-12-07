@@ -73,6 +73,7 @@ function CreateRoomForm({
   updateSettingsField,
   createRoom,
   busy,
+  userLoading,
 }) {
   return (
     <m.div
@@ -196,7 +197,7 @@ function CreateRoomForm({
             <p className="text-sm text-muted-foreground">
               Private games don't affect your rating.
             </p>
-            <Button onClick={createRoom} disabled={busy} className="w-full sm:w-auto">
+            <Button onClick={createRoom} disabled={busy || userLoading} className="w-full sm:w-auto">
               {busy ? (
                 <span className="flex items-center gap-2">
                   <Spinner className="size-4 text-current" />
@@ -213,7 +214,7 @@ function CreateRoomForm({
   );
 }
 
-function JoinRoomForm({ joinCode, setJoinCode, joinRoom, wsStatus }) {
+function JoinRoomForm({ joinCode, setJoinCode, joinRoom, userLoading, wsStatus }) {
   return (
     <m.div
       key="join"
@@ -242,7 +243,7 @@ function JoinRoomForm({ joinCode, setJoinCode, joinRoom, wsStatus }) {
               autoCapitalize="characters"
               className="h-12 text-center font-mono text-xl uppercase tracking-[0.3em] bg-input dark:bg-input"
             />
-            <Button onClick={joinRoom} className="h-12 w-full text-base">
+            <Button onClick={joinRoom} disabled={userLoading} className="h-12 w-full text-base">
               Join Room
             </Button>
           </div>
@@ -263,6 +264,7 @@ export function RoomEntryScreen({
   updateSettingsField,
   createRoom,
   busy,
+  userLoading,
   joinCode,
   setJoinCode,
   joinRoom,
@@ -302,12 +304,14 @@ export function RoomEntryScreen({
             updateSettingsField={updateSettingsField}
             createRoom={createRoom}
             busy={busy}
+            userLoading={userLoading}
           />
         ) : (
           <JoinRoomForm
             joinCode={joinCode}
             setJoinCode={setJoinCode}
             joinRoom={joinRoom}
+            userLoading={userLoading}
             wsStatus={wsStatus}
           />
         )}

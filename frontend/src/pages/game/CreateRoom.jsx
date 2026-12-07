@@ -1,27 +1,9 @@
 import Confetti from "react-confetti";
-import { Skeleton } from "@/components/ui/skeleton";
 import { CreateRoomHeader, RoomEntryScreen } from "./create-room/RoomEntryScreen";
 import { RoomLobbyScreen } from "./create-room/RoomLobbyScreen";
 import { RoomPlayingScreen } from "./create-room/RoomPlayingScreen";
 import { RoomResultsScreen } from "./create-room/RoomResultsScreen";
 import { useRoomSession } from "./create-room/useRoomSession";
-
-function CreateRoomSkeleton() {
-  return (
-    <div className="flex h-full flex-col gap-6 p-4 md:p-6">
-      <div className="space-y-3">
-        <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-8 w-64" />
-        <Skeleton className="h-4 w-96" />
-      </div>
-      <div className="grid gap-4 md:grid-cols-2">
-        <Skeleton className="h-40" />
-        <Skeleton className="h-40" />
-      </div>
-      <Skeleton className="h-64" />
-    </div>
-  );
-}
 
 function RoomCelebration({ show, viewport }) {
   if (!(show && viewport.width > 0 && viewport.height > 0)) {
@@ -42,6 +24,7 @@ function RoomSetupScreen({
   updateSettingsField,
   createRoom,
   busy,
+  userLoading,
   joinCode,
   setJoinCode,
   joinRoom,
@@ -61,6 +44,7 @@ function RoomSetupScreen({
           updateSettingsField={updateSettingsField}
           createRoom={createRoom}
           busy={busy}
+          userLoading={userLoading}
           joinCode={joinCode}
           setJoinCode={setJoinCode}
           joinRoom={joinRoom}
@@ -156,10 +140,8 @@ export default function CreateRoom() {
     sendFriendInvite,
   } = useRoomSession();
 
-  if (isLoading) {
-    return <CreateRoomSkeleton />;
-  }
-
+  // No skeleton swap: the entry screen is static, so it renders right away and
+  // only create/join wait for the username + rating sent with ROOM_JOIN.
   const wordCount = game?.words?.length || 0;
 
   return (
@@ -217,6 +199,7 @@ export default function CreateRoom() {
           updateSettingsField={updateSettingsField}
           createRoom={createRoom}
           busy={busy}
+          userLoading={isLoading}
           joinCode={joinCode}
           setJoinCode={setJoinCode}
           joinRoom={joinRoom}
