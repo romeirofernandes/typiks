@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { m, useReducedMotion } from "framer-motion";
 import { useAuth } from "@/hooks/useAuth";
 import { useStats } from "@/hooks/useStats";
@@ -44,6 +44,8 @@ export default function Dashboard() {
       ).then(({ data }) => data.points || []),
     enabled: Boolean(currentUser),
     staleTime: 60 * 1000,
+    // switching mode keeps the current line up until the next one lands
+    placeholderData: keepPreviousData,
   });
 
   const ratingTrend = ratingTrendQuery.data ?? [];

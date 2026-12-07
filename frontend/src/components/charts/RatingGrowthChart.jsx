@@ -43,10 +43,12 @@ export function RatingGrowthChart({ points, loading = false }) {
     [points]
   );
 
-  // A line needs two points; one game would render an empty plot
+  // A line needs two points; one game would render an empty plot. Below xl the
+  // box is as tall as the chart + its first/latest row (22rem + gap + 1rem), so
+  // switching modes or the first trend landing doesn't push the page.
   if (loading || chartData.length < 2) {
     return (
-      <div className="flex min-h-56 items-center justify-center rounded-md border border-border/60 bg-background/50 px-4 text-center text-sm text-muted-foreground xl:h-full xl:min-h-0 xl:flex-1">
+      <div className="flex min-h-[23.5rem] items-center justify-center rounded-md border border-border/60 bg-background/50 px-4 text-center text-sm text-muted-foreground xl:h-full xl:min-h-0 xl:flex-1">
         {loading
           ? null
           : chartData.length
