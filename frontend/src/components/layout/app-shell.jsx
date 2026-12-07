@@ -308,7 +308,9 @@ export default function AppShell() {
               <main
                 className="relative z-10 min-h-0 min-w-0 flex-1 overflow-hidden rounded-xl border border-border/80 bg-background/95 shadow-xl p-4 sm:p-6"
               >
-                <div className="h-full min-w-0 overflow-y-auto pr-1">
+                {/* stable gutter: with classic scrollbars (windows, "always show" on mac)
+                    content doesn't reflow sideways when a page grows tall enough to scroll */}
+                <div className="h-full min-w-0 overflow-y-auto pr-1 [scrollbar-gutter:stable]">
                   <Outlet />
                 </div>
               </main>
