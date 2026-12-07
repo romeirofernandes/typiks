@@ -2,9 +2,9 @@ import { Suspense, lazy } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "@/context/AuthContext";
 import ProtectedRoute from "@/components/layout/ProtectedRoute";
-import AppShell from "./components/layout/app-shell";
 import { Toaster } from "@/components/ui/sonner";
 
+const AppShell = lazy(() => import("./components/layout/app-shell"));
 const NewLanding = lazy(() => import("./pages/NewLanding"));
 const SignUp = lazy(() => import("./pages/auth/SignUp"));
 const SignIn = lazy(() => import("./pages/auth/SignIn"));
