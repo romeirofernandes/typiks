@@ -909,7 +909,9 @@ export class GameRoom extends WSCoordinator {
 
 	async endGame(gameId, reason = 'timeout', options = {}) {
 		const game = this.activeGames.get(gameId);
-		if (!game) return;
+		// A disconnect or the end alarm can race an in-flight endGame while it
+		// awaits D1; only the first caller decides the result.
+		if (!game || game.status === 'finished') return;
 
 		if (game.gameTimer) {
 			clearTimeout(game.gameTimer);
