@@ -1,0 +1,8 @@
+{"name": "typiks", "title": "Caret key", "idea": "A solid key with a typing caret cut through it: the key and the cursor in one.",
+ "grid": 48,
+ "mark": [
+  {"shape": "rect", "x": 3, "y": 3, "w": 42, "h": 42, "r": 10},
+  {"op": "cut", "shape": "rect", "x": 21, "y": 11, "w": 6, "h": 26}
+ ],
+ "wordmark": {"text": "typiks", "font": "Space Grotesk", "weight": 700, "tracking": -20},
+ "lockup": {"mark_scale": 1.6, "gap": 0.6}, "palette": {"ink": "#d9e96e", "paper": "#0d0d0d", "accent": "#ffffff", "neutral": "#71717a", "tint": "#1c1c1f"}}

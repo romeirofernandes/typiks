@@ -1,0 +1,8 @@
+{"name": "typiks", "title": "k-cap", "idea": "The k of typiks carved out of a solid key, like a legend punched through the cap.",
+ "grid": 48,
+ "mark": [
+  {"shape": "rect", "x": 3, "y": 3, "w": 42, "h": 42, "r": 10},
+  {"op": "cut", "shape": "glyph", "text": "k", "font": "Unbounded", "weight": 800, "x": 13, "y": 37, "cap": 26}
+ ],
+ "wordmark": {"text": "typiks", "font": "Unbounded", "weight": 800, "tracking": -20},
+ "lockup": {"mark_scale": 1.6, "gap": 0.6}, "palette": {"ink": "#d9e96e", "paper": "#0d0d0d", "accent": "#ffffff", "neutral": "#71717a", "tint": "#1c1c1f"}}
