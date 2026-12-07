@@ -47,8 +47,10 @@ profileRouter.post('/', requireAuth, async (c) => {
 
 		// Anonymous (guest) tokens have no email claim. Auto-provision a
 		// profile with a synthetic email so the users table constraint holds.
-		const isGuest = !email;
-		const profileEmail = isGuest ? generateGuestEmail(uid) : email;
+		// Unverified emails get the synthetic one too, so nobody can squat an
+		// address they don't own; it's swapped in once the email is verified.
+		const hasVerifiedEmail = Boolean(email && auth?.emailVerified);
+		const profileEmail = hasVerifiedEmail ? email : generateGuestEmail(uid);
 
 		const existingUser = await db.select().from(users).where(eq(users.id, uid)).limit(1);
 
@@ -57,7 +59,7 @@ profileRouter.post('/', requireAuth, async (c) => {
 
 			// Guest upgraded to a permanent account (Firebase credential link
 			// preserves the UID): replace the synthetic email with the real one.
-			if (!isGuest && isGuestEmail(stored.email)) {
+			if (hasVerifiedEmail && isGuestEmail(stored.email)) {
 				const byEmail = await db
 					.select({ id: users.id })
 					.from(users)
@@ -159,7 +161,7 @@ profileRouter.post('/', requireAuth, async (c) => {
 		return c.json({ user: newUser[0], message: 'User created successfully' });
 	} catch (error) {
 		logger.error('Failed to create user', { error: error?.message });
-		return c.json({ error: 'Failed to create user', details: error.message }, 500);
+		return c.json({ error: 'Failed to create user' }, 500);
 	}
 });
 
