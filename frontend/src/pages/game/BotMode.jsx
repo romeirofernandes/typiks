@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { StableLabel } from "@/components/ui/stable-label";
-import { m, AnimatePresence } from "framer-motion";
+import { m } from "framer-motion";
 import { PROGRESS } from "@/lib/ease";
 import Confetti from "react-confetti";
 import { useNavigate } from "react-router-dom";
@@ -59,11 +59,7 @@ function BotConfigureCard({
   wordBankReady,
 }) {
   return (
-    <m.div
-      key="setup"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+    <div
       className="flex h-full min-h-0 flex-1 flex-col gap-4"
     >
       <Card className="relative flex-1 overflow-hidden">
@@ -119,17 +115,13 @@ function BotConfigureCard({
           </Button>
         </div>
       </Card>
-    </m.div>
+    </div>
   );
 }
 
 function BotCountdownScreen({ countdown }) {
   return (
-    <m.div
-      key="countdown"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+    <div
       className="flex flex-1 items-center justify-center py-12"
     >
       <Card className="w-full max-w-md overflow-hidden border-primary/50">
@@ -151,7 +143,7 @@ function BotCountdownScreen({ countdown }) {
 
           <m.div
             key={countdown}
-            initial={{ scale: 0.5, opacity: 0 }}
+            initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             className="font-sans text-7xl font-bold text-primary"
           >
@@ -159,7 +151,7 @@ function BotCountdownScreen({ countdown }) {
           </m.div>
         </CardContent>
       </Card>
-    </m.div>
+    </div>
   );
 }
 
@@ -179,11 +171,7 @@ function BotPlayingScreen({
   submitCurrentInput,
 }) {
   return (
-    <m.div
-      key="playing"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+    <div
       className="grid min-h-0 flex-1 grid-rows-[auto,1fr,auto] gap-6"
     >
       <div className="grid grid-cols-2 gap-4">
@@ -299,17 +287,13 @@ function BotPlayingScreen({
           </div>
         </div>
       </div>
-    </m.div>
+    </div>
   );
 }
 
 function BotResultScreen({ title, myScore, opponentScore, onPlayAgain, onBackToDashboard }) {
   return (
-    <m.div
-      key="finished"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+    <div
       className="flex flex-1 items-center justify-center py-12"
     >
       <Card className="w-full max-w-md overflow-hidden">
@@ -338,7 +322,7 @@ function BotResultScreen({ title, myScore, opponentScore, onPlayAgain, onBackToD
           </Button>
         </CardContent>
       </Card>
-    </m.div>
+    </div>
   );
 }
 
@@ -581,48 +565,46 @@ export default function BotMode() {
 
       <BotHeader modeSeconds={modeSeconds} timeLeft={timeLeft} gameState={gameState} />
 
-      <AnimatePresence initial={false} mode="wait">
-        {gameState === "setup" ? (
-          <BotConfigureCard
-            modeSeconds={modeSeconds}
-            setModeSeconds={setModeSeconds}
-            difficulty={difficulty}
-            setDifficulty={setDifficulty}
-            onStart={startBotGame}
-            wordBankReady={wordBank.length > 0}
-          />
-        ) : null}
+      {gameState === "setup" ? (
+        <BotConfigureCard
+          modeSeconds={modeSeconds}
+          setModeSeconds={setModeSeconds}
+          difficulty={difficulty}
+          setDifficulty={setDifficulty}
+          onStart={startBotGame}
+          wordBankReady={wordBank.length > 0}
+        />
+      ) : null}
 
-        {gameState === "countdown" ? <BotCountdownScreen countdown={countdown} /> : null}
+      {gameState === "countdown" ? <BotCountdownScreen countdown={countdown} /> : null}
 
-        {gameState === "playing" ? (
-          <BotPlayingScreen
-            words={words}
-            currentWordIndex={currentWordIndex}
-            opponentWordIndex={opponentWordIndex}
-            myScore={myScore}
-            opponentScore={opponentScore}
-            input={input}
-            isCoarsePointer={isCoarsePointer}
-            isAutoAdvanceEnabled={isAutoAdvanceEnabled}
-            activeSubmitLabel={activeSubmitLabel}
-            inputRef={inputRef}
-            handleInputChange={handleInputChange}
-            handleInputSubmit={handleInputSubmit}
-            submitCurrentInput={submitCurrentInput}
-          />
-        ) : null}
+      {gameState === "playing" ? (
+        <BotPlayingScreen
+          words={words}
+          currentWordIndex={currentWordIndex}
+          opponentWordIndex={opponentWordIndex}
+          myScore={myScore}
+          opponentScore={opponentScore}
+          input={input}
+          isCoarsePointer={isCoarsePointer}
+          isAutoAdvanceEnabled={isAutoAdvanceEnabled}
+          activeSubmitLabel={activeSubmitLabel}
+          inputRef={inputRef}
+          handleInputChange={handleInputChange}
+          handleInputSubmit={handleInputSubmit}
+          submitCurrentInput={submitCurrentInput}
+        />
+      ) : null}
 
-        {gameState === "finished" ? (
-          <BotResultScreen
-            title={getResultTitle}
-            myScore={myScore}
-            opponentScore={opponentScore}
-            onPlayAgain={resetSetup}
-            onBackToDashboard={() => navigate("/dashboard")}
-          />
-        ) : null}
-      </AnimatePresence>
+      {gameState === "finished" ? (
+        <BotResultScreen
+          title={getResultTitle}
+          myScore={myScore}
+          opponentScore={opponentScore}
+          onPlayAgain={resetSetup}
+          onBackToDashboard={() => navigate("/dashboard")}
+        />
+      ) : null}
     </div>
   );
 }

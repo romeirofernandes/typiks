@@ -1,4 +1,3 @@
-import { m } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -86,11 +85,7 @@ export function GameResultsState({
   onRematch,
 }) {
   return (
-    <m.div
-      key="finished"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+    <div
       className="flex flex-1 items-center justify-center py-12"
     >
       <Card className="w-full max-w-md overflow-hidden">
@@ -126,6 +121,6 @@ export function GameResultsState({
           <RematchControls rematchState={rematchState} onRematch={onRematch} />
         </CardContent>
       </Card>
-    </m.div>
+    </div>
   );
 }

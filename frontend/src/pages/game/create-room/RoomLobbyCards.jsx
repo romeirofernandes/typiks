@@ -1,4 +1,5 @@
 import { m, AnimatePresence } from "framer-motion";
+import { EASE_OUT, UI_TRANSITION } from "@/lib/ease";
 import { StableLabel } from "@/components/ui/stable-label";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -58,7 +59,7 @@ export function RoomCodeCard({
                           key="check"
                           initial={{ scale: 0.95, opacity: 0 }}
                           animate={{ scale: 1, opacity: 1 }}
-                          exit={{ scale: 0.95, opacity: 0 }}
+                          exit={{ scale: 0.95, opacity: 0, transition: { duration: 0.1, ease: EASE_OUT } }}
                         >
                           <CheckmarkCircle01Icon className="h-4 w-4 text-foreground" />
                         </m.div>
@@ -67,7 +68,7 @@ export function RoomCodeCard({
                           key="copy"
                           initial={{ scale: 0.95, opacity: 0 }}
                           animate={{ scale: 1, opacity: 1 }}
-                          exit={{ scale: 0.95, opacity: 0 }}
+                          exit={{ scale: 0.95, opacity: 0, transition: { duration: 0.1, ease: EASE_OUT } }}
                         >
                           <Copy01Icon className="h-4 w-4" />
                         </m.div>
@@ -216,7 +217,8 @@ export function FfaMembersCard({ roomState, me, gameMode, myTeamId, sendSocketMe
             key={member.id}
             initial={{ opacity: 0, x: -10 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: index * 0.05 }}
+            // capped so a late joiner in a full room isn't held back
+            transition={{ ...UI_TRANSITION, delay: Math.min(index, 4) * 0.04 }}
             className="flex items-center justify-between gap-3 rounded-md border border-border/50 bg-card/50 p-3"
           >
             <div className="flex min-w-0 items-center gap-3">
@@ -533,7 +535,7 @@ export function RoomCountdownCard({ countdown }) {
           </p>
           <m.div
             key={countdown}
-            initial={{ scale: 0.5, opacity: 0 }}
+            initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             className="font-sans text-7xl font-bold text-primary"
           >

@@ -1,4 +1,4 @@
-import { m, AnimatePresence } from "framer-motion";
+import { m } from "framer-motion";
 import { StableLabel } from "@/components/ui/stable-label";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -81,7 +81,6 @@ function CreateRoomForm({
       key="create"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
       className="flex flex-1 flex-col"
     >
       <Card className="relative flex-1 overflow-hidden">
@@ -226,7 +225,6 @@ function JoinRoomForm({ joinCode, setJoinCode, joinRoom, userLoading, wsStatus }
       key="join"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
       className="flex flex-1 flex-col"
     >
       <Card className="relative flex-1 overflow-hidden">
@@ -303,8 +301,7 @@ export function RoomEntryScreen({
       </div>
 
       {/* Create/Join Forms */}
-      {/* react-doctor-disable-next-line motion-animate-presence-must-outlive-child -- AP stays mounted while children swap between create/join (corrected form); only the whole forms section unmounts on joining a room, a screen-level transition where no exit anim is expected */}
-      <AnimatePresence mode="wait">
+      {/* forms swap in place (the new one fades up); no exit wait, so the card never sits empty */}
         {entryMode === "create" ? (
           <CreateRoomForm
             settingsForm={settingsForm}
@@ -323,7 +320,6 @@ export function RoomEntryScreen({
             wsStatus={wsStatus}
           />
         )}
-      </AnimatePresence>
     </m.div>
   );
 }

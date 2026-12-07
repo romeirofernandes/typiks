@@ -1,9 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, useReducer, useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  m,
-  AnimatePresence,
-} from "framer-motion";
+import { m } from "framer-motion";
 import { PROGRESS } from "@/lib/ease";
 import Confetti from "react-confetti";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -801,11 +798,7 @@ function GameHeader({ modeSeconds, gameState, timeLeft }) {
 
 function GameErrorState({ connectionError, onBack }) {
   return (
-    <m.div
-      key="error"
-      initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+    <div
         className="flex flex-1 items-center justify-center py-12"
       >
         <Card className="w-full max-w-md border-destructive/50">
@@ -831,17 +824,13 @@ function GameErrorState({ connectionError, onBack }) {
             </Button>
           </CardContent>
         </Card>
-      </m.div>
+      </div>
   );
 }
 
 function GameWaitingState({ queueRating, onCancel }) {
   return (
-    <m.div
-      key="waiting"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+    <div
       className="flex flex-1 items-center justify-center py-12"
     >
       <Card className="w-full max-w-md overflow-hidden">
@@ -849,7 +838,6 @@ function GameWaitingState({ queueRating, onCancel }) {
           <m.div
             initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            transition={{ type: "spring", stiffness: 200 }}
             className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/20"
           >
             <ZapIcon className="h-8 w-8 text-primary" />
@@ -882,17 +870,13 @@ function GameWaitingState({ queueRating, onCancel }) {
           </Button>
         </CardContent>
       </Card>
-    </m.div>
+    </div>
   );
 }
 
 function GameCountdownState({ userStats, opponent, countdown }) {
   return (
-    <m.div
-      key="countdown"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+    <div
       className="flex flex-1 items-center justify-center py-12"
     >
       <Card className="w-full max-w-md overflow-hidden border-primary/50">
@@ -928,7 +912,7 @@ function GameCountdownState({ userStats, opponent, countdown }) {
           {/* Countdown */}
           <m.div
             key={countdown}
-            initial={{ scale: 0.5, opacity: 0 }}
+            initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             className="font-sans text-7xl font-bold text-primary"
           >
@@ -936,7 +920,7 @@ function GameCountdownState({ userStats, opponent, countdown }) {
           </m.div>
         </CardContent>
       </Card>
-    </m.div>
+    </div>
   );
 }
 
@@ -958,11 +942,7 @@ function GamePlayingState({
   submitCurrentInput,
 }) {
   return (
-    <m.div
-      key="playing"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+    <div
       className="grid min-h-0 flex-1 grid-rows-[auto,1fr,auto] gap-6"
     >
       {/* Score Display */}
@@ -1091,7 +1071,7 @@ function GamePlayingState({
           </div>
         </div>
       </div>
-    </m.div>
+    </div>
   );
 }
 
@@ -1175,60 +1155,58 @@ const Game = () => {
 
       <GameHeader modeSeconds={modeSeconds} gameState={gameState} timeLeft={timeLeft} />
 
-      <AnimatePresence initial={false} mode="wait">
-        {gameState === "error" && (
-          <GameErrorState connectionError={connectionError} onBack={handleBackToDashboard} />
-        )}
+      {gameState === "error" && (
+        <GameErrorState connectionError={connectionError} onBack={handleBackToDashboard} />
+      )}
 
-        {gameState === "waiting" && (
-          <GameWaitingState queueRating={queueRating} onCancel={handleBackToDashboard} />
-        )}
+      {gameState === "waiting" && (
+        <GameWaitingState queueRating={queueRating} onCancel={handleBackToDashboard} />
+      )}
 
-        {gameState === "countdown" && (
-          <GameCountdownState
-            userStats={userStats}
-            opponent={opponent}
-            countdown={countdown}
-          />
-        )}
+      {gameState === "countdown" && (
+        <GameCountdownState
+          userStats={userStats}
+          opponent={opponent}
+          countdown={countdown}
+        />
+      )}
 
-        {gameState === "playing" && (
-          <GamePlayingState
-            userStats={userStats}
-            opponent={opponent}
-            myScore={myScore}
-            currentWordIndex={currentWordIndex}
-            opponentScore={opponentScore}
-            opponentWordIndex={opponentWordIndex}
-            words={words}
-            input={input}
-            inputRef={inputRef}
-            isCoarsePointer={isCoarsePointer}
-            isAutoAdvanceEnabled={isAutoAdvanceEnabled}
-            activeSubmitLabel={activeSubmitLabel}
-            handleInputChange={handleInputChange}
-            handleInputSubmit={handleInputSubmit}
-            submitCurrentInput={submitCurrentInput}
-          />
-        )}
+      {gameState === "playing" && (
+        <GamePlayingState
+          userStats={userStats}
+          opponent={opponent}
+          myScore={myScore}
+          currentWordIndex={currentWordIndex}
+          opponentScore={opponentScore}
+          opponentWordIndex={opponentWordIndex}
+          words={words}
+          input={input}
+          inputRef={inputRef}
+          isCoarsePointer={isCoarsePointer}
+          isAutoAdvanceEnabled={isAutoAdvanceEnabled}
+          activeSubmitLabel={activeSubmitLabel}
+          handleInputChange={handleInputChange}
+          handleInputSubmit={handleInputSubmit}
+          submitCurrentInput={submitCurrentInput}
+        />
+      )}
 
-        {gameState === "finished" && gameResults && (
-          <GameResultsState
-            gameResults={gameResults}
-            currentUser={currentUser}
-            userStats={userStats}
-            displayRating={displayRating}
-            onBack={handleBackToDashboard}
-            setShowGuestUpgrade={setShowGuestUpgrade}
-            rematchState={rematchState}
-            onRematch={handleRematch}
-          />
-        )}
+      {gameState === "finished" && gameResults && (
+        <GameResultsState
+          gameResults={gameResults}
+          currentUser={currentUser}
+          userStats={userStats}
+          displayRating={displayRating}
+          onBack={handleBackToDashboard}
+          setShowGuestUpgrade={setShowGuestUpgrade}
+          rematchState={rematchState}
+          onRematch={handleRematch}
+        />
+      )}
 
-        {gameState === "finished" && incomingRematch ? (
-          <RematchRequestToast incomingRematch={incomingRematch} onRespond={respondToRematch} />
-        ) : null}
-      </AnimatePresence>
+      {gameState === "finished" && incomingRematch ? (
+        <RematchRequestToast incomingRematch={incomingRematch} onRespond={respondToRematch} />
+      ) : null}
 
       <GuestUpgradePrompt
         open={showGuestUpgrade}
