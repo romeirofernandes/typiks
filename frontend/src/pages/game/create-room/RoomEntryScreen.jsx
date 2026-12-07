@@ -43,10 +43,10 @@ function ModeSelectCard({ icon, label, title, selected, onSelect }) {
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
-      className="text-left"
+      className="text-left transition-[scale] duration-150 ease-out active:scale-[0.985]"
     >
       <Card
-        className={`h-full transition-all duration-200 ${
+        className={`h-full transition-colors duration-150 ${
           selected
             ? "border-primary bg-primary"
             : "border-border/50 hover:border-border"
@@ -103,7 +103,7 @@ function CreateRoomForm({
                   key={mode.id}
                   type="button"
                   onClick={() => setSettingsForm((prev) => ({ ...prev, gameMode: mode.id }))}
-                  className={`flex h-14 items-center justify-center rounded-md border px-3 text-lg transition-all ${
+                  className={`flex h-14 items-center justify-center rounded-md border px-3 text-lg transition-[color,background-color,border-color,scale] duration-150 ease-out active:scale-[0.97] ${
                     settingsForm.gameMode === mode.id
                       ? "border-primary bg-primary"
                       : "border-border/50 bg-input hover:border-border"
@@ -182,7 +182,7 @@ function CreateRoomForm({
                         coopMode: mode.id,
                       }))
                     }
-                    className={`flex h-20 flex-col justify-center rounded-md border px-4 py-2 text-left text-sm transition-all ${
+                    className={`flex h-20 flex-col justify-center rounded-md border px-4 py-2 text-left text-sm transition-[color,background-color,border-color,scale] duration-150 ease-out active:scale-[0.97] ${
                       settingsForm.coopMode === mode.id
                         ? "border-primary bg-primary"
                         : "border-border/50 bg-input hover:border-border"
