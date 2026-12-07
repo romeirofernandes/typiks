@@ -26,10 +26,11 @@ export function Toaster(props) {
             "group-[.toast]:bg-secondary group-[.toast]:text-secondary-foreground group-[.toast]:hover:bg-secondary/80",
           closeButton:
             "group-[.toast]:border-border group-[.toast]:bg-background group-[.toast]:text-foreground group-[.toast]:hover:bg-accent",
-          success: "border-primary/40",
-          error: "border-destructive/40",
-          warning: "border-chart-5/50",
-          info: "border-chart-3/40",
+          // status reads from the icon tint; the border stays quiet
+          success: "[&_[data-icon]]:text-success",
+          error: "[&_[data-icon]]:text-destructive",
+          warning: "[&_[data-icon]]:text-warning",
+          info: "[&_[data-icon]]:text-brand",
         },
       }}
       {...props}

@@ -11,7 +11,7 @@ const ProtectedRoute = ({ children }) => {
       <div className="min-h-svh flex items-center justify-center">
         {/* css spin: runs off the main thread while auth + the app chunk load,
             and doesn't wait on framer's lazily-loaded features */}
-        <Spinner className="size-8 text-primary" />
+        <Spinner className="size-8 text-brand" />
       </div>
     );
   }

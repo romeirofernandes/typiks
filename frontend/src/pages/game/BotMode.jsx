@@ -41,7 +41,7 @@ function BotHeader({ modeSeconds, timeLeft, gameState }) {
       </div>
 
       {gameState === "playing" ? (
-        <div className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 font-mono text-lg font-bold tabular-nums text-primary">
+        <div className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 font-mono text-lg font-bold tabular-nums text-brand">
           <Clock01Icon className="h-4 w-4" />
           {timeLeft}
         </div>
@@ -145,7 +145,7 @@ function BotCountdownScreen({ countdown }) {
             key={countdown}
             initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="font-sans text-7xl font-bold text-primary"
+            className="font-sans text-7xl font-bold text-brand"
           >
             {countdown === 0 ? "GO!" : countdown}
           </m.div>
@@ -182,7 +182,7 @@ function BotPlayingScreen({
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="font-sans text-3xl font-bold text-primary">{myScore}</div>
+            <div className="font-sans text-3xl font-bold text-brand">{myScore}</div>
             <div className="font-mono text-xs text-muted-foreground">Word {currentWordIndex + 1} / {words.length}</div>
           </CardContent>
         </Card>
@@ -261,7 +261,7 @@ function BotPlayingScreen({
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <span className="font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">Your Progress</span>
-            <span className="font-mono text-xs text-primary">{Math.round((currentWordIndex / Math.max(1, words.length)) * 100)}%</span>
+            <span className="font-mono text-xs text-brand">{Math.round((currentWordIndex / Math.max(1, words.length)) * 100)}%</span>
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
             <m.div
@@ -305,12 +305,12 @@ function BotResultScreen({ title, myScore, opponentScore, onPlayAgain, onBackToD
             <div className={`rounded-md p-4 text-center ${myScore >= opponentScore ? "bg-primary/10" : "bg-muted/50"}`}>
               <p className="font-semibold">You</p>
               <p className="font-sans text-3xl font-bold">{myScore}</p>
-              {myScore > opponentScore ? <span className="font-mono text-xs text-primary">WINNER</span> : null}
+              {myScore > opponentScore ? <span className="font-mono text-xs text-brand">WINNER</span> : null}
             </div>
             <div className={`rounded-md p-4 text-center ${opponentScore >= myScore ? "bg-primary/10" : "bg-muted/50"}`}>
               <p className="font-semibold">Bot</p>
               <p className="font-sans text-3xl font-bold">{opponentScore}</p>
-              {opponentScore > myScore ? <span className="font-mono text-xs text-primary">WINNER</span> : null}
+              {opponentScore > myScore ? <span className="font-mono text-xs text-brand">WINNER</span> : null}
             </div>
           </div>
 

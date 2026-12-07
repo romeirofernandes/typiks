@@ -20,7 +20,7 @@ export const WordDisplay = memo(function WordDisplay({ word, input }) {
             key={charIndex}
             className={`relative inline-block min-w-[0.45em] align-baseline ${
               isCorrect
-                ? "text-primary"
+                ? "text-brand"
                 : isWrong
                   ? "text-destructive"
                   : "text-muted-foreground/50"
@@ -28,7 +28,7 @@ export const WordDisplay = memo(function WordDisplay({ word, input }) {
           >
             {isCurrentPosition ? (
               <span
-                className="absolute -left-[2px] top-0 h-full w-[3px] bg-primary"
+                className="absolute -left-[2px] top-0 h-full w-[3px] bg-brand"
                 style={{ animation: "blink 1s ease-in-out infinite" }}
               />
             ) : null}
@@ -38,7 +38,7 @@ export const WordDisplay = memo(function WordDisplay({ word, input }) {
       })}
       {activeInput.length === activeWord.length && activeWord ? (
         <span
-          className="absolute -right-[2px] top-0 h-full w-[3px] bg-primary"
+          className="absolute -right-[2px] top-0 h-full w-[3px] bg-brand"
           style={{ animation: "blink 1s ease-in-out infinite" }}
         />
       ) : null}

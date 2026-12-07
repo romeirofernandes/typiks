@@ -99,7 +99,7 @@ export default function JoinLink() {
             {status === STATUS_LOADING && isValidCode && (
               <RoomDetailCard code={roomCode} loading title="Joining room">
                 <div className="flex justify-center py-4">
-                  <Spinner className="size-5 text-primary" />
+                  <Spinner className="size-5 text-brand" />
                 </div>
               </RoomDetailCard>
             )}

@@ -787,7 +787,7 @@ function GameHeader({ modeSeconds, gameState, timeLeft }) {
       </div>
 
       {gameState === "playing" && (
-        <div className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 font-mono text-lg font-bold tabular-nums text-primary">
+        <div className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 font-mono text-lg font-bold tabular-nums text-brand">
           <Clock01Icon className="h-4 w-4" />
           {formatTime(timeLeft)}
         </div>
@@ -840,7 +840,7 @@ function GameWaitingState({ queueRating, onCancel }) {
             animate={{ scale: 1, opacity: 1 }}
             className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/20"
           >
-            <ZapIcon className="h-8 w-8 text-primary" />
+            <ZapIcon className="h-8 w-8 text-brand" />
           </m.div>
           <CardTitle className="font-sans">Finding Opponent</CardTitle>
         </CardHeader>
@@ -914,7 +914,7 @@ function GameCountdownState({ userStats, opponent, countdown }) {
             key={countdown}
             initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="font-sans text-7xl font-bold text-primary"
+            className="font-sans text-7xl font-bold text-brand"
           >
             {countdown === 0 ? "GO!" : countdown}
           </m.div>
@@ -955,7 +955,7 @@ function GamePlayingState({
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="font-sans text-3xl font-bold text-primary">{myScore}</div>
+            <div className="font-sans text-3xl font-bold text-brand">{myScore}</div>
             <div className="font-mono text-xs text-muted-foreground">
               Word {currentWordIndex + 1} / {words.length}
             </div>
@@ -1039,7 +1039,7 @@ function GamePlayingState({
             <span className="font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">
               Your Progress
             </span>
-            <span className="font-mono text-xs text-primary">
+            <span className="font-mono text-xs text-brand">
               {Math.round((currentWordIndex / words.length) * 100)}%
             </span>
           </div>

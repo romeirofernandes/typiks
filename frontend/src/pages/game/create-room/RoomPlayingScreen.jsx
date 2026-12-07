@@ -24,7 +24,7 @@ function PlayerScoreCards({
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="font-sans text-3xl font-bold text-primary">{myProgress.score}</div>
+          <div className="font-sans text-3xl font-bold text-brand">{myProgress.score}</div>
           <div className="font-mono text-xs text-muted-foreground">
             Word {(switcherTurn ? myTeamTurnState?.currentWordIndex ?? 0 : myProgress.currentWordIndex) + 1} / {wordCount}
           </div>
@@ -56,7 +56,7 @@ function SwitcherTurnBadge({ switcherTurn, activeTeammate, nextTeammateLabel }) 
     <div className="mt-2 flex items-center justify-between">
       <span className={`inline-flex items-center rounded-full px-2 py-1 text-[11px] font-mono uppercase tracking-[0.08em] ${
         isMyTurn
-          ? "bg-primary/15 text-primary"
+          ? "bg-primary/15 text-brand"
           : "bg-muted text-muted-foreground"
       }`}>
         {isMyTurn ? "Your Turn" : "Teammate Turn"}
@@ -121,7 +121,7 @@ function TypingCard({
       <CardHeader className="pb-4">
         <div className="flex items-center justify-between">
           <CardTitle className="font-sans">In Match</CardTitle>
-          <div className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 font-mono text-lg font-bold tabular-nums text-primary">
+          <div className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 font-mono text-lg font-bold tabular-nums text-brand">
             <Clock01Icon className="h-4 w-4" />
             {timeLeft}s
           </div>
@@ -189,7 +189,7 @@ function TypingCard({
 }
 
 const PROGRESS_TONES = {
-  primary: { text: "text-primary", bar: "bg-primary" },
+  primary: { text: "text-brand", bar: "bg-primary" },
   destructive: { text: "text-destructive", bar: "bg-destructive" },
 };
 

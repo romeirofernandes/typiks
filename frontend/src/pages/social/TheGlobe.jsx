@@ -454,8 +454,9 @@ function useGlobeTransform() {
     projection.alpha(alpha);
 
     const path = geoPath(projection);
-    const gridColor = isDark ? "#9ca3af" : "#c4c4c4";
-    const countryColor = isDark ? "#b7b7b7" : "#bbbbbb";
+    // graticule sits a step behind the coastlines; both from the theme ink
+    const gridColor = isDark ? "color-mix(in oklab, var(--foreground) 45%, transparent)" : "color-mix(in oklab, var(--foreground) 22%, transparent)";
+    const countryColor = isDark ? "color-mix(in oklab, var(--foreground) 70%, transparent)" : "color-mix(in oklab, var(--foreground) 32%, transparent)";
 
     const markerFeatureById = new Map();
     const featureMarkerByIndex = new Map();
@@ -697,8 +698,8 @@ function GlobeBackground({ isDark }) {
       className="pointer-events-none absolute inset-0 -z-10"
       style={{
         background: isDark
-          ? "radial-gradient(125% 125% at 50% 10%, #000000 40%, #072607 100%)"
-          : "radial-gradient(125% 125% at 50% 10%, #ffffff 40%, color-mix(in oklab, var(--primary) 55%, white) 100%)",
+          ? "radial-gradient(125% 125% at 50% 10%, var(--background) 40%, color-mix(in oklab, var(--primary) 14%, var(--background)) 100%)"
+          : "radial-gradient(125% 125% at 50% 10%, var(--background) 40%, color-mix(in oklab, var(--primary) 30%, var(--background)) 100%)",
       }}
     />
   );
