@@ -125,7 +125,7 @@ export function TypeGraph({
   }, [weeks.length]);
 
   return (
-    <div className="rounded-md border border-border/70 bg-card/30 p-4">
+    <div className="min-w-0 rounded-md border border-border/70 bg-card/30 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{title}</p>
         <p className="text-xs text-muted-foreground tabular-nums">
