@@ -35,6 +35,7 @@ import { apiFetch } from "@/lib/api-client";
 import { meKeys } from "@/lib/query-keys";
 import { DesktopSidebar } from "./desktop-sidebar";
 import { SidebarNavButton } from "./sidebar-nav-button";
+import { Logo } from "@/components/brand/logo";
 
 function usePresenceConnection({ currentUser, onAvatarPreviewOpenChange }) {
   const queryClient = useQueryClient();
@@ -77,7 +78,7 @@ function MobileTopBar({
 
         <SheetContent side="left" className="w-[18rem] border-r border-border p-0">
           <SheetHeader className="border-b border-border px-4 py-4">
-            <SheetTitle className="text-2xl font-sans leading-none">typiks</SheetTitle>
+            <SheetTitle className="text-2xl font-sans leading-none"><Logo markClassName="size-6" /></SheetTitle>
           </SheetHeader>
 
           <div className="flex h-full flex-col justify-between p-3">
@@ -144,7 +145,7 @@ function MobileTopBar({
         </SheetContent>
       </Sheet>
 
-      <span className="text-base font-sans font-semibold">typiks</span>
+      <Logo className="text-base font-sans" markClassName="size-5" />
     </div>
   );
 }

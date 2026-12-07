@@ -5,12 +5,13 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 import { cn } from "@/lib/utils";
 import { ArrowLeft01Icon, UserIcon } from "hugeicons-react";
 import { SidebarHoverLabel, SidebarNavButton } from "./sidebar-nav-button";
+import { Logo } from "@/components/brand/logo";
 
 function SidebarHeader({ expanded, onToggleExpanded }) {
   return (
     <div className={cn("flex h-11 items-center", expanded ? "justify-between px-2" : "justify-center")}>
       {expanded ? (
-        <span className="text-2xl font-sans font-semibold leading-none">typiks</span>
+        <Logo className="text-2xl font-sans leading-none" markClassName="size-6" />
       ) : null}
 
       <Button
