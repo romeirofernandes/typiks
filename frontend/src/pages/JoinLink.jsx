@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { signInAnonymously } from "firebase/auth";
 import { auth } from "@/firebase";
 import { useAuth } from "@/hooks/useAuth";
@@ -26,7 +26,8 @@ export default function JoinLink() {
   const roomCode = sanitizeRoomCode(rawCode);
   const isValidCode = roomCode.length === 6;
 
-  const [status, setStatus] = useState(STATUS_LOADING);
+  const [fetchedStatus, setStatus] = useState(STATUS_LOADING);
+  const status = isValidCode ? fetchedStatus : STATUS_UNAVAILABLE;
   const [joining, setJoining] = useState(false);
   const [guestError, setGuestError] = useState("");
 
@@ -43,11 +44,7 @@ export default function JoinLink() {
   }, [roomCode]);
 
   useEffect(() => {
-    if (!isValidCode) {
-      setStatus(STATUS_UNAVAILABLE);
-      return;
-    }
-    checkRoom();
+    if (isValidCode) checkRoom();
   }, [checkRoom, isValidCode]);
 
   const joinAsGuest = async () => {
@@ -78,13 +75,15 @@ export default function JoinLink() {
   };
 
   // Authenticated visitor with a live room: go straight in.
-  useEffect(() => {
-    if (currentUser && status === STATUS_READY) {
-      navigate("/create-room", {
-        state: { joinRoomCode: roomCode, fromInvite: true },
-      });
-    }
-  }, [currentUser, status, roomCode, navigate]);
+  if (currentUser && status === STATUS_READY) {
+    return (
+      <Navigate
+        to="/create-room"
+        replace
+        state={{ joinRoomCode: roomCode, fromInvite: true }}
+      />
+    );
+  }
 
   return (
     <BackgroundGrid>
@@ -166,13 +165,6 @@ export default function JoinLink() {
               </RoomDetailCard>
             )}
 
-            {status === STATUS_READY && currentUser && (
-              <RoomDetailCard code={roomCode} title="Joining room" loading>
-                <div className="flex justify-center py-4">
-                  <Spinner className="size-5 text-primary" />
-                </div>
-              </RoomDetailCard>
-            )}
           </div>
         </div>
       </div>
