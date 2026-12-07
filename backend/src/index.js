@@ -13,7 +13,11 @@ const app = new Hono();
 app.use(
 	'*',
 	cors({
-		origin: ['https://typiks.vercel.app', 'http://localhost:5173', 'http://127.0.0.1:5173'],
+		// Prod site plus any localhost port, so local dev isn't tied to 5173.
+		origin: (origin) =>
+			origin === 'https://typiks.vercel.app' || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin ?? '')
+				? origin
+				: null,
 		credentials: true,
 		allowHeaders: ['Content-Type', 'Authorization'],
 		allowMethods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
