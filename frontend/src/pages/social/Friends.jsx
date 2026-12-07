@@ -5,7 +5,7 @@ import { useFriends } from "@/hooks/useFriends";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
+import { TextSkeleton } from "@/components/ui/skeleton";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import {
   AlertDialog,
@@ -203,7 +203,23 @@ function NotificationsCard({
   );
 }
 
-function RequestsGrid({ reduceMotion, incomingRequests, outgoingRequests, respondToRequest }) {
+// While loading, each list holds its empty-state line (the common case) so the
+// page doesn't swap from a differently sized skeleton.
+function ListLoading({ className = "", wrapsOnPhone = false }) {
+  return (
+    <p className={`text-sm ${className}`}>
+      <TextSkeleton className="w-40" />
+      {wrapsOnPhone ? (
+        <span className="sm:hidden">
+          <br />
+          <TextSkeleton className="w-28" />
+        </span>
+      ) : null}
+    </p>
+  );
+}
+
+function RequestsGrid({ reduceMotion, loading, incomingRequests, outgoingRequests, respondToRequest }) {
   return (
     <m.div
       initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
@@ -213,10 +229,12 @@ function RequestsGrid({ reduceMotion, incomingRequests, outgoingRequests, respon
     >
       <Card>
         <CardHeader>
-          <CardTitle>Incoming Requests ({incomingRequests.length})</CardTitle>
+          <CardTitle>Incoming Requests ({loading ? <TextSkeleton className="w-3" /> : incomingRequests.length})</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          {incomingRequests.length === 0 ? (
+          {loading ? (
+            <ListLoading />
+          ) : incomingRequests.length === 0 ? (
             <p className="text-sm text-muted-foreground">No incoming requests.</p>
           ) : (
             incomingRequests.map((request) => (
@@ -253,10 +271,12 @@ function RequestsGrid({ reduceMotion, incomingRequests, outgoingRequests, respon
 
       <Card>
         <CardHeader>
-          <CardTitle>Outgoing Requests ({outgoingRequests.length})</CardTitle>
+          <CardTitle>Outgoing Requests ({loading ? <TextSkeleton className="w-3" /> : outgoingRequests.length})</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          {outgoingRequests.length === 0 ? (
+          {loading ? (
+            <ListLoading />
+          ) : outgoingRequests.length === 0 ? (
             <p className="text-sm text-muted-foreground">No pending outgoing requests.</p>
           ) : (
             outgoingRequests.map((request) => (
@@ -283,7 +303,7 @@ function RequestsGrid({ reduceMotion, incomingRequests, outgoingRequests, respon
   );
 }
 
-function FriendsList({ reduceMotion, friends, removeFriend }) {
+function FriendsList({ reduceMotion, loading, friends, removeFriend }) {
   return (
     <m.div
       initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
@@ -295,11 +315,15 @@ function FriendsList({ reduceMotion, friends, removeFriend }) {
           <CardTitle className="flex items-center gap-2 font-sans text-lg">
             <UserIcon className="h-5 w-5" />
             Friends
-            <span className="ml-1 font-mono text-sm text-muted-foreground">({friends.length})</span>
+            <span className="ml-1 font-mono text-sm text-muted-foreground">
+              ({loading ? <TextSkeleton className="w-3" /> : friends.length})
+            </span>
           </CardTitle>
         </CardHeader>
         <CardContent>
-          {friends.length === 0 ? (
+          {loading ? (
+            <ListLoading className="py-8 text-center" wrapsOnPhone />
+          ) : friends.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">
               No friends yet. Add friends using their username above.
             </p>
@@ -405,24 +429,6 @@ export default function Friends() {
     },
   });
 
-  if (loading) {
-    return (
-      <div className="flex h-full flex-col gap-5">
-        <div className="border-b border-border/70 pb-5">
-          <Skeleton className="h-3 w-16" />
-          <Skeleton className="mt-2 h-8 w-56" />
-          <Skeleton className="mt-1 h-4 w-72" />
-        </div>
-        <Skeleton className="h-44 w-full" />
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Skeleton className="h-60 w-full" />
-          <Skeleton className="h-60 w-full" />
-        </div>
-        <Skeleton className="h-80 w-full" />
-      </div>
-    );
-  }
-
   return (
     <m.div
       initial={{ opacity: 0, y: reduceMotion ? 0 : -10 }}
@@ -451,11 +457,12 @@ export default function Friends() {
       />
       <RequestsGrid
         reduceMotion={reduceMotion}
+        loading={loading}
         incomingRequests={incomingRequests}
         outgoingRequests={outgoingRequests}
         respondToRequest={respondToRequest}
       />
-      <FriendsList reduceMotion={reduceMotion} friends={friends} removeFriend={removeFriend} />
+      <FriendsList reduceMotion={reduceMotion} loading={loading} friends={friends} removeFriend={removeFriend} />
     </m.div>
   );
 }
