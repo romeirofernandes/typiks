@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
-import { m, AnimatePresence } from "framer-motion";
+import { m } from "framer-motion";
 import { LINE_SCROLL, PROGRESS } from "@/lib/ease";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -205,11 +205,7 @@ function FreePlaySetupScreen({
   onStart,
 }) {
   return (
-    <m.div
-      key="setup"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+    <div
       className="flex h-full min-h-0 flex-1 flex-col gap-4"
     >
       <Card className="relative flex-1 overflow-hidden">
@@ -345,17 +341,13 @@ function FreePlaySetupScreen({
           </Button>
         </div>
       </Card>
-    </m.div>
+    </div>
   );
 }
 
 function FreePlayCountdownScreen({ countdown, configLabel }) {
   return (
-    <m.div
-      key="countdown"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+    <div
       className="flex flex-1 items-center justify-center py-12"
     >
       <Card className="w-full max-w-md overflow-hidden border-primary/50">
@@ -368,7 +360,7 @@ function FreePlayCountdownScreen({ countdown, configLabel }) {
           </p>
           <m.div
             key={countdown}
-            initial={{ scale: 0.5, opacity: 0 }}
+            initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             className="font-sans text-7xl font-bold text-primary"
           >
@@ -376,7 +368,7 @@ function FreePlayCountdownScreen({ countdown, configLabel }) {
           </m.div>
         </CardContent>
       </Card>
-    </m.div>
+    </div>
   );
 }
 
@@ -396,11 +388,7 @@ function FreePlayPlayingScreen({
   onGoToSetup,
 }) {
   return (
-    <m.div
-      key="playing"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+    <div
       className="flex min-h-0 flex-1 flex-col gap-4 sm:gap-6"
     >
       <Card className="flex flex-1 items-center justify-center">
@@ -504,17 +492,13 @@ function FreePlayPlayingScreen({
           </Button>
         </div>
       </div>
-    </m.div>
+    </div>
   );
 }
 
 function FreePlayResultsScreen({ configLabel, results, samples, onPlayAgain, onGoToSetup }) {
   return (
-    <m.div
-      key="finished"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+    <div
       className="flex flex-1 items-start justify-center py-2 sm:py-6"
     >
       <Card className="w-full max-w-lg overflow-hidden">
@@ -553,7 +537,7 @@ function FreePlayResultsScreen({ configLabel, results, samples, onPlayAgain, onG
           </p>
         </CardContent>
       </Card>
-    </m.div>
+    </div>
   );
 }
 
@@ -1114,56 +1098,54 @@ export default function FreePlay() {
         run={run}
       />
 
-      <AnimatePresence initial={false} mode="wait">
-        {gameState === "setup" ? (
-          <FreePlaySetupScreen
-            mode={mode}
-            setMode={setMode}
-            timePreset={timePreset}
-            setTimePreset={setTimePreset}
-            customTime={customTime}
-            setCustomTime={setCustomTime}
-            wordsPreset={wordsPreset}
-            setWordsPreset={setWordsPreset}
-            customWords={customWords}
-            setCustomWords={setCustomWords}
-            wordBankReady={wordBank.length > 0}
-            onStart={startSession}
-          />
-        ) : null}
+      {gameState === "setup" ? (
+        <FreePlaySetupScreen
+          mode={mode}
+          setMode={setMode}
+          timePreset={timePreset}
+          setTimePreset={setTimePreset}
+          customTime={customTime}
+          setCustomTime={setCustomTime}
+          wordsPreset={wordsPreset}
+          setWordsPreset={setWordsPreset}
+          customWords={customWords}
+          setCustomWords={setCustomWords}
+          wordBankReady={wordBank.length > 0}
+          onStart={startSession}
+        />
+      ) : null}
 
-        {gameState === "countdown" ? (
-          <FreePlayCountdownScreen countdown={countdown} configLabel={configLabel} />
-        ) : null}
+      {gameState === "countdown" ? (
+        <FreePlayCountdownScreen countdown={countdown} configLabel={configLabel} />
+      ) : null}
 
-        {gameState === "playing" ? (
-          <FreePlayPlayingScreen
-            flowRef={flowRef}
-            scrollOffset={scrollOffset}
-            words={words}
-            run={run}
-            lineInfo={lineInfo}
-            inputRef={inputRef}
-            isCoarsePointer={isCoarsePointer}
-            handleInputChange={handleInputChange}
-            liveWpm={liveWpm}
-            liveAccuracy={liveAccuracy}
-            progress={progress}
-            onRestart={startSession}
-            onGoToSetup={goToSetup}
-          />
-        ) : null}
+      {gameState === "playing" ? (
+        <FreePlayPlayingScreen
+          flowRef={flowRef}
+          scrollOffset={scrollOffset}
+          words={words}
+          run={run}
+          lineInfo={lineInfo}
+          inputRef={inputRef}
+          isCoarsePointer={isCoarsePointer}
+          handleInputChange={handleInputChange}
+          liveWpm={liveWpm}
+          liveAccuracy={liveAccuracy}
+          progress={progress}
+          onRestart={startSession}
+          onGoToSetup={goToSetup}
+        />
+      ) : null}
 
-        {gameState === "finished" ? (
-          <FreePlayResultsScreen
-            configLabel={configLabel}
-            results={results}
-            samples={samples}
-            onPlayAgain={startSession}
-            onGoToSetup={goToSetup}
-          />
-        ) : null}
-      </AnimatePresence>
+      {gameState === "finished" ? (
+        <FreePlayResultsScreen
+          configLabel={configLabel}
+          results={results}
+          samples={samples}
+          onPlayAgain={startSession}
+          onGoToSetup={goToSetup}
+        />
+      ) : null}
     </div>
   );
 }

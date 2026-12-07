@@ -14,3 +14,4 @@ export const UI_TRANSITION = { duration: 0.2, ease: EASE_OUT };
 // so they settle fast and never trail the typist
 export const PROGRESS = { duration: 0.15, ease: EASE_OUT };
 export const LINE_SCROLL = { duration: 0.15, ease: EASE_OUT };
+
