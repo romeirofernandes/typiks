@@ -102,7 +102,7 @@ export function LoginForm({ className, ...props }) {
                   <button
                     type="button"
                     onClick={() => navigate("/forgot-password")}
-                    className="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground transition-colors"
+                    className="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground transition-colors relative after:absolute after:-inset-3 after:content-['']"
                   >
                     Forgot password?
                   </button>
@@ -121,7 +121,7 @@ export function LoginForm({ className, ...props }) {
                     type="button"
                     aria-label={showPassword ? "hide password" : "show password"}
                     onClick={() => setShowPassword((v) => !v)}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                    className="absolute inset-y-0 right-0 grid w-10 place-items-center text-muted-foreground hover:text-foreground transition-colors"
                   >
                     {showPassword ? <ViewOffIcon size={18} /> : <ViewIcon size={18} />}
                   </button>
@@ -148,7 +148,7 @@ export function LoginForm({ className, ...props }) {
               <button
                 type="button"
                 onClick={() => navigate("/signup")}
-                className="underline underline-offset-4"
+                className="underline underline-offset-4 relative after:absolute after:-inset-3 after:content-['']"
               >
                 Sign up
               </button>
