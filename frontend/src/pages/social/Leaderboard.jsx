@@ -137,7 +137,7 @@ const Leaderboard = () => {
 
           {podium.length > 0 ? (
             <>
-              <div className="grid gap-2 sm:hidden">
+              <div className="grid grid-cols-1 gap-2 sm:hidden">
                 {mobilePodium.map((player, index) => (
                   <m.div
                     key={`mobile-${player.username}`}
