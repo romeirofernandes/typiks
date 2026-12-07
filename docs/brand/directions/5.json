@@ -1,0 +1,9 @@
+{"name": "typiks", "title": "Home key", "idea": "A keycap with the raised homing bar of F and J: where your fingers start every race.",
+ "grid": 48,
+ "mark": [
+  {"shape": "rect", "x": 3, "y": 3, "w": 42, "h": 42, "r": 9},
+  {"op": "cut", "shape": "rect", "x": 9, "y": 9, "w": 30, "h": 30, "r": 6},
+  {"shape": "rect", "x": 16, "y": 28, "w": 16, "h": 5, "r": 2.5}
+ ],
+ "wordmark": {"text": "typiks", "font": "Syne", "weight": 800, "tracking": 0},
+ "lockup": {"mark_scale": 1.6, "gap": 0.7}, "palette": {"ink": "#17171c", "paper": "#ffffff", "accent": "#d9e96e", "neutral": "#71717a", "tint": "#f3f4f6"}}

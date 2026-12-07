@@ -1,0 +1,8 @@
+{"name": "typiks", "title": "Keycap", "idea": "A keycap seen from the front: the dished top sits high on a thicker skirt, the key you hit all race.",
+ "grid": 48,
+ "mark": [
+  {"shape": "rect", "x": 3, "y": 3, "w": 42, "h": 42, "r": 9},
+  {"op": "cut", "shape": "rect", "x": 10, "y": 8, "w": 28, "h": 25, "r": 5}
+ ],
+ "wordmark": {"text": "typiks", "font": "Chakra Petch", "weight": 700, "tracking": 0},
+ "lockup": {"mark_scale": 1.7, "gap": 0.7}, "palette": {"ink": "#17171c", "paper": "#ffffff", "accent": "#d9e96e", "neutral": "#71717a", "tint": "#f3f4f6"}}

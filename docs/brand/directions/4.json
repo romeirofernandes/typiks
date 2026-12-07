@@ -1,0 +1,9 @@
+{"name": "typiks", "title": "Burst", "idea": "Three keys stepping up in a run: a fast burst of keystrokes, a race pulling ahead.",
+ "grid": 48,
+ "mark": [
+  {"shape": "rect", "x": 2, "y": 30, "w": 13, "h": 13, "r": 3},
+  {"shape": "rect", "x": 17.5, "y": 19, "w": 13, "h": 13, "r": 3},
+  {"shape": "rect", "x": 33, "y": 5, "w": 13, "h": 13, "r": 3}
+ ],
+ "wordmark": {"text": "typiks", "font": "Bricolage Grotesque", "weight": 800, "tracking": -20},
+ "lockup": {"mark_scale": 1.5, "gap": 0.6}, "palette": {"ink": "#d9e96e", "paper": "#0d0d0d", "accent": "#ffffff", "neutral": "#71717a", "tint": "#1c1c1f"}}
