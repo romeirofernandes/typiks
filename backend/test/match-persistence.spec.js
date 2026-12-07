@@ -1,9 +1,9 @@
 import { and, eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import { env } from 'cloudflare:test';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { GameRoom } from '../src/durable-objects/GameRoom.js';
-import { matchParticipants, matches, rankedGameLogs, userModeStats, users } from '../src/db/schema.js';
+import { friendRequests, matchParticipants, matches, rankedGameLogs, userModeStats, users } from '../src/db/schema.js';
 import { getHighestModeRating } from '../src/services/user-stats.js';
 import { persistRankedMatchResult, persistRoomMatchResult } from '../src/services/match-results.js';
 import { GAME_STATUS_FINISHED } from '../src/config.js';
@@ -18,8 +18,9 @@ import m0007 from '../migrations/0007_user_avatar_id.sql?raw';
 import m0008 from '../migrations/0008_match_persistence.sql?raw';
 import m0009 from '../migrations/0009_drop_avatar_id.sql?raw';
 import m0010 from '../migrations/0010_foreign_keys.sql?raw';
+import m0011 from '../migrations/0011_fix_unique_indexes.sql?raw';
 
-const MIGRATIONS = [m0000, m0001, m0002, m0003, m0004, m0005, m0006, m0007, m0008, m0009, m0010];
+const MIGRATIONS = [m0000, m0001, m0002, m0003, m0004, m0005, m0006, m0007, m0008, m0009, m0010, m0011];
 
 // The test pool runs a local (non-remote) D1; apply the schema exactly once.
 // exec() in the pool rejects multi-line statements, so each statement is
@@ -33,6 +34,7 @@ async function ensureSchema() {
 	}
 	for (const sql of MIGRATIONS) {
 		const statements = sql
+			.replace(/^--(?!>).*$/gm, '')
 			.split('--> statement-breakpoint')
 			.flatMap((chunk) => chunk.split(';'))
 			.map((statement) => statement.replace(/\s+/g, ' ').trim())
@@ -430,5 +432,24 @@ describe('match persistence seams (real D1)', () => {
 				})
 			).rejects.toThrow(/insert into "match_participants"/i);
 		});
+	});
+});
+
+describe('pending-only unique indexes', () => {
+	beforeAll(ensureSchema);
+
+	it('lets a friend request be re-sent after a rejection', async () => {
+		await seedUser('fr_a');
+		await seedUser('fr_b');
+		const row = (id, status) => ({
+			id,
+			senderId: 'fr_a',
+			receiverId: 'fr_b',
+			status,
+			createdAt: new Date(),
+		});
+		await db.insert(friendRequests).values(row('fr_1', 'rejected'));
+		await db.insert(friendRequests).values(row('fr_2', 'pending'));
+		await expect(db.insert(friendRequests).values(row('fr_3', 'pending'))).rejects.toThrow();
 	});
 });

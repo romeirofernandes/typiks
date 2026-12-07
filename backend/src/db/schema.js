@@ -7,6 +7,7 @@ import {
     uniqueIndex,
     primaryKey,
 } from 'drizzle-orm/sqlite-core';
+import { sql } from 'drizzle-orm';
 
 export const users = sqliteTable('users', {
     id: text('id').primaryKey(), // Firebase UID
@@ -36,7 +37,9 @@ export const friendRequests = sqliteTable(
         senderIdx: index('friend_requests_sender_id_idx').on(table.senderId),
         receiverStatusIdx: index('friend_requests_receiver_status_idx').on(table.receiverId, table.status),
         senderReceiverIdx: index('friend_requests_sender_receiver_idx').on(table.senderId, table.receiverId),
-        senderReceiverUnique: uniqueIndex('friend_requests_sender_receiver_unique').on(table.senderId, table.receiverId),
+        pendingUnique: uniqueIndex('friend_requests_pending_unique')
+            .on(table.senderId, table.receiverId)
+            .where(sql`${table.status} = 'pending'`),
     })
 );
 
@@ -69,12 +72,9 @@ export const roomInvites = sqliteTable(
         inviteeStatusIdx: index('room_invites_invitee_status_idx').on(table.inviteeId, table.status),
         roomCodeIdx: index('room_invites_room_code_idx').on(table.roomCode),
         inviterIdx: index('room_invites_inviter_id_idx').on(table.inviterId),
-        uniquePendingInvite: uniqueIndex('room_invites_unique_pending').on(
-            table.roomCode,
-            table.inviterId,
-            table.inviteeId,
-            table.status
-        ),
+        uniquePendingInvite: uniqueIndex('room_invites_unique_pending')
+            .on(table.roomCode, table.inviterId, table.inviteeId)
+            .where(sql`${table.status} = 'pending'`),
     })
 );
 
