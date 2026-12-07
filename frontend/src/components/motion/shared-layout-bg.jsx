@@ -1,5 +1,9 @@
+// Adapted from beui.dev/components/motion/shared-layout-bg: the pill is a
+// shared `layoutId` element that framer-motion glides between items, instead
+// of measuring DOM rects by hand. Added `activeKey` so the pill rests on the
+// current route and only follows the pointer while hovering.
 import { m, useReducedMotion } from "framer-motion";
-import { Children, useCallback, useEffect, useRef, useState } from "react";
+import { Children, isValidElement, useId, useRef, useState } from "react";
 import { SPRING_LAYOUT } from "@/lib/ease";
 import { cn } from "@/lib/utils";
 
@@ -7,119 +11,76 @@ export function SharedLayoutBg({
   children,
   className,
   onMouseLeave,
+  onBlur,
   pillClassName,
   pillContainerClassName,
   inset = 20,
   activeKey = null,
+  ...props
 }) {
-  const containerRef = useRef(null);
-  const activeRef = useRef(null);
-  const [bounds, setBounds] = useState(null);
+  const [hoverKey, setHoverKey] = useState(null);
+  const uid = useId();
   const reduce = useReducedMotion();
+  // Focus leaving the list only clears the hover pill when the pointer isn't
+  // still resting on an item.
+  const hovering = useRef(false);
 
-  useEffect(() => {
-    if (!activeRef.current) return;
-    measure();
-  });
-
-  const measure = useCallback(() => {
-    const container = containerRef.current;
-    const active = activeRef.current;
-    if (!container || !active) return;
-    const c = container.getBoundingClientRect();
-    const r = active.getBoundingClientRect();
-    const next = {
-      left: r.left - c.left,
-      top: r.top - c.top,
-      width: r.width,
-      height: r.height,
-    };
-    setBounds((prev) => {
-      if (
-        prev &&
-        Math.abs(prev.left - next.left) < 0.5 &&
-        Math.abs(prev.top - next.top) < 0.5 &&
-        Math.abs(prev.width - next.width) < 0.5 &&
-        Math.abs(prev.height - next.height) < 0.5
-      ) {
-        return prev;
-      }
-      return next;
-    });
-  }, []);
-
-  useEffect(() => {
-    window.addEventListener("resize", measure);
-    window.addEventListener("scroll", measure, true);
-    return () => {
-      window.removeEventListener("resize", measure);
-      window.removeEventListener("scroll", measure, true);
-    };
-  }, [measure]);
+  const shownKey = hoverKey ?? activeKey;
 
   const handleMouseLeave = (event) => {
-    if (activeKey == null) {
-      activeRef.current = null;
-      setBounds(null);
-    }
+    hovering.current = false;
+    if (!event.currentTarget.contains(document.activeElement)) setHoverKey(null);
     onMouseLeave?.(event);
   };
 
-  return (
-    <div
-      ref={containerRef}
-      onMouseLeave={handleMouseLeave}
-      className={cn("relative w-full overflow-clip", className)}
-    >
-      {bounds ? (
-        <m.div
-          aria-hidden
-          layout
-          initial={false}
-          style={{
-            left: bounds.left - inset,
-            top: bounds.top - inset,
-            width: bounds.width + inset * 2,
-            height: bounds.height + inset * 2,
-          }}
-          transition={reduce ? { duration: 0 } : SPRING_LAYOUT}
-          className={cn(
-            "pointer-events-none absolute rounded-md bg-primary",
-            pillClassName,
-            pillContainerClassName
-          )}
-        />
-      ) : null}
+  const handleBlur = (event) => {
+    const next = event.relatedTarget;
+    if (!hovering.current && !(next instanceof Node && event.currentTarget.contains(next))) {
+      setHoverKey(null);
+    }
+    onBlur?.(event);
+  };
 
-      {Children.map(children, (child, index) => {
-        if (child === null || child === undefined) return child;
-        const key = child.key ?? index;
-        const isActive = activeKey != null && key === activeKey;
+  return (
+    // layoutRoot scopes the pill's layout projection to this list, so the
+    // sidebar's width transition and scrolling can't smear into its movement.
+    <m.div
+      {...props}
+      layoutRoot
+      onMouseLeave={handleMouseLeave}
+      onBlur={handleBlur}
+      className={cn("relative flex w-full flex-col", className)}
+    >
+      {Children.map(children, (child) => {
+        if (!isValidElement(child)) return child;
+        const key = child.key;
+        const isShown = key != null && key === shownKey;
         return (
           <div
-            // react-doctor-disable-next-line no-array-index-as-key -- index only used as fallback when the child element itself has no key
             key={key}
-            ref={
-              isActive
-                ? (node) => {
-                    activeRef.current = node;
-                  }
-                : undefined
-            }
             className="relative"
-            onMouseEnter={
-              activeKey == null
-                ? (event) => {
-                    activeRef.current = event.currentTarget;
-                    measure();
-                  }
-                : undefined
-            }
+            onMouseEnter={() => {
+              hovering.current = true;
+              setHoverKey(key);
+            }}
+            onFocus={() => setHoverKey(key)}
           >
-            {child}
+            {isShown ? (
+                <m.div
+                  layoutId={`shared-bg-${uid}`}
+                  transition={reduce ? { duration: 0 } : SPRING_LAYOUT}
+                  className={cn(
+                    "pointer-events-none absolute inset-y-0 rounded-2xl bg-muted/80",
+                    pillContainerClassName,
+                    pillClassName
+                  )}
+                  style={{ left: -inset, right: -inset }}
+                />
+              ) : null}
+            <div className="relative z-10">{child}</div>
           </div>
         );
       })}
-    </div>
+    </m.div>
   );
 }
