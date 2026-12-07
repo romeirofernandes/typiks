@@ -2,4 +2,5 @@ skills-lock.json
 .agents
 spec.md
 .vscode
-CONTEXT.md.claude/worktrees/
+CONTEXT.md
+.claude/
