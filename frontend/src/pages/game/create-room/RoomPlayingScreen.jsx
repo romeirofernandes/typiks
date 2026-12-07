@@ -19,7 +19,7 @@ function PlayerScoreCards({
         <CardHeader className="pb-2">
           <CardTitle className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">
             <UserAvatar username={userInfo.username} size="sm" />
-            {userInfo.username} (You)
+            <span className="min-w-0 wrap-anywhere">{userInfo.username} (You)</span>
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -34,7 +34,7 @@ function PlayerScoreCards({
         <CardHeader className="pb-2">
           <CardTitle className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">
             <UserAvatar username={rivalProgress.username} size="sm" />
-            {rivalProgress.username}
+            <span className="min-w-0 wrap-anywhere">{rivalProgress.username}</span>
           </CardTitle>
         </CardHeader>
         <CardContent>

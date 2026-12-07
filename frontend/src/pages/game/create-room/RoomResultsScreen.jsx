@@ -16,7 +16,7 @@ export function RoomResultsScreen({
     <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
         <Card className="border-primary/30 bg-card/80">
           <CardHeader className="text-center">
-            <CardTitle className="font-sans text-2xl">
+            <CardTitle className="font-sans text-2xl wrap-anywhere">
             {gameResult.isDraw
               ? "It's a Draw!"
               : isCoopResult && winningTeam
@@ -53,9 +53,9 @@ export function RoomResultsScreen({
                       isWinningTeam ? "border-primary/60 bg-primary/5" : "border-border/60 bg-card/40"
                     }`}
                   >
-                    <div className="flex items-center justify-between border-b border-border/50 px-3 py-2">
-                      <p className="font-semibold">{team.name}</p>
-                      <div className="text-right">
+                    <div className="flex items-center justify-between gap-3 border-b border-border/50 px-3 py-2">
+                      <p className="min-w-0 font-semibold wrap-anywhere">{team.name}</p>
+                      <div className="shrink-0 text-right">
                         <p className="font-mono text-sm font-bold">{team.score} pts</p>
                         <p className="font-mono text-[11px] text-muted-foreground">{team.correctChars} chars</p>
                         <p className="font-mono text-[11px] text-muted-foreground">
@@ -73,11 +73,11 @@ export function RoomResultsScreen({
                       {(team.members || []).map((member) => (
                         <div
                           key={member.playerId}
-                          className="grid grid-cols-[minmax(0,1fr)_64px_70px] items-center gap-2 rounded border border-border/40 px-2 py-1.5"
+                          className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-2 rounded border border-border/40 px-2 py-1.5"
                         >
-                          <span className="inline-flex items-center gap-2 truncate text-sm font-medium">
+                          <span className="flex min-w-0 items-center gap-2 text-sm font-medium">
                             <UserAvatar username={member.username} size="sm" />
-                            <span className="truncate">{member.username}</span>
+                            <span className="truncate" title={member.username}>{member.username}</span>
                           </span>
                           <span className="text-right font-mono text-xs text-muted-foreground">
                             {member.score} pts
@@ -99,18 +99,18 @@ export function RoomResultsScreen({
             (gameResult.rankings || []).map((entry, index) => (
               <div
                 key={entry.playerId}
-                className={`flex items-center justify-between rounded-md border px-3 py-2 ${
+                className={`flex items-center justify-between gap-3 rounded-md border px-3 py-2 ${
                   index === 0 ? "border-primary/50 bg-primary/5" : "border-border/60"
                 }`}
               >
-                <div>
-                  <p className="inline-flex items-center gap-2 font-semibold">
+                <div className="min-w-0">
+                  <p className="flex items-center gap-2 font-semibold">
                     <UserAvatar username={entry.username} size="sm" />
-                    <span>#{index + 1} {entry.username}</span>
+                    <span className="min-w-0 wrap-anywhere">#{index + 1} {entry.username}</span>
                   </p>
                   <p className="text-xs text-muted-foreground">{entry.correctChars ?? 0} chars</p>
                 </div>
-                <p className="font-mono text-lg font-bold">{entry.score}</p>
+                <p className="shrink-0 font-mono text-lg font-bold">{entry.score}</p>
               </div>
             ))
           )}
