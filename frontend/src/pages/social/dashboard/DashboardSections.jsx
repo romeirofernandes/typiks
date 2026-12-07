@@ -12,7 +12,7 @@ export function QuickStatCard({ stat }) {
 function ModeRatingRow({ mode }) {
   return (
     <div className="rounded border border-border/70 bg-background/60 px-3 py-2">
-      <div className="grid grid-cols-2 gap-2 text-xs sm:hidden">
+      <div className="grid grid-cols-2 gap-2 text-xs @md:hidden">
         <div className="flex flex-col gap-1">
           <span className="font-mono tabular-nums text-muted-foreground">{mode.modeSeconds}s</span>
           <span className="font-mono tabular-nums">{mode.rating}</span>
@@ -22,7 +22,7 @@ function ModeRatingRow({ mode }) {
           <span className="font-mono tabular-nums">avg {mode.averageScore.toFixed(1)}</span>
         </div>
       </div>
-      <div className="hidden grid-cols-[56px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2 text-sm sm:grid">
+      <div className="hidden grid-cols-[56px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2 text-sm @md:grid">
         <span className="font-mono tabular-nums text-muted-foreground">{mode.modeSeconds}s</span>
         <span className="font-mono tabular-nums">{mode.rating}</span>
         <span className="font-mono tabular-nums text-muted-foreground">{mode.gamesPlayed} games</span>
@@ -34,7 +34,7 @@ function ModeRatingRow({ mode }) {
 
 export function ModeRatingsCard({ modeRows }) {
   return (
-    <div className="rounded-md border border-border/70 bg-card/30 p-3 sm:p-4">
+    <div className="@container min-w-0 rounded-md border border-border/70 bg-card/30 p-3 sm:p-4">
       <div className="flex items-center justify-between">
         <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Mode Ratings</p>
       </div>

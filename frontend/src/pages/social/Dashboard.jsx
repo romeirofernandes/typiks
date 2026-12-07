@@ -104,7 +104,7 @@ export default function Dashboard() {
         initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, delay: 0.24 }}
-        className="grid min-w-0 gap-4 xl:grid-cols-[1.05fr_1.95fr]"
+        className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1.95fr)]"
       >
         <ModeRatingsCard modeRows={modeRows} />
 
