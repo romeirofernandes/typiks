@@ -13,6 +13,7 @@ import { rememberSpeed } from "@/lib/session";
 import { racePoster, sharePoster } from "@/lib/share";
 import { isCalm } from "@/race/motion";
 import { ThumbBoard } from "@/race/ThumbBoard";
+import { useAfterRace } from "@/race/useAfterRace";
 import { DIGIT, NumberSky } from "@/sky/number-sky";
 import { passSound } from "@/sound/race";
 import { AuthPanel } from "./AuthPanel";
@@ -28,7 +29,6 @@ const VIEWS = { "/signin": "signin", "/signup": "signup", "/forgot-password": "f
 const READOUT_MS = 320;
 const FIRST_READOUT_MS = 900; // before that it would be all over the place
 const TYPING_MS = 900; // since the last key
-const SETTLE_MS = 900; // when the time is up the fingers go on for a moment
 const wordSize = (width) => Math.min(68, Math.max(32, width * 0.045));
 
 /** Where the digits go: exactly where the page left room for them. */
@@ -48,16 +48,12 @@ function titleOf({ landing, over, passed }) {
 }
 
 function Result({ race, again, to }) {
-  const [settling, setSettling] = useState(true);
-  useEffect(() => {
-    const timer = setTimeout(() => setSettling(false), SETTLE_MS);
-    return () => clearTimeout(timer);
-  }, []);
+  const afterRace = useAfterRace();
   const { accuracy, bestStreak } = race.me;
   return (
     <>
       <p role="status">{Math.round(accuracy)}% right{bestStreak > 1 ? `, ${bestStreak} clean words in a row` : ""}. Now do it against a person.</p>
-      <div className="front-buttons" data-settling={settling || undefined}>
+      <div className="front-buttons" {...afterRace}>
         <Link className="race-btn" to={to}>Race someone your speed <Key k="Enter" /></Link>
         <CopyButton what="image" k="C" icon={<Image01Icon size={18} />} run={() => sharePoster(racePoster({ race, name: null }))} />
         <button type="button" className="race-btn" data-quiet onClick={again}>Try again <Key k="T" /></button>
