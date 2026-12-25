@@ -6,6 +6,7 @@ import { Key } from "@/components/ui/key";
 import { useAuth } from "@/hooks/useAuth";
 import { useDevice } from "@/hooks/useDevice";
 import { cleanRoomCode } from "@/lib/links";
+import { lastRoom, rememberRoom } from "@/lib/session";
 import { racePoster, sharePoster } from "@/lib/share";
 import { RaceMessage } from "@/pages/play/RaceMessage";
 import { RaceOrder } from "@/race/RaceOrder";
@@ -88,6 +89,10 @@ function Room({ code, device }) {
     link.open();
     return () => link.close();
   }, [link]);
+
+  const inside = Boolean(room);
+  useEffect(() => { if (inside) rememberRoom({ code, device }); }, [inside, code, device]);
+  useEffect(() => { if (stopped === "no_room" && lastRoom()?.code === code) rememberRoom(null); }, [stopped, code]);
 
   const leave = () => navigate("/friends");
   if (stopped) {
