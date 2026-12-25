@@ -53,7 +53,7 @@ function Person({ name, note, online, wanted, faded, children }) {
       data-row
       tabIndex={-1}
       className={cn(
-        "flex min-w-0 items-center gap-3 rounded-3xl bg-card/95 p-3 outline-none focus:bg-[color-mix(in_oklab,var(--foreground)_10%,var(--card))] sm:flex-col sm:items-start sm:gap-4 sm:p-5",
+        "group relative flex min-w-0 items-center gap-3 rounded-3xl bg-card/95 p-3 outline-none focus:bg-[color-mix(in_oklab,var(--foreground)_10%,var(--card))] sm:flex-col sm:items-start sm:gap-4 sm:p-5",
         wanted && "bg-[color-mix(in_oklab,var(--primary)_20%,var(--card))]",
       )}
     >
@@ -65,7 +65,7 @@ function Person({ name, note, online, wanted, faded, children }) {
         <span className="block truncate text-lg font-medium">{name}</span>
         <span className="block truncate text-foreground/75 max-sm:text-sm">{note}</span>
       </span>
-      {children ? <span className="flex min-h-10 shrink-0 items-center gap-1 sm:w-full sm:gap-2">{children}</span> : null}
+      {children ? <span className="flex shrink-0 items-center gap-1 sm:w-full sm:gap-2">{children}</span> : null}
     </li>
   );
 }
@@ -97,14 +97,14 @@ function Everyone({ friends, waiting, actions }) {
             size="sm"
             variant="ghost"
             aria-label={`Remove ${username}`}
-            className="hover:text-destructive sm:ml-auto"
+            className="w-10 px-0 text-foreground/60 hover:text-destructive pointer-coarse:w-11 sm:absolute sm:right-3 sm:top-3 sm:pointer-fine:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
             title={`Remove ${username}?`}
             about="You will not see each other on this page any more. You can always add them again."
             confirm="Remove"
             cancel="Keep"
             onConfirm={() => actions.remove(id)}
           >
-            <Delete02Icon size={18} /> <Key k="X" />
+            <Delete02Icon size={20} /><Key k="X" hidden />
           </ConfirmButton>
         </Person>
       ))}
