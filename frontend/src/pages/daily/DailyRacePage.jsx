@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { Image01Icon, Link01Icon } from "hugeicons-react";
 import { useNavigate } from "react-router-dom";
+import { CopyButton } from "@/components/ui/copy-button";
+import { Key } from "@/components/ui/key";
 import { useAuth } from "@/hooks/useAuth";
 import { useDaily } from "@/hooks/useDaily";
 import { useDevice } from "@/hooks/useDevice";
 import { useMe } from "@/hooks/useMe";
 import { apiFetch } from "@/lib/api-client";
 import { dailyKeys } from "@/lib/query-keys";
-import { shareDaily } from "@/lib/share";
+import { racePoster, shareDaily, sharePoster } from "@/lib/share";
 import { RaceMessage } from "@/pages/play/RaceMessage";
 import { keepTry, loadTry } from "@/race/daily-try";
 import { LocalRace } from "@/race/local-race";
@@ -17,17 +20,19 @@ import { COUNTDOWN_MS, RANKED_SECONDS, textFor } from "@shared/race.js";
 import { WORDS_VERSION } from "@shared/race-words.js";
 
 /** Your place, once the result is in. */
-function Outcome({ race, onLeave }) {
+function Outcome({ race, name, onLeave }) {
   const { data: board, isError, isFetching, refetch } = useDaily();
   const mine = board?.me;
   let line = "Handing in your race";
   if (mine) line = <>Number <b>{mine.place}</b> of <b>{board.total}</b> today{board.streak > 1 ? <>, <b>{board.streak}</b> days in a row</> : null}</>;
   else if (isError) line = "We could not hand it in yet. It is safe on this device, and goes in when you are back online.";
-  const share = () => shareDaily({ ...board, wpm: race.me.wpm(race.durationMs), place: mine.place });
+  const wpm = race.me.wpm(race.durationMs);
+  const picture = () => sharePoster({ ...racePoster({ race, name }), headline: `Number ${mine.place} of ${board.total} today` });
   return (
     <RaceResult race={race} line={line} next={{ label: "See today’s board", onClick: onLeave }} onLeave={onLeave}>
-      {mine ? <button type="button" className="race-btn" data-quiet onClick={share}>Share it</button> : null}
-      {isError ? <button type="button" className="race-btn" data-quiet disabled={isFetching} onClick={() => refetch()}>Try again</button> : null}
+      {mine ? <CopyButton what="the link" k="L" icon={<Link01Icon size={18} />} run={() => shareDaily({ ...board, wpm, place: mine.place })} /> : null}
+      {mine ? <CopyButton what="image" k="C" icon={<Image01Icon size={18} />} run={picture} /> : null}
+      {isError ? <button type="button" className="race-btn" data-quiet disabled={isFetching} onClick={() => refetch()}>Try again <Key k="T" /></button> : null}
     </RaceResult>
   );
 }
@@ -58,7 +63,7 @@ function DailyRace({ race, attempt }) {
     };
   }, [race, attempt, uid, device, queryClient]);
 
-  return <RaceScreen race={race} me={{ name: me?.username ?? "You" }} result={<Outcome race={race} onLeave={leave} />} />;
+  return <RaceScreen race={race} me={{ name: me?.username ?? "You" }} result={<Outcome race={race} name={me?.username ?? "You"} onLeave={leave} />} />;
 }
 
 const PROBLEMS = {
@@ -102,14 +107,14 @@ export default function DailyRacePage() {
   }, [currentUser, device, tries]);
 
   if (current) return <DailyRace {...current} />;
-  const back = <button type="button" className="race-btn" data-quiet onClick={() => navigate("/daily", { replace: true })}>Back</button>;
+  const back = <button type="button" className="race-btn" data-quiet onClick={() => navigate("/daily", { replace: true })}>Back <Key k="Escape" /></button>;
   if (!problem) return <RaceMessage waiting title="Getting today’s words" />;
   if (PROBLEMS[problem]) {
-    return <RaceMessage title={PROBLEMS[problem]}>{problem === 409 ? <button type="button" className="race-btn" onClick={() => window.location.reload()}>Reload</button> : null}{back}</RaceMessage>;
+    return <RaceMessage title={PROBLEMS[problem]}>{problem === 409 ? <button type="button" className="race-btn" onClick={() => window.location.reload()}>Reload <Key k="Enter" /></button> : null}{back}</RaceMessage>;
   }
   return (
     <RaceMessage title="We could not start the race" line="Your try is still there.">
-      <button type="button" className="race-btn" onClick={() => { setProblem(null); setTries(tries + 1); }}>Try again</button>{back}
+      <button type="button" className="race-btn" onClick={() => { setProblem(null); setTries(tries + 1); }}>Try again <Key k="Enter" /></button>{back}
     </RaceMessage>
   );
 }

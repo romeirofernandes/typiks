@@ -1,12 +1,17 @@
 import { useEffect, useState } from "react";
+import { Image01Icon, Link01Icon } from "hugeicons-react";
 import { Link } from "react-router-dom";
-import { Page, PageNote } from "@/components/layout/page";
+import { Column, Columns, Page, PageNote, Panel } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
+import { CopyButton } from "@/components/ui/copy-button";
+import { Key } from "@/components/ui/key";
+import { Poster } from "@/components/ui/poster";
 import { RankList } from "@/components/ui/rank-list";
+import { Scroll } from "@/components/ui/scroll";
 import { useDaily } from "@/hooks/useDaily";
 import { useDevice } from "@/hooks/useDevice";
 import { useMe } from "@/hooks/useMe";
-import { shareDaily } from "@/lib/share";
+import { dailyPoster, shareDaily, sharePoster } from "@/lib/share";
 import { RANKED_SECONDS, wpmOf } from "@shared/race.js";
 import "@/race/button.css";
 
@@ -26,31 +31,43 @@ function useTimeLeft(endsAt, onOver) {
   return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 }
 
-function Mine({ board, left }) {
-  const { me, started, total, streak } = board;
-  const thumbs = useDevice() === "thumbs";
-  if (me) {
-    const wpm = speedOf(me.letters);
-    return (
-      <>
-        <p className="text-7xl font-medium leading-none tracking-tighter text-primary tabular-nums">{Math.round(wpm)}<span className="ml-2 text-xl tracking-normal text-foreground/75">wpm</span></p>
-        <p className="mt-3 text-lg">Number {me.place} of {total}{streak > 1 ? `, ${streak} days in a row` : ""}</p>
-        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <button type="button" className="race-btn" onClick={() => shareDaily({ ...board, wpm, place: me.place })}>Share it</button>
-          <p className="text-foreground/75 tabular-nums">Next race in {left}</p>
+function Raced({ board, left, name }) {
+  const { me, total, streak } = board;
+  const wpm = speedOf(me.letters);
+  const poster = dailyPoster({ name, board, wpm });
+  return (
+    <Panel className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,48%)] lg:min-h-0 lg:flex-1">
+      <div className="flex min-w-0 flex-col items-start">
+        <p className="text-[clamp(5.5rem,2rem+9vw,11rem)] font-medium leading-[0.85] tracking-[-0.045em] text-primary tabular-nums">{Math.round(wpm)}</p>
+        <p className="mt-4 text-2xl font-medium tracking-tight">words a minute, number {me.place} of {total}</p>
+        <p className="mt-1 text-foreground/75 tabular-nums">{streak > 1 ? `${streak} days in a row. ` : ""}Next race in {left}</p>
+        <div className="mt-6 flex flex-wrap gap-3 sm:mt-auto sm:pt-6">
+          <CopyButton what="image" main k="C" icon={<Image01Icon size={18} />} run={() => sharePoster(poster)} />
+          <CopyButton what="the link" k="L" icon={<Link01Icon size={18} />} run={() => shareDaily({ ...board, wpm, place: me.place })} />
         </div>
-      </>
+      </div>
+      <Poster about={poster} className="w-full max-sm:max-w-72 sm:justify-self-end lg:max-w-[max(17rem,calc((100svh-13.5rem)*0.8))]" />
+    </Panel>
+  );
+}
+
+function ToRace({ board, left }) {
+  const { started, total, streak } = board;
+  const thumbs = useDevice() === "thumbs";
+  if (started) {
+    return (
+      <Panel className="flex flex-col justify-end gap-3 lg:flex-1">
+        <p className="max-w-[20ch] text-3xl font-medium leading-tight tracking-tight text-balance lg:text-5xl">You started today&rsquo;s race and did not finish it</p>
+        <p className="text-foreground/75 tabular-nums">The next one is in {left}</p>
+      </Panel>
     );
   }
-  if (started) return <p className="max-w-prose text-lg text-pretty">You started today&rsquo;s race and did not finish it. The next one is in <span className="tabular-nums">{left}</span>.</p>;
   return (
-    <>
-      <p className="max-w-prose text-lg text-pretty">Everyone gets the same words today, and you get one try. {total ? `${people(total)} raced it so far.` : "Nobody has raced it yet."}{streak > 1 ? ` You are on ${streak} days in a row.` : ""}</p>
-      <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <Link className="race-btn" to="/race/daily">Race today&rsquo;s words</Link>
-        <p className="text-foreground/75 tabular-nums">{left} left{thumbs ? ", on phones" : ""}</p>
-      </div>
-    </>
+    <Panel className="flex flex-col items-start justify-end gap-4 lg:flex-1">
+      <p className="max-w-[18ch] text-4xl font-medium leading-[1.05] tracking-tight text-balance lg:text-6xl">Same words for everyone, and you get one try</p>
+      <p className="text-foreground/75 tabular-nums">{total ? `${people(total)} raced it so far.` : "Nobody has raced it yet."}{streak > 1 ? ` You are on ${streak} days in a row.` : ""} {left} left{thumbs ? ", on phones" : ""}.</p>
+      <Link className="race-btn mt-2" to="/race/daily">Race today&rsquo;s words <Key k="Enter" /></Link>
+    </Panel>
   );
 }
 
@@ -58,15 +75,14 @@ function Today({ board, onOver }) {
   const { data: me } = useMe();
   const left = useTimeLeft(board.endsAt, onOver);
   return (
-    <>
-      <section className="mb-8 rounded-3xl bg-card/95 p-6 lg:p-8"><Mine board={board} left={left} /></section>
-      {board.top.length ? (
-        <>
-          <h2 className="mb-3 px-1 text-lg font-medium">Today so far</h2>
-          <RankList me={me?.username} unit="wpm" rows={board.top.map(({ username, letters, accuracy }) => ({ name: username, value: Math.round(speedOf(letters)), note: `${Math.round(accuracy)}% right` }))} />
-        </>
-      ) : null}
-    </>
+    <Columns>
+      <Column>{board.me ? <Raced board={board} left={left} name={me?.username ?? "You"} /> : <ToRace board={board} left={left} />}</Column>
+      <Panel list title="Today so far" className="flex flex-col">
+        {board.top.length
+          ? <Scroll><RankList me={me?.username} unit="wpm" rows={board.top.map(({ username, letters, accuracy }) => ({ name: username, value: Math.round(speedOf(letters)), note: `${Math.round(accuracy)}% right` }))} /></Scroll>
+          : <p className="px-3 pb-3 text-foreground/75">Nobody yet. The first place is open.</p>}
+      </Panel>
+    </Columns>
   );
 }
 
@@ -75,7 +91,7 @@ export default function DailyPage() {
   return (
     <Page title="Daily race">
       {board ? <Today board={board} onOver={refetch} /> : null}
-      {isError && !board ? <PageNote action={<Button onClick={() => refetch()}>Try again</Button>}>We could not load today&rsquo;s race.</PageNote> : null}
+      {isError && !board ? <PageNote action={<Button onClick={() => refetch()}>Try again <Key k="T" /></Button>}>We could not load today&rsquo;s race.</PageNote> : null}
     </Page>
   );
 }
