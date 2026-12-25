@@ -1,30 +1,30 @@
-export const userKeys = {
-  all: ["users"],
-  detail: (uid) => [...userKeys.all, uid],
-  stats: (uid) => [...userKeys.detail(uid), "stats"],
-  activity: (uid, days) => [...userKeys.detail(uid), "activity", days],
-  ratingTrend: (uid, modeSeconds) =>
-    [...userKeys.detail(uid), "rating-trend", modeSeconds],
-  location: (uid) => [...userKeys.detail(uid), "location"],
-  search: (query) => [...userKeys.all, "search", query],
-  usernameAvailable: (username) => [...userKeys.all, "username-available", username],
-};
-
 export const meKeys = {
   all: ["me"],
-  profile: () => [...meKeys.all, "profile"],
-  friends: () => [...meKeys.all, "friends"],
-  friendRequests: () => [...meKeys.all, "friend-requests"],
-  roomInvites: () => [...meKeys.all, "room-invites"],
-  notifications: () => [...meKeys.all, "notifications"],
+  racer: (uid, device) => [...meKeys.all, "racer", uid, device],
+  history: (uid, device) => [...meKeys.all, "history", uid, device],
+  social: () => [...meKeys.all, "social"], // changes when a friend does something
+  friends: (uid) => [...meKeys.social(), "friends", uid],
+  waiting: (uid) => [...meKeys.social(), "waiting", uid],
+};
+
+export const peopleKeys = {
+  search: (uid, name) => ["people", uid, name],
 };
 
 export const leaderboardKeys = {
   all: ["leaderboard"],
-  top: () => [...leaderboardKeys.all, "top"],
+  device: (device) => [...leaderboardKeys.all, device],
 };
 
-export const globeKeys = {
-  all: ["globe"],
-  countryRatings: () => [...globeKeys.all, "countryRatings"],
+export const dailyKeys = {
+  all: ["daily"],
+  board: (uid, device) => [...dailyKeys.all, uid, device],
+};
+
+export const runKeys = {
+  detail: (id) => ["runs", id],
+};
+
+export const roomKeys = {
+  status: (code) => ["rooms", code],
 };

@@ -1,7 +1,7 @@
 import { curveNatural } from "@visx/curve";
 import { LinePath } from "@visx/shape";
 
-import { m } from "framer-motion";
+import { m } from "motion/react";
 import { HOVER_FADE } from "@/lib/ease";
 import { useCallback, useMemo } from "react";
 import { chartCssVars } from "./chart-context";

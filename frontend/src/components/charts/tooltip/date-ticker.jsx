@@ -1,4 +1,4 @@
-import { m, useSpring } from "framer-motion";
+import { m, useSpring } from "motion/react";
 import { useEffect, useMemo, useRef } from "react";
 
 const TICKER_ITEM_HEIGHT = 24;

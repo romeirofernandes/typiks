@@ -1,9 +1,9 @@
 @import "tailwindcss";
 @import "@fontsource-variable/rubik";
 
-/* Metric-matched fallbacks: while the web fonts load, Arial / Courier New are
-   scaled to Rubik / IBM Plex Mono's widths and line metrics, so the swap
-   changes letterforms but doesn't reflow text. Measured, not guessed. */
+/* Metric-matched fallbacks: while the web font loads, Arial is scaled to
+   Rubik's widths and line metrics, so the swap changes letterforms but
+   doesn't reflow text. Measured, not guessed. */
 @font-face {
     font-family: 'Rubik Fallback';
     src: local('Arial'), local('ArialMT');
@@ -40,24 +40,6 @@
     descent-override: 24.11%;
     line-gap-override: 0%;
 }
-@font-face {
-    font-family: 'IBM Plex Mono Fallback';
-    src: local('Courier New'), local('CourierNewPSMT');
-    font-weight: 400 500;
-    size-adjust: 99.98%;
-    ascent-override: 102.52%;
-    descent-override: 27.5%;
-    line-gap-override: 0%;
-}
-@font-face {
-    font-family: 'IBM Plex Mono Fallback';
-    src: local('Courier New Bold'), local('CourierNewPS-BoldMT');
-    font-weight: 600 700;
-    size-adjust: 99.98%;
-    ascent-override: 102.52%;
-    descent-override: 27.5%;
-    line-gap-override: 0%;
-}
 
 body {
     font-family: var(--font-sans);
@@ -92,8 +74,21 @@ h1, h2, h3, h4, h5, h6 {
   font-synthesis: none;
 }
 
+/* messages come up above the tabs at the bottom of a phone, not on top of them */
+:root {
+    --toast-lift: 24px;
+}
+@media (width < 64rem) {
+    :root:has([data-tabs]) {
+        --toast-lift: calc(4rem + env(safe-area-inset-bottom) + 12px);
+    }
+}
+
 button {
     cursor: pointer;
+}
+button:disabled {
+    cursor: default;
 }
 
 /* phone baseline: no gray tap flash (buttons bring their own :active), no
@@ -168,7 +163,7 @@ button, [role="button"], [role="tab"], [role="switch"] {
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
     --font-sans: 'Rubik Variable', 'Rubik Fallback', 'Segoe UI', 'Helvetica Neue', Arial, ui-sans-serif, system-ui, sans-serif;
-    --font-mono: 'IBM Plex Mono', 'IBM Plex Mono Fallback', ui-monospace, monospace;
+    --font-mono: ui-monospace, Menlo, Consolas, monospace;
     --font-serif: 'Georgia', serif;
     --radius: 0.2rem;
     --tracking-tighter: calc(var(--tracking-normal) - 0.05em);
@@ -253,7 +248,7 @@ button, [role="button"], [role="tab"], [role="switch"] {
     --destructive-foreground: oklch(0.9851 0 0);
     --font-sans: 'Rubik Variable', 'Rubik Fallback', 'Segoe UI', 'Helvetica Neue', Arial, ui-sans-serif, system-ui, sans-serif;
     --font-serif: 'Georgia', serif;
-    --font-mono: 'IBM Plex Mono', 'IBM Plex Mono Fallback', ui-monospace, monospace;
+    --font-mono: ui-monospace, Menlo, Consolas, monospace;
     --shadow-color: #000000;
     --shadow-opacity: 0.05;
     --shadow-blur: 5px;
@@ -288,12 +283,6 @@ button, [role="button"], [role="tab"], [role="switch"] {
     --chart-label: oklch(0.7600 0.0200 293);
 }
 
-/* Cursor blink animation for typing game */
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -317,88 +306,5 @@ button, [role="button"], [role="tab"], [role="switch"] {
   body {
     @apply bg-background text-foreground;
     letter-spacing: var(--tracking-normal);
-  }
-}
-@keyframes typiks-marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@layer utilities {
-  .typiks-glow-card {
-    isolation: isolate;
-    --pointer-x: 0;
-    --pointer-y: 0;
-    --glow-x: calc((var(--pointer-x, 0) * 50%) + 50%);
-    --glow-y: calc((var(--pointer-y, 0) * 50%) + 50%);
-  }
-
-  .typiks-glow-card::before,
-  .typiks-glow-card::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: var(--card-radius);
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 200ms ease;
-    z-index: 0;
-  }
-
-  .typiks-glow-card::before {
-    background: radial-gradient(
-      650px circle at var(--glow-x) var(--glow-y),
-      var(--primary),
-      transparent 55%
-    );
-    filter: blur(var(--glow-bg-blur, 24px));
-  }
-
-  .typiks-glow-card::after {
-    background: radial-gradient(
-      650px circle at var(--glow-x) var(--glow-y),
-      var(--primary),
-      transparent 60%
-    );
-    filter: blur(var(--glow-border-blur, 14px));
-
-    padding: var(--glow-border-width, 3px);
-    box-sizing: border-box;
-
-    -webkit-mask:
-      linear-gradient(var(--foreground) 0 0) content-box,
-      linear-gradient(var(--foreground) 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-  }
-
-  .typiks-glow-card:focus-within::before {
-    opacity: var(--glow-bg-opacity, 0.16);
-  }
-
-  .typiks-glow-card:focus-within::after {
-    opacity: var(--glow-border-opacity, 0.65);
-  }
-
-  /* a tap fakes :hover and leaves it on; only real pointers get the glow */
-  @media (hover: hover) and (pointer: fine) {
-    .typiks-glow-card:hover::before {
-      opacity: var(--glow-bg-opacity, 0.16);
-    }
-
-    .typiks-glow-card:hover::after {
-      opacity: var(--glow-border-opacity, 0.65);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .typiks-glow-card::before,
-    .typiks-glow-card::after {
-      transition: none;
-    }
   }
 }

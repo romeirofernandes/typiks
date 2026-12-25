@@ -1,11 +1,13 @@
 import { DECK, GAP, HOUSE, KEY, SLAT, SPACE_KEY, drawBelt, drawHouse, drawKey, make } from "./drawing";
 import { X, flat } from "./iso";
-import { Sky } from "./sky";
+import { Sky } from "@/sky/sky";
 
 // Goes round and round. Letters and spaces only, so the thumb keyboard can type it too.
 const TEXT = "type here and every letter comes out as a key keep going and fill the belt then go race someone who thinks they are fast ";
 const ALREADY_OUT = "fast fingers on typiks"; // so the belt is never bare
 const SIZE = 78; // of the words
+const NAME = (HOUSE + 20 + "typiks".length * (KEY + GAP)) * X[0] + 60; // from the machine to the left edge of the T
+const MOUTH = HOUSE * X[0] + 60; // from the machine to its right edge
 const FIRST = HOUSE + 104; // where the letter you type next waits, clear of the arch in front of it
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 const letterAt = (i) => TEXT[i % TEXT.length];
@@ -16,7 +18,13 @@ function layoutFor(w, h, view, thumbs) {
   const tall = w < 900 && w / h < 1.3; // the same line front.css draws
   // the belt climbs to the right, so it has to stand low enough there to pass under the header
   const under = (s, x, y) => ({ s, x, y: Math.max(y, 64 - ((w - x) * X[1]) / X[0] + 96 * s) });
-  if (view !== "landing") return tall ? under(0.42, w * 0.5, 0) : { s: Math.min(1.5, w / 1300, h / 760), x: w * 0.31, y: h * 0.52 };
+  if (view !== "landing") {
+    // beside or above the form there is room for exactly the machine and the name
+    const room = tall ? w : w * 0.54;
+    const s = Math.min(tall ? 0.5 : 1.5, h / 760, (room - 48) / (NAME + MOUTH));
+    const x = 24 + NAME * s;
+    return tall ? under(s, x, 0) : { s, x, y: h * 0.5 + ((NAME - MOUTH) / 2) * s * (X[1] / X[0]) };
+  }
   if (tall) return { s: Math.min(1.1, w / 640), x: w * 0.46, y: thumbs ? h / 2 + 32 : h * 0.6 };
   return under(Math.min(1.9, w / 1370, h / 850), w * 0.54, h * 0.62);
 }

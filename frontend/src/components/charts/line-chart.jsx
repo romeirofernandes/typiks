@@ -10,7 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { ChartProvider } from "./chart-provider";
 import { Line } from "./line";
@@ -300,7 +300,7 @@ export function LineChart({
     <div
       className={cn("relative w-full", className)}
       ref={containerRef}
-      style={{ aspectRatio, touchAction: "none" }}
+      style={{ aspectRatio, touchAction: "pan-y" }}
     >
       <ParentSize debounceTime={10}>
         {({ width, height }) => (

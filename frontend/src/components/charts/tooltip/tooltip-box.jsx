@@ -1,5 +1,5 @@
 import { createPortal } from "react-dom";
-import { m, useSpring } from "framer-motion";
+import { m, useSpring } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { EASE_OUT } from "@/lib/ease";

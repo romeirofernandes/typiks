@@ -1,4 +1,4 @@
-import { m, useSpring } from "framer-motion";
+import { m, useSpring } from "motion/react";
 import { useEffect } from "react";
 import { chartCssVars } from "../chart-context";
 

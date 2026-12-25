@@ -3,14 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
-    <title>typiks</title>
+    <title>typiks: 15-second typing races</title>
     <meta
       name="description"
-      content="typiks is a real-time multiplayer typing game. Join a room, race your friends, and climb the leaderboard."
-    />
-    <meta
-      name="keywords"
-      content="typing game, multiplayer typing, typing race, real-time game, typing leaderboard"
+      content="A 15-second typing race against another person. Same words, same start. Play straight away, race friends in a room, and come back for the daily."
     />
     <meta name="robots" content="index,follow" />
     <meta name="theme-color" content="#08070b" />
@@ -23,10 +19,10 @@
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="typiks" />
-    <meta property="og:title" content="typiks" />
+    <meta property="og:title" content="typiks: 15-second typing races" />
     <meta
       property="og:description"
-      content="typiks is a real-time multiplayer typing game. Join a room, race your friends, and climb the leaderboard."
+      content="A 15-second typing race against another person. Same words, same start. Play straight away, race friends in a room, and come back for the daily."
     />
     <meta property="og:url" content="https://typiks.vercel.app/" />
     <meta property="og:image" content="https://typiks.vercel.app/og-image.png" />
@@ -34,32 +30,12 @@
     <meta property="og:image:height" content="630" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="typiks" />
+    <meta name="twitter:title" content="typiks: 15-second typing races" />
     <meta
       name="twitter:description"
-      content="typiks is a real-time multiplayer typing game. Join a room, race your friends, and climb the leaderboard."
+      content="A 15-second typing race against another person. Same words, same start. Play straight away, race friends in a room, and come back for the daily."
     />
     <meta name="twitter:image" content="https://typiks.vercel.app/og-image.png" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap"
-    />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap"
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap"
-      />
-    </noscript>
 
     <script type="application/ld+json">
       {
@@ -67,16 +43,12 @@
         "@type": "WebSite",
         "name": "typiks",
         "url": "https://typiks.vercel.app/",
-        "description": "typiks is a real-time multiplayer typing game. Join a room, race your friends, and climb the leaderboard.",
-        "potentialAction": {
-          "@type": "SearchAction",
-          "target": "https://typiks.vercel.app/?q={search_term_string}",
-          "query-input": "required name=search_term_string"
-        }
+        "description": "A 15-second typing race against another person. Same words, same start. Play straight away, race friends in a room, and come back for the daily."
       }
     </script>
-  <script type="module">
-      if (import.meta.env.VITE_DEV) {
+    <script type="module">
+      // DEV is false in every build, so these can never reach a player
+      if (import.meta.env.DEV && import.meta.env.VITE_DEV) {
         import("react-scan");
         import("react-grab");
       }

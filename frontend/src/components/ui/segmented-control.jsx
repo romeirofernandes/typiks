@@ -3,7 +3,7 @@
 // beui.dev's shared-layout-bg (components/motion/shared-layout-bg.jsx here),
 // cut down to a radio group. Pill is the brand fill, ink text sits on top.
 // Keyboard: arrows move + select, like a native radio group.
-import { m, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "motion/react";
 import { useId, useRef } from "react";
 import { SPRING_LAYOUT } from "@/lib/ease";
 import { cn } from "@/lib/utils";
