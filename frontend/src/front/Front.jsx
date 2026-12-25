@@ -3,7 +3,6 @@ import { Link, useLocation } from "react-router-dom";
 import { Logo } from "@/components/brand/logo";
 import { useAuth } from "@/hooks/useAuth";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import ParticleRays from "@/components/backgrounds/ParticleRays";
 import { AuthPanel } from "./AuthPanel";
 import { ThumbBoard } from "./ThumbBoard";
 import { Machine } from "./machine/machine";
@@ -22,16 +21,14 @@ export default function Front() {
   const signedIn = Boolean(currentUser);
   const actions = useAuthActions();
   const thumbs = useMediaQuery(THUMBS);
-  const narrow = useMediaQuery("(max-width: 899px)");
   const [username, setUsername] = useState("");
   const [waiting, setWaiting] = useState("t"); // the letter the thumb keyboard should point at
   const svgRef = useRef(null);
-  const rippleRef = useRef(null);
   const machineRef = useRef(null);
   const inputRef = useRef(null);
 
   useEffect(() => {
-    const machine = new Machine(svgRef.current, (x, y) => rippleRef.current?.(x, y, 0.45));
+    const machine = new Machine(svgRef.current);
     machineRef.current = machine;
     return () => machine.destroy();
   }, []);
@@ -86,18 +83,6 @@ export default function Front() {
         if (landing && !thumbs && !event.target.closest("a, button")) inputRef.current?.focus({ preventScroll: true });
       }}
     >
-      <ParticleRays
-        className="front-rays"
-        rippleRef={rippleRef}
-        color="#d3e65c"
-        particleColor="#f2efe6"
-        originX={landing ? 0.56 : narrow ? 0.5 : 0.31}
-        intensity={narrow ? 0.34 : 0.42}
-        spread={1}
-        length={1.05}
-        particleCount={7000}
-        rippleStrength={0.6}
-      />
       <svg ref={svgRef} className="front-machine" aria-hidden="true" />
 
       <header className="front-top">

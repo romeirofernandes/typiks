@@ -25,10 +25,8 @@ function layoutFor(w, h, view, thumbs) {
  * pulls left, and that letter comes out of the other side as a key.
  */
 export class Machine {
-  /** `onKey(x, y)` hears about every letter, with where on the page the machine is, from 0 to 1 */
-  constructor(svg, onKey) {
+  constructor(svg) {
     this.svg = svg;
-    this.onKey = onKey;
     this.index = 0;
     this.keys = [];
     this.length = 0; // of everything that has come out
@@ -71,7 +69,6 @@ export class Machine {
     const { clientWidth: w, clientHeight: h } = this.svg;
     if (!w || !h || !this.view) return;
     const { s, x, y } = layoutFor(w, h, this.view, this.thumbs);
-    this.spot = [x / w, (y - 60 * s) / h];
     this.scene.setAttribute("transform", `translate(${x} ${y}) scale(${s})`);
     this.from = -x / s / X[0] - 110;
     this.to = (w - x) / s / X[0] + 110;
@@ -119,7 +116,6 @@ export class Machine {
     this.make(char);
     this.lastKey = now;
     this.times.push(now);
-    if (this.spot) this.onKey?.(...this.spot);
     if (this.times.length > 26) this.times.shift();
   }
 
