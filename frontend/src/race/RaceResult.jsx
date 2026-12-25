@@ -1,15 +1,13 @@
-import { Suspense, lazy, useEffect, useState } from "react";
+import { Suspense, lazy } from "react";
 import { NumberTicker } from "@/components/motion/number-ticker";
 import { Key } from "@/components/ui/key";
 import { ACCENTS } from "@/lib/accents";
 import { getPreferences } from "@/lib/player-preferences";
 import { isCalm } from "./motion";
+import { useAfterRace } from "./useAfterRace";
 
 const Confetti = lazy(() => import("react-confetti"));
 const colors = () => [ACCENTS[getPreferences().accent].color, "#f4f3ee"];
-
-/** Fingers are still going when the clock runs out; their last keys must not press a button. */
-const SETTLE_MS = 700;
 
 function headline(race, name, left) {
   const { outcome } = race;
@@ -29,14 +27,10 @@ function headline(race, name, left) {
  */
 export function RaceResult({ race, rival, title, board, line, next, onLeave, children }) {
   const { me, outcome } = race;
-  const [settling, setSettling] = useState(true);
-  useEffect(() => {
-    const timer = setTimeout(() => setSettling(false), SETTLE_MS);
-    return () => clearTimeout(timer);
-  }, []);
+  const afterRace = useAfterRace();
 
   return (
-    <section className="race-result" data-settling={settling || undefined} aria-live="polite">
+    <section className="race-result" {...afterRace} aria-live="polite">
       {outcome > 0 && !isCalm() ? (
         <Suspense fallback={null}>
           <Confetti className="race-confetti" width={window.innerWidth} height={window.innerHeight} recycle={false} numberOfPieces={220} gravity={0.22} colors={colors()} />
