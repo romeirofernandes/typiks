@@ -5,7 +5,7 @@ import { usePreferences } from "@/hooks/usePreferences";
 import { SoundProvider } from "@/lib/sound";
 import { AuthProvider } from "@/context/AuthContext";
 import {
-  AppShell, ChallengePage, DailyPage, DailyRacePage, FriendsPage, Front, Ideas, JoinPage, LeaderboardPage, LiveRacePage, PlayPage, ProfilePage, RoomPage,
+  AppShell, ChallengePage, DailyPage, DailyRacePage, FriendsPage, Front, JoinPage, LeaderboardPage, LiveRacePage, PlayPage, ProfilePage, RoomPage,
   SignedIn, SoloRacePage,
 } from "@/pages/pages";
 
@@ -24,14 +24,13 @@ export default function App() {
       <BrowserRouter>
         <Suspense fallback={null}>
           <Routes>
-            {/* one element for all four, so the machine carries over between them */}
+            {/* one element for all four, so the number carries over between them */}
             <Route element={<Front />}>
               <Route path="/" element={null} />
               <Route path="/signup" element={null} />
               <Route path="/signin" element={null} />
               <Route path="/forgot-password" element={null} />
             </Route>
-            <Route path="/ideas/:n?" element={<Ideas />} />
             <Route path="/c/:runId" element={<ChallengePage />} />
             <Route path="/join/:code" element={<JoinPage />} />
             <Route element={<SignedIn />}>
