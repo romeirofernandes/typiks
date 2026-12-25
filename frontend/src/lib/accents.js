@@ -9,5 +9,5 @@ export const ACCENTS = {
   lime: { name: "Lime", color: "#c3f25c", on: "#162004", sky: [[0.09, 0.14, 0.02], [0.38, 0.57, 0.08], [0.82, 0.97, 0.45]] },
   pink: { name: "Pink", color: "#ff8ac4", on: "#2b0619", sky: [[0.25, 0.05, 0.16], [0.82, 0.22, 0.53], [1, 0.66, 0.84]] },
 };
-export const DEFAULT_ACCENT = "violet";
+export const DEFAULT_ACCENT = "blue";
 export const isAccent = (value) => Object.hasOwn(ACCENTS, value);
