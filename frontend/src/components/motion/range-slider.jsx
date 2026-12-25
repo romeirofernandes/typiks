@@ -2,7 +2,7 @@
 // beui.dev/components/motion/range-slider/stepped
 
 import {
-  motion,
+  m,
   useMotionValue,
   useReducedMotion,
   useSpring,
@@ -92,7 +92,7 @@ export function RangeSlider({
       )}
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-[2px] inset-y-0 overflow-hidden rounded-lg">
-        <motion.div className="absolute inset-0 rounded-lg bg-primary/15" style={{ x: fillX }} />
+        <m.div className="absolute inset-0 rounded-lg bg-primary/15" style={{ x: fillX }} />
       </div>
 
       {/* Tick centres follow the same inset path as the handle centre. */}
@@ -110,7 +110,7 @@ export function RangeSlider({
       </div>
 
       {/* Keep the handle inside the rounded progress fill at both ends. */}
-      <motion.div
+      <m.div
         {...sliderProps}
         animate={reduce ? undefined : { scaleY: dragging ? 1.35 : 1 }}
         transition={SPRING_BOUNCY}

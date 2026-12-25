@@ -1,7 +1,7 @@
 "use client";;
 // beui.dev/components/motion/switch
 
-import { animate, motion, MotionConfig, useReducedMotion } from "motion/react";
+import { m, MotionConfig, useReducedMotion } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useSound } from "@/lib/sound";
 import { toggleOffSound, toggleOnSound } from "@/lib/sounds/toggle";
@@ -35,11 +35,7 @@ export function Switch({
   useEffect(() => {
     if (!thumbRef.current || reduce) return;
     if (disabled && isPressed) {
-      animate(
-        thumbRef.current,
-        { x: [0, -2, 2, -1, 0] },
-        { delay: 0.2, duration: 0.6 },
-      );
+      thumbRef.current.animate({ translate: [0, -2, 2, -1, 0].map((x) => `${x}px`) }, { delay: 200, duration: 600, easing: "ease-out" });
     }
   }, [disabled, isPressed, reduce]);
 
@@ -48,7 +44,7 @@ export function Switch({
   return (
     <MotionConfig transition={reduce ? { duration: 0 } : THUMB_SPRING}>
       <span className={cn("inline-flex items-center gap-3", className)}>
-        <motion.button
+        <m.button
           id={id}
           type="button"
           role="switch"
@@ -73,7 +69,7 @@ export function Switch({
             checked ? "justify-end bg-primary" : "justify-start bg-muted-foreground/60",
           )}
         >
-          <motion.div
+          <m.div
             ref={thumbRef}
             layout
             animate={{ scale: squish ? 0.9 : 1 }}
@@ -86,8 +82,8 @@ export function Switch({
                 squish && (checked ? "ml-1" : "mr-1"),
               )}
             />
-          </motion.div>
-        </motion.button>
+          </m.div>
+        </m.button>
         {label ? (
           <label htmlFor={id} className="cursor-pointer text-sm text-foreground">
             {label}

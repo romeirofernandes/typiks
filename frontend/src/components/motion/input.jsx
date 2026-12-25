@@ -3,8 +3,7 @@
 
 import {
   AnimatePresence,
-  animate,
-  motion,
+  m,
   useReducedMotion,
 } from "motion/react";
 import { forwardRef, useEffect, useId, useRef, useState } from "react";
@@ -54,11 +53,7 @@ export const Input = forwardRef(function Input(
   // Shake the field when an error appears.
   useEffect(() => {
     if (!fieldRef.current || reduce || !hasError) return;
-    animate(
-      fieldRef.current,
-      { x: [0, -6, 6, -4, 4, -2, 0] },
-      { duration: 0.45 },
-    );
+    fieldRef.current.animate({ translate: [0, -6, 6, -4, 4, -2, 0].map((x) => `${x}px`) }, { duration: 450, easing: "ease-out" });
   }, [hasError, reduce]);
 
   const handleChange = (next) => {
@@ -142,7 +137,7 @@ export const Input = forwardRef(function Input(
         />
 
         {success ? (
-          <motion.svg
+          <m.svg
             viewBox="0 0 24 24"
             fill="none"
             className={cn(
@@ -150,7 +145,7 @@ export const Input = forwardRef(function Input(
               classNames?.successIcon,
             )}
           >
-            <motion.path
+            <m.path
               d="M5 12.5l4.5 4.5L19 7.5"
               stroke="currentColor"
               strokeWidth={2.5}
@@ -160,7 +155,7 @@ export const Input = forwardRef(function Input(
               animate={{ pathLength: 1 }}
               transition={{ duration: 0.35, ease: EASE_OUT }}
             />
-          </motion.svg>
+          </m.svg>
         ) : rightSlot ? (
           <span
             className={cn(
@@ -176,7 +171,7 @@ export const Input = forwardRef(function Input(
       <div className={reserveErrorLine ? "min-h-4" : "contents"}>
         <AnimatePresence initial={false}>
           {errorMessage ? (
-            <motion.p
+            <m.p
               id={`${id}-error`}
               role="alert"
               initial={
@@ -197,7 +192,7 @@ export const Input = forwardRef(function Input(
               )}
             >
               {errorMessage}
-            </motion.p>
+            </m.p>
           ) : null}
         </AnimatePresence>
       </div>

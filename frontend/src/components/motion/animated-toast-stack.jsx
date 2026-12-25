@@ -1,7 +1,7 @@
 "use client";;
 // beui.dev/components/motion/animated-toast-stack
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import {
   useCallback,
   useEffect,
@@ -382,7 +382,7 @@ function Stack({
   const hasToasts = toasts.length > 0;
 
   return (
-    <motion.section
+    <m.section
       ref={sectionRef}
       aria-label={hasToasts ? labels.region : undefined}
       aria-keyshortcuts={hasToasts && hotkey.length > 0 ? keyshortcut(hotkey) : undefined}
@@ -455,7 +455,7 @@ function Stack({
           ))}
         </AnimatePresence>
       </ol>
-    </motion.section>
+    </m.section>
   );
 }
 
@@ -524,7 +524,7 @@ function Row({
   };
 
   return (
-    <motion.li
+    <m.li
       ref={ref}
       layout={reduce ? false : "position"}
       initial={initial}
@@ -556,7 +556,7 @@ function Row({
         {Array.from({ length: backLayers }, (_, index) => {
           const level = backLayers - index;
           return (
-            <motion.div
+            <m.div
               key={level}
               aria-hidden="true"
               initial={{ opacity: 0, y: 0, scale: 1 }}
@@ -587,6 +587,6 @@ function Row({
           reduce={reduce}
         />
       </div>
-    </motion.li>
+    </m.li>
   );
 }

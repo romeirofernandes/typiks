@@ -2,7 +2,7 @@
 // beui.dev/components/motion/center-morph-modal
 
 import { Cancel01Icon as X } from "hugeicons-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import {
   cloneElement,
   createContext,
@@ -16,7 +16,6 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { Tooltip } from "@/components/motion/tooltip";
 import { EASE_OUT } from "@/lib/ease";
 import { useFocusTrap } from "@/lib/hooks/use-focus-trap";
 import { useMessages } from "@/lib/i18n";
@@ -182,7 +181,7 @@ export function CenterMorphModalContent({
         <PresenceGate>
           {({ isPresent, gate }) => (
             <>
-              <motion.button
+              <m.button
                 type="button"
                 aria-label={t("dismiss")}
                 tabIndex={-1}
@@ -216,7 +215,7 @@ export function CenterMorphModalContent({
                 {/* Drop-shadow reads the clipped child's alpha, so depth follows the
                     unfolding silhouette without introducing another panel layer. */}
                 <div className="flex w-full flex-col items-center py-8">
-                  <motion.div
+                  <m.div
                     ref={panelRef}
                     id={context.contentId}
                     role="dialog"
@@ -259,8 +258,7 @@ export function CenterMorphModalContent({
                     {children}
 
                     {showCloseButton ? (
-                      <Tooltip content={closeButtonLabel ?? t("close")} side="left">
-                      <motion.button
+                      <m.button
                         type="button"
                         aria-label={closeButtonLabel ?? t("close")}
                         onClick={() => context.setOpen(false)}
@@ -284,10 +282,9 @@ export function CenterMorphModalContent({
                         className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-foreground/[0.05] text-muted-foreground transition-colors hover:bg-foreground/[0.08] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <X className="h-4 w-4" aria-hidden="true" />
-                      </motion.button>
-                      </Tooltip>
+                      </m.button>
                     ) : null}
-                  </motion.div>
+                  </m.div>
                 </div>
               </div>
             </>
