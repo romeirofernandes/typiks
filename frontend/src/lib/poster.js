@@ -64,7 +64,7 @@ function drawRace(ctx, { mine, theirs, ms }, color, { top, height }) {
 
 /**
  * One picture to send to people, as a PNG.
- * `name` and `wpm` are yours (null when it is still to be typed), `headline` is what you are proud of, `stats` are [label, value],
+ * `name` and `wpm` are yours (null when there is none yet), `headline` is what you are proud of, `stats` are [label, value],
  * and `race` is { mine, theirs, ms } when there is a race to draw.
  */
 export async function makePoster({ name, wpm, headline, stats, race }) {
@@ -72,7 +72,7 @@ export async function makePoster({ name, wpm, headline, stats, race }) {
   const canvas = Object.assign(document.createElement("canvas"), POSTER);
   const ctx = canvas.getContext("2d");
   const [face] = await Promise.all([
-    load(`data:image/svg+xml,${encodeURIComponent(blobatar(name, { size: 192 }))}`),
+    name && load(`data:image/svg+xml,${encodeURIComponent(blobatar(name, { size: 192 }))}`),
     document.fonts.load('500 48px "Rubik Variable"'),
   ]);
   const write = (text, x, y, size, { fill = BONE, weight = 500, align = "left", spacing = 0, fit } = {}) => {
@@ -101,8 +101,10 @@ export async function makePoster({ name, wpm, headline, stats, race }) {
   block(EDGE, EDGE, 60, 60, 15, `color-mix(in oklab, ${color} 58%, black)`);
   block(EDGE + 9, EDGE + 5, 42, 39, 10, `color-mix(in oklab, ${color} 88%, white)`);
   write("typiks", EDGE + 80, EDGE + 46, 48, { spacing: -0.02 });
-  ctx.drawImage(face, POSTER.width - EDGE - 72, EDGE - 6, 72, 72);
-  write(name, POSTER.width - EDGE - 92, EDGE + 43, 38, { align: "right", fit: 480 });
+  if (name) {
+    ctx.drawImage(face, POSTER.width - EDGE - 72, EDGE - 6, 72, 72);
+    write(name, POSTER.width - EDGE - 92, EDGE + 43, 38, { align: "right", fit: 480 });
+  }
 
   const top = race ? 500 : 760;
   const wide = write(wpm === null ? "??" : String(Math.round(wpm)), EDGE - 14, top, race ? 340 : 500, { fill: color, spacing: -0.045 });

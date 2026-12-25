@@ -23,7 +23,7 @@ export function Poster({ about, className }) {
   }, [key, accent]);
   return (
     <div className={cn("aspect-[2/3] overflow-hidden rounded-xl bg-background ring-1 ring-foreground/10", className)}>
-      {url ? <img src={url} alt={`Poster: ${about.name}, ${about.wpm === null ? "not raced yet" : `${Math.round(about.wpm)} words a minute`}. ${about.headline}.`} className="size-full" /> : null}
+      {url ? <img src={url} alt={`Poster: ${about.name ?? "you"}, ${about.wpm === null ? "not raced yet" : `${Math.round(about.wpm)} words a minute`}. ${about.headline}.`} className="size-full" /> : null}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { RANKED_SECONDS, newSeed, textFor } from "@shared/race.js";
 import { WORDS_VERSION } from "@shared/race-words.js";
 import { apiFetch } from "@/lib/api-client";
+import { triedSpeed } from "@/lib/session";
 import { pacerKeys } from "./typist";
 
 /** Where to start with someone whose speed we do not know yet. */
@@ -11,7 +12,7 @@ export const USUAL_WPM = { keys: 45, thumbs: 32 };
  * Always resolves. { kind: "recorded" | "pacer", name, seed, keys }
  */
 export async function findRival({ user, device, speed }) {
-  const wpm = speed ?? USUAL_WPM[device];
+  const wpm = speed ?? triedSpeed() ?? USUAL_WPM[device];
   try {
     const { data: { run } } = await apiFetch(user, `/api/runs/ghost?device=${device}&wpm=${Math.round(wpm)}&words=${WORDS_VERSION}`);
     if (run) return { kind: "recorded", name: run.username, seed: run.seed, keys: run.keys };

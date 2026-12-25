@@ -11,18 +11,19 @@ import { RANKED_SECONDS, newSeed, textFor } from "@shared/race.js";
 
 const THEIR_WPM = { keys: 45, thumbs: 32 };
 
-function newRace(device) {
+function newRace(device, alone) {
   const text = textFor(newSeed(), RANKED_SECONDS);
-  return new LocalRace({ text, seconds: RANKED_SECONDS, rivalKeys: pacerKeys(text, THEIR_WPM[device], RANKED_SECONDS * 1000) });
+  return new LocalRace({ text, seconds: RANKED_SECONDS, rivalKeys: alone ? null : pacerKeys(text, THEIR_WPM[device], RANKED_SECONDS * 1000) });
 }
 
 /**
  * A real race against the computer, right on the landing. There is no countdown: your first letter starts it.
+ * `alone` leaves the computer out. `onKey` hears where on the page the letter was.
  * `parts` are the nodes it draws in: { root, stage, flag?, sky? }. `onFrame({ race, lead, left, now })` is for the rest.
  */
-export function useTry({ look = "push", onFrame, onKey, size }) {
+export function useTry({ look = "push", onFrame, onKey, size, alone = false }) {
   const device = useDevice();
-  const [race, setRace] = useState(() => newRace(device));
+  const [race, setRace] = useState(() => newRace(device, alone));
   const [phase, setPhase] = useState("ready");
   const parts = useRef({});
   const part = (name) => (node) => { parts.current[name] = node; };
@@ -40,10 +41,12 @@ export function useTry({ look = "push", onFrame, onKey, size }) {
     let power = 0;
     let lastKey = -Infinity;
     let wrongTimer = 0;
+    let from = { left: 0, top: 0 };
 
     const resize = () => {
       const { width, height, top, bottom } = stage.getBoundingClientRect();
       const page = root.getBoundingClientRect();
+      from = { left: stage.getBoundingClientRect().left - page.left, top: top - page.top };
       const pad = parseFloat(getComputedStyle(stage).paddingLeft);
       tape.resize(width, height, { size: size?.(page.width), ...(pad ? { rest: pad } : {}) });
       const board = root.querySelector(".thumb-board")?.getBoundingClientRect().top;
@@ -55,9 +58,9 @@ export function useTry({ look = "push", onFrame, onKey, size }) {
       last = now;
       if (race.phase !== "ready") race.tick(now);
       const waiting = race.phase === "ready";
-      tape.setTheirs(race.rival.count);
+      if (race.rival) tape.setTheirs(race.rival.count);
       tape.frame(dt);
-      const lead = race.me.count - race.rival.count;
+      const lead = race.rival ? race.me.count - race.rival.count : 0;
       power += ((now - lastKey < 900 ? 1 : 0) - power) * (1 - Math.exp(-5 * dt));
       // before you start the two lights lean on each other, now one a little further, now the other
       const to = waiting ? 0.5 + 0.06 * Math.sin(now / 1100) : 0.5 + 0.44 * Math.tanh(lead / 16);
@@ -75,15 +78,15 @@ export function useTry({ look = "push", onFrame, onKey, size }) {
     const stop = [
       race.on("phase", (next) => {
         setPhase(next);
-        if (next === "finished" && race.outcome > 0) winSound();
+        if (next === "finished" && (alone || race.outcome > 0)) winSound();
       }),
       race.on("wrong", flash),
-      race.on("key", ({ result, streak }) => {
+      race.on("key", ({ char, result, streak }) => {
         lastKey = performance.now();
         tape.setMine(race.me.count);
         root.removeAttribute("data-wrong");
         if (result === "word") streakNote(streak);
-        latest.current.onKey?.();
+        latest.current.onKey?.({ char, x: from.left + tape.caretAt, y: from.top + tape.top });
       }),
     ];
     race.flash = flash;
@@ -108,7 +111,7 @@ export function useTry({ look = "push", onFrame, onKey, size }) {
       sky?.destroy();
       canvas?.remove();
     };
-  }, [race, look, size]);
+  }, [race, look, size, alone]);
 
   const press = useCallback((char, at) => {
     if (race.phase === "ready") {
@@ -123,7 +126,7 @@ export function useTry({ look = "push", onFrame, onKey, size }) {
   }, [race]);
   useRaceKeys({ press, enabled: phase !== "finished", shared: true });
   const again = () => {
-    setRace(newRace(device));
+    setRace(newRace(device, alone));
     setPhase("ready");
   };
   return { race, phase, part, press, again, thumbs: device === "thumbs" };
