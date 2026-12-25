@@ -7,6 +7,7 @@ import { useDevice } from "@/hooks/useDevice";
 import { apiFetch } from "@/lib/api-client";
 import { openRoom } from "@/lib/links";
 import { useOnline } from "@/lib/presence";
+import { keep, lastTime } from "@/lib/session";
 import { meKeys } from "@/lib/query-keys";
 
 // a poke over the presence socket says when something changed; asking again is only for when that was down
@@ -18,7 +19,8 @@ export function useFriends() {
   const online = useOnline();
   const query = useQuery({
     queryKey: meKeys.friends(currentUser?.uid),
-    queryFn: () => apiFetch(currentUser, "/api/friends").then(({ data }) => data.friends),
+    queryFn: () => apiFetch(currentUser, "/api/friends").then(({ data }) => keep(`friends:${currentUser.uid}`, data.friends)),
+    placeholderData: () => lastTime(`friends:${currentUser?.uid}`),
     enabled: Boolean(currentUser),
     refetchInterval,
   });

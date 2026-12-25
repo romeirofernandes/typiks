@@ -28,8 +28,9 @@ function Present({ user }) {
 
 /** Every page you need an account for. Friends see you online on all of them, races included. */
 export default function SignedIn() {
-  const { state: { currentUser } } = useAuth();
+  const { state: { currentUser, loading } } = useAuth();
   const { pathname } = useLocation();
+  if (loading) return null;
   if (!currentUser) return <Navigate to="/signin" replace state={{ from: pathname }} />;
   return <Present user={currentUser} />;
 }

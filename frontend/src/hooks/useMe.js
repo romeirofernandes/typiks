@@ -3,25 +3,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { useDevice } from "@/hooks/useDevice";
 import { apiFetch } from "@/lib/api-client";
 import { meKeys } from "@/lib/query-keys";
+import { keep, lastTime } from "@/lib/session";
 import { makePlayer } from "@/lib/users-api";
-
-const storageKey = (uid, device) => `typiks:me:${uid}:${device}`;
-
-function lastTime(key) {
-  try {
-    return JSON.parse(localStorage.getItem(key)) ?? undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-function remember(key, me) {
-  try {
-    localStorage.setItem(key, JSON.stringify(me));
-  } catch {
-    // private windows can refuse; then the next visit starts empty
-  }
-}
 
 /** You, on this device: { username, rating, races, wins, best, weekBest, speed, accuracy }. Starts from what it was last time. */
 export function useMe() {
@@ -38,10 +21,9 @@ export function useMe() {
         await makePlayer(currentUser);
         return read();
       });
-      remember(storageKey(uid, device), data);
-      return data;
+      return keep(`me:${uid}:${device}`, data);
     },
     enabled: Boolean(uid),
-    placeholderData: () => lastTime(storageKey(uid, device)),
+    placeholderData: () => lastTime(`me:${uid}:${device}`),
   });
 }

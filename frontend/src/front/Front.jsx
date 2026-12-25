@@ -22,7 +22,7 @@ export default function Front() {
   const { pathname } = useLocation();
   const view = VIEWS[pathname] ?? "landing";
   const landing = view === "landing";
-  const { state: { currentUser } } = useAuth();
+  const { state: { currentUser, loading } } = useAuth();
   const signedIn = Boolean(currentUser);
   const actions = useAuthActions();
   const thumbs = useMediaQuery(THUMBS);
@@ -112,7 +112,7 @@ export default function Front() {
         <main className="front-hero">
           <h1>Type faster than a stranger</h1>
           <p>Live 1v1 typing races. Start typing to run the belt.</p>
-          <Link className="front-btn front-btn-main" to={signedIn ? "/play" : "/signup"}>Race a person <Key k="Enter" /></Link>
+          <Link className="front-btn front-btn-main" to={signedIn || loading ? "/play" : "/signup"}>Race a person <Key k="Enter" /></Link>
           <GamesPlayed />
           <input
             ref={inputRef}

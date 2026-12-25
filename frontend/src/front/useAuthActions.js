@@ -1,16 +1,8 @@
 import { useCallback, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import {
-  browserPopupRedirectResolver,
-  createUserWithEmailAndPassword,
-  sendPasswordResetEmail,
-  signInAnonymously,
-  signInWithEmailAndPassword,
-  signInWithPopup,
-} from "firebase/auth";
-import { auth, googleProvider } from "@/firebase";
 import { siteUrl } from "@/lib/links";
 import { authMessage } from "@/lib/auth-messages";
+import { firebase } from "@/lib/session";
 import { useProvisionUser } from "@/lib/users-api";
 
 /** Every way into the game. One pending action at a time, errors as inline copy. */
@@ -28,7 +20,7 @@ export function useAuthActions() {
     setPending(name);
     setError("");
     try {
-      await action();
+      await action(await firebase());
       if (to) navigate(from || to);
       return true;
     } catch (cause) {
@@ -48,11 +40,11 @@ export function useAuthActions() {
     error,
     clearError,
     signIn: ({ email, password }) =>
-      attempt("signin", () => signInWithEmailAndPassword(auth, email, password), "/play"),
+      attempt("signin", ({ auth, signInWithEmailAndPassword }) => signInWithEmailAndPassword(auth, email, password), "/play"),
     signUp: ({ email, password, username }) =>
       attempt(
         "signup",
-        async () => {
+        async ({ auth, createUserWithEmailAndPassword }) => {
           // A taken username fails after Firebase has made the account, so a
           // retry picks that account back up instead of hitting "email in use".
           const current = auth.currentUser;
@@ -67,7 +59,7 @@ export function useAuthActions() {
     google: () =>
       attempt(
         "google",
-        async () => {
+        async ({ auth, googleProvider, signInWithPopup, browserPopupRedirectResolver }) => {
           const { user } = await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
           // everyone sees a username, so it is made up and never the name on their Google account
           await provisionUser.mutateAsync({ user });
@@ -76,7 +68,7 @@ export function useAuthActions() {
       ),
     /** Resolves to whether it went out. An address nobody uses is not told apart from one that is. */
     forgot: ({ email }) =>
-      attempt("forgot", async () => {
+      attempt("forgot", async ({ auth, sendPasswordResetEmail }) => {
         try {
           await sendPasswordResetEmail(auth, email, { url: `${siteUrl()}/signin` });
         } catch (cause) {
@@ -86,7 +78,7 @@ export function useAuthActions() {
     guest: () =>
       attempt(
         "guest",
-        async () => {
+        async ({ auth, signInAnonymously }) => {
           const { user } = await signInAnonymously(auth);
           await provisionUser.mutateAsync({ user });
         },

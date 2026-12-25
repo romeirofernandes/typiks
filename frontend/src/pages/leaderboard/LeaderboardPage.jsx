@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Page, PageNote, Panel } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { Key } from "@/components/ui/key";
@@ -10,6 +10,7 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 import { useDevice } from "@/hooks/useDevice";
 import { useMe } from "@/hooks/useMe";
 import { leaderboardQuery } from "@/lib/queries";
+import { lastTime } from "@/lib/session";
 import { tierOf } from "@/lib/tiers";
 import { cn } from "@/lib/utils";
 
@@ -65,7 +66,7 @@ export default function Leaderboard() {
   const mine = useDevice();
   const [device, setDevice] = useState(mine);
   const { data: me } = useMe();
-  const { data: players, isError, refetch } = useQuery({ ...leaderboardQuery(device), placeholderData: keepPreviousData });
+  const { data: players, isError, refetch } = useQuery({ ...leaderboardQuery(device), placeholderData: (before) => lastTime(`board:${device}`) ?? before });
   const rest = players?.slice(3) ?? [];
 
   return (
