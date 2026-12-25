@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { Key } from "@/components/ui/key";
 
 /** Asks for the address and sends the link. Says the same thing whether or not anyone uses that address. */
 export function ForgotPanel({ actions }) {
@@ -20,8 +21,8 @@ export function ForgotPanel({ actions }) {
       </p>
       {sent ? (
         <div className="front-form">
-          <Link className="front-btn front-btn-main" to="/signin" state={state}>Back to sign in</Link>
-          <button type="button" className="front-btn front-btn-soft" onClick={() => setSent(false)}>Use another email</button>
+          <Link className="front-btn front-btn-main" to="/signin" state={state}>Back to sign in <Key k="Enter" /></Link>
+          <button type="button" className="front-btn front-btn-soft" onClick={() => setSent(false)}>Use another email <Key k="E" /></button>
         </div>
       ) : (
         <form onSubmit={submit} className="front-form">
@@ -29,7 +30,7 @@ export function ForgotPanel({ actions }) {
             <span>Email</span>
             <input type="email" name="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={email} onChange={(event) => { setEmail(event.target.value); if (error) clearError(); }} required />
           </label>
-          <button type="submit" className="front-btn front-btn-main" disabled={Boolean(pending)}>{pending === "forgot" ? "Sending" : "Send the link"}</button>
+          <button type="submit" className="front-btn front-btn-main" disabled={Boolean(pending)}>{pending === "forgot" ? "Sending" : "Send the link"} <Key k="Enter" /></button>
           <p role="alert" className="front-error">{error}</p>
         </form>
       )}

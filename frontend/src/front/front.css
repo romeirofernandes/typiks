@@ -2,8 +2,8 @@
 /* The front door: landing, sign in, sign up. */
 
 .front {
-  --glow: #a98bff;
-  --on-glow: #130a26;
+  --glow: var(--primary);
+  --on-glow: var(--primary-foreground);
   --bone: #f4f3ee;
   --ink: #08070b;
   --dim: rgb(244 243 238 / 0.78);
@@ -103,13 +103,13 @@
   padding: max(1.25rem, env(safe-area-inset-top)) var(--pad) 0;
   font-weight: 500;
 }
-.front-top a { display: inline-flex; align-items: center; min-height: 44px; }
-.front-top a:first-child { font-size: 1.25rem; }
+.front-top a { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 44px; }
+.front-top a:first-child { margin-right: auto; font-size: 1.25rem; }
+.front-color { --dot: 1.125rem; display: inline-flex; align-items: center; gap: 0.5rem; margin-right: clamp(0.75rem, 2vw, 2rem); }
 
 .front-hero { position: absolute; left: var(--pad); top: clamp(4.75rem, 14svh, 8.5rem); width: 42vw; }
 .front-hero h1 { font-size: min(4.6vw, 8.4svh); line-height: 1.03; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance; }
 .front-hero p { margin: 0.9rem 0 1.4rem; max-width: 24rem; color: var(--dim); text-wrap: pretty; }
-.front-hero .front-error { margin: 0.75rem 0 0; }
 /* bottom right on a big screen, next to the button on a phone */
 .front-hero .front-games { position: fixed; right: var(--pad); bottom: max(2rem, env(safe-area-inset-bottom)); margin: 0; max-width: none; text-align: right; font-size: 1.05rem; line-height: 1.2; animation: front-games 500ms ease both; }
 .front-games strong { display: block; margin-bottom: 0.35rem; font-size: min(4.6vw, 8.4svh); line-height: 0.9; font-weight: 500; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; color: var(--bone); }
@@ -152,8 +152,8 @@
 }
 .front-field input:-webkit-autofill { -webkit-text-fill-color: var(--bone); box-shadow: 0 0 0 48px var(--ink) inset; }
 .front-password { position: relative; }
-.front-password input { padding-right: 4.2rem; }
-.front-password button { position: absolute; inset: 0 0 0 auto; padding: 0 0.9rem; font-size: 0.875rem; color: var(--dim); }
+.front-password input { padding-right: 5.75rem; }
+.front-password button { position: absolute; inset: 0 0 0 auto; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0 0.9rem; font-size: 0.875rem; color: var(--dim); }
 .front .front-error { min-height: 1.5em; font-size: 0.9rem; color: #ffb4a1; text-wrap: pretty; }
 .front-swap { margin-top: 0.4rem; font-size: 0.95rem; color: var(--dim); }
 .front-swap a { color: var(--bone); font-weight: 500; }
@@ -175,6 +175,7 @@
   .front-hero .front-games { margin-left: 0.75rem; font-size: 0.875rem; vertical-align: middle; }
   .front-games strong { display: block; margin-bottom: 0.2rem; font-size: 1.1rem; }
 }
+@media (max-width: 379px) { .front-color { --dot: 0.875rem; margin-right: 0.5rem; } }
 /* a phone on its side */
 @media (max-height: 499px) and (orientation: landscape) {
   .front[data-view="landing"] { min-height: 0; }

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import GoogleLogo from "@/components/icons/GoogleLogo";
+import { Key } from "@/components/ui/key";
 
 const COPY = {
   signin: { title: "Sign in", submit: "Sign in", busy: "Signing in" },
@@ -33,17 +34,17 @@ export function AuthPanel({ mode, actions, username, onUsername }) {
       <p className="front-swap">
         {signup ? "Already racing?" : "New here?"}{" "}
         <Link to={signup ? "/signin" : "/signup"} state={state}>
-          {signup ? "Sign in" : "Create an account"}
+          {signup ? "Sign in" : "Create an account"} <Key k="N" />
         </Link>
       </p>
 
       <div className="front-quick">
         <button type="button" className="front-btn front-btn-soft" onClick={actions.google} disabled={Boolean(pending)} aria-label={pending === "google" ? undefined : "Continue with Google"}>
           <GoogleLogo />
-          {pending === "google" ? "Opening" : "Google"}
+          {pending === "google" ? "Opening" : "Google"} <Key k="G" />
         </button>
         <button type="button" className="front-btn front-btn-soft" onClick={actions.guest} disabled={Boolean(pending)}>
-          {pending === "guest" ? "Getting you in" : "Play as guest"}
+          {pending === "guest" ? "Getting you in" : "Play as guest"} <Key k="P" />
         </button>
       </div>
 
@@ -83,7 +84,7 @@ export function AuthPanel({ mode, actions, username, onUsername }) {
         <div className="front-field">
           <div className="front-field-row">
             <label htmlFor="front-password">Password</label>
-            {signup ? null : <Link to="/forgot-password">Forgot it?</Link>}
+            {signup ? null : <Link to="/forgot-password">Forgot it? <Key k="F" /></Link>}
           </div>
           <div className="front-password">
             <input
@@ -97,12 +98,12 @@ export function AuthPanel({ mode, actions, username, onUsername }) {
               required
             />
             <button type="button" aria-pressed={visible} onClick={() => setVisible((v) => !v)}>
-              {visible ? "Hide" : "Show"}
+              {visible ? "Hide" : "Show"} <Key k="S" />
             </button>
           </div>
         </div>
         <button type="submit" className="front-btn front-btn-main" disabled={Boolean(pending)}>
-          {pending === mode ? copy.busy : copy.submit}
+          {pending === mode ? copy.busy : copy.submit} <Key k="Enter" />
         </button>
         {/* space is reserved, so an error never moves the button */}
         <p role="alert" className="front-error">{error}</p>
