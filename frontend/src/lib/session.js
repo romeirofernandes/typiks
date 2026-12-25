@@ -29,6 +29,15 @@ export function rememberPlayer(player) {
   }
 }
 
+/** How fast somebody typed on the landing, so that their very first race can be against someone like them. */
+const TRIED = "typiks:tried";
+export function rememberSpeed(wpm) {
+  try { sessionStorage.setItem(TRIED, String(Math.round(wpm))); } catch { /* see above */ }
+}
+export function triedSpeed() {
+  try { return Number(sessionStorage.getItem(TRIED)) || undefined; } catch { return undefined; }
+}
+
 /** What the server said last time, to have something on the page while it is asked again. Gone when you sign out. */
 export function lastTime(name) {
   try {

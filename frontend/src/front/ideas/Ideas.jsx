@@ -1,40 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Logo } from "@/components/brand/logo";
-import { ColorPicker } from "@/components/ui/color-picker";
 import { Key } from "@/components/ui/key";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import { useAuth } from "@/hooks/useAuth";
 import { usePreferences } from "@/hooks/usePreferences";
 import { ACCENTS } from "@/lib/accents";
 import { LookPreview } from "@/race/LookPreview";
 import { isCalm } from "@/race/motion";
-import { ThumbBoard } from "@/race/ThumbBoard";
+import { Burn } from "./Burn";
 import { Duet } from "./Duet";
+import { Frame, RaceSomeone } from "./Frame";
 import { Hands } from "./hands";
 import { useTry } from "./useTry";
-import "@/race/button.css";
-import "@/race/tape.css";
-import "../front.css";
-import "./ideas.css";
 
 const THEIRS = "#ffab5e";
 const say = (node, text) => { if (node && node.textContent !== text) node.textContent = text; };
-
-function Top({ signedIn }) {
-  return (
-    <header className="front-top">
-      <Link to="/" aria-label="typiks home"><Logo markClassName="size-5" /></Link>
-      <span className="front-color" data-hot><ColorPicker /><Key k="8" /></span>
-      <Link to={signedIn ? "/play" : "/signin"}>{signedIn ? "Play" : "Sign in"} <Key k="9" /></Link>
-    </header>
-  );
-}
-
-function RaceSomeone() {
-  const { state: { currentUser, loading } } = useAuth();
-  return <Link className="race-btn" to={currentUser || loading ? "/play" : "/signup"}>Race a person <Key k="Enter" /></Link>;
-}
 
 /** What to press, before the try-out and after it. */
 function Actions({ game, about }) {
@@ -59,18 +38,6 @@ function Actions({ game, about }) {
         <RaceSomeone />
         {over ? <button type="button" className="race-btn" data-quiet onClick={again}>Try again <Key k="T" /></button> : null}
       </div>
-    </div>
-  );
-}
-
-function Frame({ game, name, children }) {
-  const { state: { currentUser } } = useAuth();
-  const thumbs = Boolean(game?.thumbs);
-  return (
-    <div ref={game?.part("root")} className={`front idea idea-${name}`} data-phase={game?.phase} data-thumbs={thumbs || undefined}>
-      <Top signedIn={Boolean(currentUser)} />
-      {children}
-      {thumbs ? <ThumbBoard onPress={game.press} hint={game.phase === "ready" ? game.race.text[0] : undefined} /> : null}
     </div>
   );
 }
@@ -219,9 +186,9 @@ function Show() {
   );
 }
 
-const IDEAS = [LiveRace, Reach, Faces, HowFast, Show];
+const IDEAS = [LiveRace, Reach, Faces, HowFast, Show, Burn];
 
-/** Landings to choose from, at /ideas/1 to /ideas/5. */
+/** Landings to choose from, at /ideas/1 to /ideas/6. */
 export default function Ideas() {
   const n = Math.min(IDEAS.length, Math.max(1, Number(useParams().n) || 1));
   const Idea = IDEAS[n - 1];

@@ -9,7 +9,7 @@ const CELL = [10, 18];
 const VERTEX = `#version 300 es
 void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0, 1); }`;
 
-const HEAD = `#version 300 es
+export const HEAD = `#version 300 es
 precision highp float;
 uniform vec2 size, cell;   // of the page and of one letter, in pixels
 uniform vec3 belt;         // where the machine stands (x, y) and its scale, in page heights
@@ -37,7 +37,7 @@ float glyph(float k, vec2 at, vec2 f) {
   return texture(letters, vec2((index + fract(f.x / cell.x)) / count, fract(f.y / cell.y))).a;
 }`;
 
-const FRAGMENT = `${HEAD}
+export const BELT = `
 // how much light there is at p, measured from the top left in page heights
 float light(vec2 p) {
   float above = belt.y - (p.x - belt.x) * .3666 - belt.z * 36. - p.y;
@@ -48,8 +48,9 @@ float light(vec2 p) {
     ? .80 * exp(-pow(above / reach, 1.15)) + .13 * exp(-above * 2.6) * smoothstep(.3, .8, drift)
     : .80 * exp(above * 22.);
   return glow * side * (.80 + .22 * power);
-}
+}`;
 
+const FRAGMENT = `${HEAD}${BELT}
 void main() {
   vec2 f = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y);
   vec2 at = floor(f / cell);
@@ -98,12 +99,12 @@ const LOOKS = { belt: FRAGMENT, push: PUSH };
 
 
 export class Sky {
-  /** Returns null where there is no WebGL2; the page is simply dark then. */
+  /** Returns null where there is no WebGL2; the page is simply dark then. `look` is one of LOOKS, or a shader of your own. */
   static on(canvas, look = "belt") {
     const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
     if (!gl) return null;
     const program = gl.createProgram();
-    for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, LOOKS[look]]]) {
+    for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, LOOKS[look] ?? look]]) {
       const shader = gl.createShader(type);
       gl.shaderSource(shader, source);
       gl.compileShader(shader);
@@ -111,7 +112,7 @@ export class Sky {
     }
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
-    return new Sky(canvas, gl, program);
+    return new this(canvas, gl, program);
   }
 
   constructor(canvas, gl, program) {
