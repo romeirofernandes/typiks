@@ -1,5 +1,6 @@
 import { Suspense, lazy, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Panel } from "@/components/layout/page";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useAuth } from "@/hooks/useAuth";
 import { historyQuery } from "@/lib/queries";
@@ -27,18 +28,16 @@ export function History({ device }) {
   else if (data && points.length < 2) note = EMPTY[view];
 
   return (
-    <section className="mb-8 rounded-3xl bg-card/95 p-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-medium">{points.length > 1 ? `Your last ${points.length} races` : "Your races"}</h2>
-          <p className="min-h-6 text-foreground/75 tabular-nums">{points.length > 1 ? rangeOf(points, UNITS[view]) : null}</p>
-        </div>
-        <SegmentedControl aria-label="Show" value={view} onChange={setView} options={VIEWS} className="w-48" />
-      </header>
-      <div className="mt-4 h-52">
+    <Panel
+      title={points.length > 1 ? `Your last ${points.length} races` : "Your races"}
+      about={points.length > 1 ? rangeOf(points, UNITS[view]) : null}
+      side={<SegmentedControl k="G" aria-label="Show" value={view} onChange={setView} options={VIEWS} className="w-full sm:w-60" />}
+      className="flex flex-col lg:min-h-0 lg:flex-1"
+    >
+      <div className="h-52 lg:h-auto lg:min-h-0 lg:flex-1">
         {note ? <p className="grid h-full place-items-center text-center text-pretty text-foreground/75">{note}</p> : null}
         {points.length > 1 ? <Suspense fallback={null}><HistoryChart key={view} points={points} unit={UNITS[view]} /></Suspense> : null}
       </div>
-    </section>
+    </Panel>
   );
 }
