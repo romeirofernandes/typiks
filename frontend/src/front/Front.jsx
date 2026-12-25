@@ -232,7 +232,7 @@ export default function Front() {
           {view === "forgot" ? <ForgotPanel actions={actions} /> : <AuthPanel key={view} mode={view} actions={actions} username={username} onUsername={setUsername} />}
         </main>
       )}
-      {landing && thumbs ? <ThumbBoard onPress={press} hint={phase === "ready" ? race.text[0] : undefined} /> : null}
+      {landing && thumbs ? <ThumbBoard onPress={press} /> : null}
     </div>
   );
 }

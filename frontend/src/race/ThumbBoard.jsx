@@ -19,7 +19,7 @@ const flash = (element, right) => {
  * Our own keyboard for thumbs. The system one hides half the page, corrects you, and swipes whole words;
  * this one answers on touch-down and takes both thumbs at once. `onPress(key, time)` returns whether it was right.
  */
-export function ThumbBoard({ onPress, hint }) {
+export function ThumbBoard({ onPress }) {
   const held = useRef(0);
   const press = (element, time) => {
     keyDown(codeOf(element.dataset.key));
@@ -34,7 +34,7 @@ export function ThumbBoard({ onPress, hint }) {
       aria-label="Keyboard"
       onPointerDown={(event) => {
         const key = event.target.closest("[data-key]");
-        if (!key) return;
+        if (!key || !event.isTrusted) return; // made by a script, not by a finger
         held.current = event.timeStamp;
         press(key, event.timeStamp);
       }}
@@ -50,10 +50,9 @@ export function ThumbBoard({ onPress, hint }) {
           type="button"
           data-key={key}
           aria-label={key === " " ? "Space" : undefined}
-          data-hint={hint === key || undefined}
           style={{ gridColumn: `span ${span}`, justifyContent: side }}
           // a real touch already counted on the way down; this is for screen readers
-          onClick={(event) => { if (event.timeStamp - held.current > 1000) press(event.currentTarget, event.timeStamp); }}
+          onClick={(event) => { if (event.isTrusted && event.timeStamp - held.current > 1000) press(event.currentTarget, event.timeStamp); }}
         >
           <span>{key}</span>
         </button>

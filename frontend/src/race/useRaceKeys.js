@@ -17,6 +17,7 @@ export function useRaceKeys({ press, onProblem, enabled, shared = false }) {
     if (!enabled) return undefined;
     loadKeySounds();
     const onDown = (event) => {
+      if (!event.isTrusted) return; // made by a script, not by a key
       if (event.metaKey || event.ctrlKey || event.altKey || typing(event.target)) return;
       const pressable = { " ": "button", Enter: "a, button" }[event.key];
       if (shared && event.target.closest?.(`[role='dialog']${pressable ? `, ${pressable}` : ""}`)) return;
