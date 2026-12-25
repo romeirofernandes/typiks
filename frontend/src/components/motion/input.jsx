@@ -94,7 +94,7 @@ export const Input = forwardRef(function Input(
                 : "idle"
         }
         className={cn(
-          "relative h-11 overflow-hidden rounded-full border transition-colors duration-200",
+          "relative h-12 overflow-hidden rounded-xl border bg-foreground/5 transition-colors duration-200",
           "border-border",
           focused && !hasError && "border-foreground/40 ring-2 ring-ring/40",
           hasError && "border-destructive ring-2 ring-destructive/25",
@@ -134,8 +134,8 @@ export const Input = forwardRef(function Input(
           className={cn(
             "peer h-full w-full bg-transparent text-base leading-6 text-foreground caret-foreground outline-none",
             "placeholder:text-muted-foreground/60",
-            leftIcon ? "pl-10" : "pl-3.5",
-            rightSlot || success ? "pr-10" : "pr-3.5",
+            leftIcon ? "pl-10" : "pl-4",
+            rightSlot || success ? "pr-10" : "pr-4",
             disabled && "cursor-not-allowed",
             classNames?.input,
           )}
