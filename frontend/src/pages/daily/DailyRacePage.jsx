@@ -11,6 +11,7 @@ import { useMe } from "@/hooks/useMe";
 import { apiFetch } from "@/lib/api-client";
 import { dailyKeys } from "@/lib/query-keys";
 import { racePoster, shareDaily, sharePoster } from "@/lib/share";
+import { verdictOf } from "@/lib/standing";
 import { RaceMessage } from "@/pages/play/RaceMessage";
 import { keepTry, loadTry } from "@/race/daily-try";
 import { LocalRace } from "@/race/local-race";
@@ -26,10 +27,13 @@ function Outcome({ race, name, onLeave }) {
   let line = "Handing in your race";
   if (mine) line = <>Number <b>{mine.place}</b> of <b>{board.total}</b> today{board.streak > 1 ? <>, <b>{board.streak}</b> days in a row</> : null}</>;
   else if (isError) line = "We could not hand it in yet. It is safe on this device, and goes in when you are back online.";
+  // handed in and not taken: it was not a person
+  const caught = board && !isFetching && !mine && board.standing;
+  if (caught) line = `That did not look like a person typing, so it is not on the board. ${verdictOf(caught)}`;
   const wpm = race.me.wpm(race.durationMs);
   const picture = () => sharePoster({ ...racePoster({ race, name }), headline: `Number ${mine.place} of ${board.total} today` });
   return (
-    <RaceResult race={race} line={line} next={{ label: "See today’s board", onClick: onLeave }} onLeave={onLeave}>
+    <RaceResult race={race} title={caught ? "You were disqualified" : undefined} line={line} next={{ label: "See today’s board", onClick: onLeave }} onLeave={onLeave}>
       {mine ? <CopyButton what="the link" k="L" icon={<Link01Icon size={18} />} run={() => shareDaily({ ...board, wpm, place: mine.place })} /> : null}
       {mine ? <CopyButton what="image" k="C" icon={<Image01Icon size={18} />} run={picture} /> : null}
       {isError ? <button type="button" className="race-btn" data-quiet disabled={isFetching} onClick={() => refetch()}>Try again <Key k="T" /></button> : null}
@@ -67,6 +71,7 @@ function DailyRace({ race, attempt }) {
 }
 
 const PROBLEMS = {
+  403: "You are banned from the daily race",
   409: "typiks was just updated. Reload to race.",
   done: "You already raced today",
   gone: "You started today’s race and did not finish it",

@@ -6,7 +6,7 @@ const GOODBYE_MS = 1500; // for the server to say whether we left the line befor
 const RETRY_MS = 400;
 
 /** Nothing to try again: the server knows who you are and the answer is no. */
-const FINAL = ["signed_out", "no_profile", "bad_device"];
+const FINAL = ["signed_out", "no_profile", "bad_device", "banned"];
 
 /** One wait in the line. Resolves to a game id, null when it was time to go, or "lost" when the connection was. */
 function waitInLine({ device, idToken, until, signal }) {
@@ -45,7 +45,7 @@ function waitInLine({ device, idToken, until, signal }) {
 
 /**
  * Looks for a person to race. Resolves to a game id, or null when nobody came in time (or we never got through).
- * Rejects when you stop looking, and with "elsewhere", "signed_out" or "no_profile".
+ * Rejects when you stop looking, and with "elsewhere", "signed_out", "no_profile" or "banned".
  */
 export async function findRace({ device, getToken, signal, patience = PATIENCE_MS }) {
   const until = performance.now() + patience;

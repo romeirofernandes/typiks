@@ -7,6 +7,7 @@ import { useDaily } from "@/hooks/useDaily";
 import { useDevice } from "@/hooks/useDevice";
 import { useFriends, useRaceFriend } from "@/hooks/useFriends";
 import { useMe } from "@/hooks/useMe";
+import { isBanned, reminderOf } from "@/lib/standing";
 import { loadKeySounds } from "@/sound/keys";
 import { LiveRacePage, SoloRacePage } from "../pages";
 import { useRaceSearch } from "./useRaceSearch";
@@ -88,7 +89,7 @@ export default function PlayPage() {
             </>
           )}
         </div>
-        <p className="play-problem" role="alert">{problem}</p>
+        <p className="play-problem" role="alert">{(isBanned(me?.standing) ? null : problem) ?? reminderOf(me?.standing)}</p>
       </div>
       <footer><Today /><Here /></footer>
     </div>

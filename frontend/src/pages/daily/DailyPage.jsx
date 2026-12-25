@@ -12,6 +12,7 @@ import { Scroll } from "@/components/ui/scroll";
 import { useDaily } from "@/hooks/useDaily";
 import { useDevice } from "@/hooks/useDevice";
 import { useMe } from "@/hooks/useMe";
+import { isBanned, reminderOf } from "@/lib/standing";
 import { dailyPoster, emptyPoster, shareDaily, sharePoster } from "@/lib/share";
 import { RANKED_SECONDS, wpmOf } from "@shared/race.js";
 import "@/race/button.css";
@@ -68,7 +69,7 @@ function Raced({ board, left, name }) {
 }
 
 function ToRace({ board, left, name }) {
-  const { started, total, streak } = board;
+  const { started, total, streak, standing } = board;
   const thumbs = useDevice() === "thumbs";
   const title = started ? "You started today\u2019s race and did not finish it" : "Same words for everyone, one try";
   const now = total ? `${people(total)} raced it so far` : "Nobody has raced it yet";
@@ -80,10 +81,11 @@ function ToRace({ board, left, name }) {
           <p className="text-[clamp(2rem,15cqw,3.75rem)] font-medium leading-[1.05] tracking-tight text-balance">{title}</p>
           <p className="mt-4 text-pretty text-foreground/75 tabular-nums">{now}{thumbs ? ", on phones" : ""}.{streak > 1 ? ` You are on ${streak} days in a row.` : ""}</p>
           <p className="text-foreground/75 tabular-nums">{started ? `The next one is in ${left}` : `${left} left`}</p>
+          {reminderOf(standing) ? <p className="mt-4 text-pretty">{reminderOf(standing)}</p> : null}
         </>
       )}
     >
-      {started ? null : <Link className="race-btn" to="/race/daily">Race today <Key k="Enter" /></Link>}
+      {started || isBanned(standing) ? null : <Link className="race-btn" to="/race/daily">Race today <Key k="Enter" /></Link>}
     </Card>
   );
 }
