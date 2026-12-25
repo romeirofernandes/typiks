@@ -47,8 +47,8 @@ void main() {
   // the number: letters glow where it is dark and cut into it where it is bright
   float grain = burn * (.80 + .34 * noise(at * vec2(.6, 1.3) + floor(time * 1.6)));
   vec3 body = tint(.16 + burn * .72);
-  vec3 ink = mix(tint(min(1.1, burn * .7 + .55)), body * .60, smoothstep(.42, .66, burn));
-  body = mix(body, ink, letter(clamp(grain, .12, .99), f) * .9);
+  vec3 ink = mix(tint(min(1.1, burn * .7 + .55)), body * .52, step(.5, burn)); // never in between: there it would be the color of the digit
+  body = mix(body, ink, letter(clamp(grain, .4, .99), f) * .9);
   body = mix(body, tint(1.02), rim * (.42 + .4 * heat) * lit);
   color = vec4(mix(page, body, shape) + (hash(f) - .5) * .022, 1.);
 }`;
