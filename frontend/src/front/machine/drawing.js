@@ -1,18 +1,19 @@
 import { block, face, faces, flat, line, ring, upright } from "./iso";
 
 const NS = "http://www.w3.org/2000/svg";
-export const DECK = 14; // the belt's own height above its frame
-export const HOUSE = 84; // half the machine, along the belt
-export const KEY = 74;
-export const SPACE_KEY = 168;
+export const DECK = 18; // the belt's own height above its frame
+export const HOUSE = 90; // half the machine, along the belt
+export const KEY = 78;
+export const SPACE_KEY = 176;
 export const GAP = 12;
 export const SLAT = 26;
-const HALF = 66; // half the belt, across
-const FRAME = 82; // half the frame
-const FLOOR = -112;
-const WALL = 74;
+const HALF = 71; // half the belt, across
+const FRAME = 92; // half the frame
+const FLOOR = -140;
+const THICK = 36;
+const WALL = 84;
 const RISE = 40;
-const JAMB = 11;
+const JAMB = 13;
 
 export function make(name, attributes = {}, parent) {
   const node = document.createElementNS(NS, name);
@@ -33,20 +34,20 @@ function solid(parent, shape, edge = "l2") {
 export function drawBelt(parent, from, to) {
   const pitch = 208;
   for (let x = Math.ceil((from - 104) / pitch) * pitch + 104; x < to + 60; x += pitch) {
-    for (const y of [-FRAME + 15, FRAME - 15]) {
-      solid(parent, { x: x - 13, y: y - 13, w: 26, d: 26, r: 12.9, z0: FLOOR, z1: FLOOR + 6 }, "l3");
-      solid(parent, { x: x - 7, y: y - 7, w: 14, d: 14, r: 6.9, z0: FLOOR + 6, z1: -20 }, "l3");
+    for (const y of [-FRAME + 20, FRAME - 20]) {
+      solid(parent, { x: x - 19, y: y - 19, w: 38, d: 38, r: 18.9, z0: FLOOR, z1: FLOOR + 9 }, "l3");
+      solid(parent, { x: x - 11, y: y - 11, w: 22, d: 22, r: 10.9, z0: FLOOR + 9, z1: -THICK }, "l3");
     }
   }
   const end = { x: from - 40, w: to - from + 80, r: 2 };
-  solid(parent, { ...end, y: -FRAME, d: FRAME * 2, z0: -20, z1: 0 }, "l1");
+  solid(parent, { ...end, y: -FRAME, d: FRAME * 2, z0: -THICK, z1: 0 }, "l1");
   // roller ends along the side
   let rollers = "";
   let pins = "";
   for (let x = Math.ceil(from / 52) * 52; x < to + 20; x += 52) {
-    const circle = (radius) => face(Array.from({ length: 20 }, (_, i) => [x + radius * Math.cos((i * Math.PI) / 10), FRAME, -10 + radius * Math.sin((i * Math.PI) / 10)]));
-    rollers += circle(6);
-    pins += circle(1.8);
+    const circle = (radius) => face(Array.from({ length: 20 }, (_, i) => [x + radius * Math.cos((i * Math.PI) / 10), FRAME, -THICK / 2 + radius * Math.sin((i * Math.PI) / 10)]));
+    rollers += circle(9.5);
+    pins += circle(2.8);
   }
   draw(parent, rollers, "roller");
   draw(parent, pins, "l3");
@@ -65,11 +66,11 @@ export function drawBelt(parent, from, to) {
 /** One keycap, standing at x 0. */
 export function drawKey(char, width) {
   const key = make("g", { class: char === " " ? "key key-space" : "key" });
-  solid(key, { x: 0, y: -KEY / 2, w: width, d: KEY, r: 13, z0: DECK, z1: DECK + 27, taper: 9 }, "edge");
+  solid(key, { x: 0, y: -KEY / 2, w: width, d: KEY, r: 13, z0: DECK, z1: DECK + 32, taper: 9 }, "edge");
   // the dish your finger sits in
-  draw(key, face(ring(16, -KEY / 2 + 15, width - 32, KEY - 31, 13).map((p) => [...p, DECK + 27])), "dish");
+  draw(key, face(ring(16, -KEY / 2 + 15, width - 32, KEY - 31, 13).map((p) => [...p, DECK + 32])), "dish");
   if (char !== " " && char !== "•") {
-    make("text", { transform: flat(width / 2, 10.5, DECK + 27), "text-anchor": "middle" }, key).textContent = char.toUpperCase();
+    make("text", { transform: flat(width / 2, 11, DECK + 32), "text-anchor": "middle" }, key).textContent = char.toUpperCase();
   }
   return key;
 }
@@ -102,19 +103,28 @@ export function drawHouse(parent) {
 
   // two ribs, standing a little proud of the roof
   const visible = outer.slice(0, last + 1);
-  for (const x of [-HOUSE + 22, HOUSE - 38]) {
-    const [a, b] = [across(visible, x), across(visible, x + 16)];
+  for (const x of [-HOUSE + 24, HOUSE - 42]) {
+    const [a, b] = [across(visible, x), across(visible, x + 18)];
     draw(parent, face([...a, ...b.reverse()]), "rib");
   }
-  const front = face(across([[FRAME, 0], ...outer, [-FRAME, 0]], HOUSE));
-  draw(parent, front + face(across(mouth, HOUSE)), "frame");
-  draw(parent, face(across(mouth, HOUSE)), "mouth");
-  const light = draw(parent, face(across(mouth, HOUSE)), "light");
+  // the open end, where the keys come out
+  const front = face(across([[FRAME, 0], ...outer, [-FRAME, 0]], -HOUSE));
+  draw(parent, front + face(across(mouth, -HOUSE)), "frame");
+  draw(parent, face(across(mouth, -HOUSE)), "mouth");
+  draw(parent, face(across(mouth, -HOUSE)), "light");
   draw(parent, line([[-HOUSE, FRAME, WALL], [HOUSE, FRAME, WALL]]), "l3");
-  draw(parent, line([[HOUSE, FRAME, 0], [-HOUSE, FRAME, 0], ...across(visible, -HOUSE), [HOUSE, ...outer[last]]]), "l1");
-  draw(parent, front + face(across(mouth, HOUSE)), "l1");
+  draw(parent, line([[-HOUSE, FRAME, 0], [HOUSE, FRAME, 0], ...across(visible, HOUSE), [-HOUSE, ...outer[last]]]), "l1");
+  draw(parent, front + face(across(mouth, -HOUSE)), "l1");
 
-  const panel = make("g", { transform: upright(-2, FRAME, 38), class: "panel" }, parent);
+  const panel = make("g", { transform: upright(2, FRAME, 43), class: "panel" }, parent);
   make("rect", { x: -64, y: -21, width: 128, height: 42, rx: 9 }, panel);
-  return { light, reading: make("text", { y: 8.5, "text-anchor": "middle" }, panel) };
+
+  // what the open end lets you see: the hole, and everything in front of it
+  const sight = make("clipPath", { id: "front-sight" }, parent);
+  mouth.forEach((a, i) => {
+    const b = mouth[(i + 1) % mouth.length];
+    draw(sight, face([[-HOUSE, ...a], [-HOUSE, ...b], [-4000, ...b], [-4000, ...a]]));
+  });
+  draw(sight, face(across(mouth, -HOUSE)));
+  return { reading: make("text", { y: 8.5, "text-anchor": "middle" }, panel) };
 }
