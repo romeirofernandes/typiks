@@ -228,8 +228,8 @@ button, [role="button"], [role="tab"], [role="switch"] {
     --card-foreground: oklch(0.9635 0.0067 97.35);
     --popover: oklch(0.1862 0.0122 292.82);
     --popover-foreground: oklch(0.9635 0.0067 97.35);
-    --primary: #a98bff; /* your colour; lib/apply-accent.js sets it */
-    --primary-foreground: #130a26;
+    --primary: #6cb8ff; /* your colour; lib/apply-accent.js sets it */
+    --primary-foreground: #04182b;
     --secondary: oklch(0.2900 0.0220 292.74);
     --secondary-foreground: oklch(0.9635 0.0067 97.35);
     --muted: oklch(0.2264 0.0135 291.83);
