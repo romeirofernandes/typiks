@@ -12,7 +12,6 @@ import { NumberRoll } from "@/components/motion/number-roll";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { TextSkeleton } from "@/components/ui/skeleton";
-import { useIsDark } from "@/hooks/useIsDark";
 import { getTierProgress } from "@/lib/player-meta";
 import { formatCount } from "@/lib/utils";
 import { MODE_ORDER } from "./dashboard-utils";
@@ -20,11 +19,10 @@ import { MODE_ORDER } from "./dashboard-utils";
 // The one loud thing on the page: your rating, your tier as ASCII art, and
 // the button that moves it.
 export function RankedHero({ rating, loading, onPlay }) {
-  const isDark = useIsDark();
   const { currentTier, nextTier, tierProgressPercent } = getTierProgress(rating);
   const piece = useMemo(
-    () => asciiTextPiece(isDark, { text: currentTier.label.toUpperCase(), cell: 4, fit: 0.8, haze: 0.4 }),
-    [isDark, currentTier.label]
+    () => asciiTextPiece({ text: currentTier.label.toUpperCase(), cell: 4, fit: 0.8, haze: 0.4 }),
+    [currentTier.label]
   );
 
   return (

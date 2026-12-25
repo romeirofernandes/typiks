@@ -1,47 +1,7 @@
 // Shader pieces for <ShaderBackground />. Stops run from the page background (stop 0) to the
-// strongest ink, per theme, so each piece sits flush on the surface it's drawn over.
+// strongest ink, so each piece sits flush on the surface it's drawn over.
 
-const TERRACES_STOPS = {
-  light: ["#FFFFFF", "#F8FBE8", "#EEF5C4", "#E1ED92", "#D4E46A", "#B6C84F", "#8D9E34"],
-  dark: ["#0D0D0D", "#121410", "#1C2012", "#343C18", "#63712A", "#A2B448", "#D9E96E"],
-};
-
-// Terraces (stepped gradient rows) by Anant Jain / Designpixil, MIT. Recoloured to typiks lime.
-// The rows reach in from both edges and deepen toward the bottom, leaving the centre clear for copy.
-const TERRACES_GLSL = `
-vec3 scene(vec2 p) {
-  float W = S.x, H = S.y, mob = step(S.x, 700.); const float rh = 36., sw = 12.;
-  float top0 = mix(112., 96., mob);
-  if (p.y < top0) return stop(0);
-  float row = floor((p.y - top0) / rh), yc = top0 + (row + .5) * rh, v = yc / H;
-  float reach = mix(.06 + .17 * smoothstep(.15, .42, v) * (1. - smoothstep(.46, .6, v)) + .5 * smoothstep(.56, 1., v), .02 + .55 * smoothstep(.55, 1., v), mob);
-  reach = sat(reach + (hash12(vec2(row, 3.)) - .5) * .07);
-  float R = floor(W * reach / (sw * 2.)) * sw * 2., right = step(W * .5, p.x), d = min(p.x, W - p.x);
-  float breath = sat(.5 + .7 * sin(T * .45 + row * 1.3 + right * 2.1));
-  if (d > R + sw * 2.) return stop(0);
-  float tip = step(R, d), s = floor(p.x / sw), g = min(d / max(R, 1.), 1.);
-  float t = (1. - g) * (.7 + .3 * hash12(vec2(row, 7.))) + .16 + (hash12(vec2(s, row)) - .5) * .12;
-  float run = step(.72, hash12(vec2(row, floor(s / 5.)))) * step(.25, g);
-  t = mix(t, .3 + .28 * hash12(vec2(row, floor(s / 5.) + 9.)), run);
-  float wave = .5 + .5 * sin(g * 5.5 - T * .7 + row * .5); t -= .08 * wave * wave * (1. - run);
-  t = floor(sat(t) * 14.) / 14.;
-  vec3 c = ramp(t);
-  c = mix(c, stop(0), (1. - step(1.2 / DPR, fract(p.x / sw) * sw)) * .12);
-  return mix(c, mix(stop(0), c, breath * .85), tip);
-}`;
-
-export function terracesPiece(isDark) {
-  return {
-    glsl: TERRACES_GLSL,
-    stops: TERRACES_STOPS[isDark ? "dark" : "light"],
-    grain: 0.018,
-  };
-}
-
-const ASCII_STOPS = {
-  light: ["#FFFFFF", "#ECEFD9", "#C3D162", "#7B8A2C", "#17171C"],
-  dark: ["#0D0D0D", "#1E2016", "#4A5520", "#9DB03C", "#D9E96E"],
-};
+const ASCII_STOPS = ["#0D0D0D", "#1E2016", "#4A5520", "#9DB03C", "#D9E96E"];
 const ASCII_RAMP = " .:-=+*#%@";
 
 // Text painted big on a hidden 2D layer, then re-drawn as ASCII cells with an ordered dither between
@@ -69,7 +29,6 @@ const f1 = (n) => n.toFixed(1);
  * fit: share of the box the text may take; align: "center" | "bottom".
  */
 export function asciiTextPiece(
-  isDark,
   { text, cell = 10, fit = 0.86, align = "center", haze = 0.42, weight = 700 } = {}
 ) {
   const font = (px) => `${weight} ${px}px "Chakra Petch", ui-sans-serif, sans-serif`;
@@ -78,7 +37,7 @@ export function asciiTextPiece(
       .replace("CELL_H", f1(Math.round(cell * 1.4)))
       .replace("HAZE", f1(haze))
       .replace(/GLYPHS/g, f1(ASCII_RAMP.length)),
-    stops: ASCII_STOPS[isDark ? "dark" : "light"],
+    stops: ASCII_STOPS,
     grain: 0.012,
     fps: 30,
     atlas: ASCII_RAMP,

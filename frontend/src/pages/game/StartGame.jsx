@@ -4,7 +4,6 @@ import { m, useReducedMotion } from "framer-motion";
 import { useStats } from "@/hooks/useStats";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ShaderBackground } from "@/components/backgrounds/shader-background";
-import { useIsDark } from "@/hooks/useIsDark";
 import { asciiTextPiece } from "@/components/backgrounds/pieces";
 import { EASE_OUT } from "@/lib/ease";
 import { cn } from "@/lib/utils";
@@ -93,11 +92,10 @@ function Kbd({ children }) {
 }
 
 function ModeCard({ mode, index, stats, loading, reduceMotion, onStart }) {
-  const isDark = useIsDark();
   const [hot, setHot] = useState(false);
   const piece = useMemo(
-    () => asciiTextPiece(isDark, { text: String(mode.seconds), cell: 8, fit: 0.78, haze: 0.5 }),
-    [isDark, mode.seconds]
+    () => asciiTextPiece({ text: String(mode.seconds), cell: 8, fit: 0.78, haze: 0.5 }),
+    [mode.seconds]
   );
 
   return (
