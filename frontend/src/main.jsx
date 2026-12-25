@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { LazyMotion, MotionConfig } from 'motion/react'
 import './index.css'
+import './lib/apply-accent.js'
 import App from './App.jsx'
 import { UI_TRANSITION } from './lib/ease.js'
 
