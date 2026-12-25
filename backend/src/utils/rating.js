@@ -30,7 +30,3 @@ export function calculateNewRatings(playerRating, opponentRating, result, option
 
 	return Math.round(playerRating + kFactor * (actualScore - expectedScore));
 }
-
-export function getRatingChange(oldRating, newRating) {
-	return newRating - oldRating;
-}

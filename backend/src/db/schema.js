@@ -9,17 +9,15 @@ import {
 } from 'drizzle-orm/sqlite-core';
 import { sql } from 'drizzle-orm';
 
+// The table has a few more columns (country, last_seen_at, next_word_condition) that nothing uses any more.
 export const users = sqliteTable('users', {
     id: text('id').primaryKey(), // Firebase UID
     username: text('username').notNull().unique(),
-    email: text('email').notNull().unique(),
-    country: text('country'),
-    lastSeenAt: integer('last_seen_at', { mode: 'timestamp' }),
+    email: text('email').notNull().unique(), // a placeholder, never someone's real address
     gamesPlayed: integer('games_played').default(0),
     gamesWon: integer('games_won').default(0),
     gamesLost: integer('games_lost').default(0),
     rating: integer('rating').default(800),
-    nextWordCondition: text('next_word_condition').notNull().default('auto'),
     createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
 }, (table) => ({
     ratingIdx: index('users_rating_idx').on(sql`${table.rating} desc`),
@@ -101,6 +99,86 @@ export const userModeStats = sqliteTable(
     })
 );
 
+export const playerStats = sqliteTable(
+    'player_stats',
+    {
+        userId: text('user_id').notNull(),
+        device: text('device').notNull(), // 'keys' | 'thumbs'
+        rating: integer('rating').notNull().default(800),
+        races: integer('races').notNull().default(0),
+        wins: integer('wins').notNull().default(0),
+        losses: integer('losses').notNull().default(0),
+        draws: integer('draws').notNull().default(0),
+        bestWpm: real('best_wpm').notNull().default(0),
+        updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull(),
+    },
+    (table) => ({
+        pk: primaryKey({ columns: [table.userId, table.device] }),
+        ratingIdx: index('player_stats_rating_idx').on(table.device, sql`${table.rating} desc`),
+        bestIdx: index('player_stats_best_idx').on(table.device, sql`${table.bestWpm} desc`),
+    })
+);
+
+export const runs = sqliteTable(
+    'runs',
+    {
+        id: text('id').primaryKey(),
+        userId: text('user_id').notNull(),
+        device: text('device').notNull(),
+        kind: text('kind').notNull(), // 'ranked' | 'solo'
+        seconds: integer('seconds').notNull(),
+        seed: integer('seed').notNull(),
+        wordsVersion: integer('words_version').notNull(),
+        wpm: real('wpm').notNull(),
+        accuracy: real('accuracy').notNull(),
+        keys: text('keys', { mode: 'json' }).notNull(), // ms after the start, one per letter
+        createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
+    },
+    (table) => ({
+        ghostIdx: index('runs_ghost_idx').on(table.device, table.seconds, table.wordsVersion, table.wpm),
+        userIdx: index('runs_user_idx').on(table.userId, table.createdAt),
+    })
+);
+
+export const dailyRaces = sqliteTable('daily_races', {
+    day: text('day').primaryKey(), // 2026-01-31, UTC
+    seed: integer('seed').notNull(),
+});
+
+export const dailyRuns = sqliteTable(
+    'daily_runs',
+    {
+        userId: text('user_id').notNull(),
+        device: text('device').notNull(),
+        day: text('day').notNull(),
+        startedAt: integer('started_at', { mode: 'timestamp_ms' }).notNull(),
+        letters: integer('letters'), // null until it is finished
+        lastKey: integer('last_key'),
+        accuracy: real('accuracy'),
+        keys: text('keys', { mode: 'json' }),
+    },
+    (table) => ({
+        pk: primaryKey({ columns: [table.userId, table.device, table.day] }),
+        boardIdx: index('daily_runs_board_idx').on(table.day, table.device, sql`${table.letters} desc`, table.lastKey),
+    })
+);
+
+export const usageDays = sqliteTable(
+    'usage_days',
+    {
+        day: text('day').notNull(), // UTC, like the daily race
+        userId: text('user_id').notNull(),
+        device: text('device').notNull(),
+        live: integer('live').notNull().default(0),
+        solo: integer('solo').notNull().default(0),
+        room: integer('room').notNull().default(0),
+        daily: integer('daily').notNull().default(0),
+    },
+    (table) => ({
+        pk: primaryKey({ columns: [table.day, table.userId, table.device] }),
+    })
+);
+
 export const games = sqliteTable(
     'games',
     {
@@ -132,9 +210,12 @@ export const rankedGameLogs = sqliteTable(
         isDraw: integer('is_draw').notNull().default(0),
         ratingBefore: integer('rating_before').notNull(),
         ratingAfter: integer('rating_after').notNull(),
+        device: text('device').notNull().default('keys'),
+        wpm: real('wpm'),
         createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
     },
     (table) => ({
+        pairIdx: index('ranked_game_logs_pair_idx').on(table.userId, table.opponentId),
         gameUserUnique: uniqueIndex('ranked_game_logs_game_user_unique').on(table.gameId, table.userId),
         userDateIdx: index('ranked_game_logs_user_date_idx').on(table.userId, table.createdAt),
         userModeIdx: index('ranked_game_logs_user_mode_idx').on(table.userId, table.modeSeconds),
