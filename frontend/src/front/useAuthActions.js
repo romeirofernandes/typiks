@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   browserPopupRedirectResolver,
@@ -32,6 +32,7 @@ export function useAuthActions() {
   const provisionUser = useProvisionUser();
   const [pending, setPending] = useState(null);
   const [error, setError] = useState("");
+  const clearError = useCallback(() => setError(""), []);
   // Room invites pass `from`, so signing in lands back in the room.
   const from = location.state?.from;
 
@@ -53,7 +54,7 @@ export function useAuthActions() {
   return {
     pending,
     error,
-    clearError: () => setError(""),
+    clearError,
     signIn: ({ email, password }) =>
       attempt("signin", () => signInWithEmailAndPassword(auth, email, password), "/dashboard"),
     signUp: ({ email, password, username }) =>
