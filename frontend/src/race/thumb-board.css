@@ -1,5 +1,5 @@
 .thumb-board {
-  --glow: #a98bff; --on-glow: #130a26; --bone: #f4f3ee;
+  --glow: var(--primary); --on-glow: var(--primary-foreground); --bone: #f4f3ee;
   position: absolute; inset: auto 0 0; padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
   display: grid; grid-template-columns: repeat(20, 1fr); padding-inline: 3px; container-type: inline-size;
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
@@ -13,7 +13,7 @@
 .thumb-board [data-key=" "] span { width: 62cqw; }
 .thumb-board [data-hint] span { animation: thumb-hint 1.5s ease-in-out infinite; }
 @keyframes thumb-hint { 50% { background: var(--glow); color: var(--on-glow); translate: 0 -3px; } }
-.thumb-board [data-down] span { translate: 0 3px; background: var(--glow); color: var(--on-glow); box-shadow: 0 1px 0 #5a42a8; animation: none; }
+.thumb-board [data-down] span { translate: 0 3px; background: var(--glow); color: var(--on-glow); box-shadow: 0 1px 0 color-mix(in oklab, var(--glow) 50%, black); animation: none; }
 .thumb-board [data-down="wrong"] span { background: #e5341d; color: white; box-shadow: 0 1px 0 #7d1a0d; }
 @media (prefers-reduced-motion: reduce) {
   .thumb-board [data-hint] span { animation: none; background: var(--glow); color: var(--on-glow); }

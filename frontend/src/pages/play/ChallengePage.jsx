@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
+import { Key } from "@/components/ui/key";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { useDevice } from "@/hooks/useDevice";
 import { apiFetch } from "@/lib/api-client";
@@ -34,22 +35,10 @@ export default function ChallengePage() {
   const current = run?.words === WORDS_VERSION;
 
   const start = () => setRival(fits ? { kind: "challenge", name: run.username, seed: run.seed, keys: run.keys } : standIn(run, device));
-  const ready = Boolean(run && current && !rival);
-  useEffect(() => {
-    if (!ready) return undefined;
-    const onKey = (event) => {
-      if (event.repeat || !["Enter", " "].includes(event.key) || event.target.closest?.("a, button")) return;
-      event.preventDefault();
-      start();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
-
   if (rival) return <SoloRace rival={rival} />;
-  const home = <Link className="race-btn" data-quiet to="/">Go to typiks</Link>;
+  const home = <Link className="race-btn" data-quiet to="/">Go to typiks <Key k="Escape" /></Link>;
   if (error?.status === 404 || (run && !current)) return <RaceMessage title={run ? "This challenge is from before our words changed" : "This challenge does not exist any more"}>{home}</RaceMessage>;
-  if (error) return <RaceMessage title="We could not load this challenge"><button type="button" className="race-btn" onClick={() => refetch()}>Try again</button></RaceMessage>;
+  if (error) return <RaceMessage title="We could not load this challenge"><button type="button" className="race-btn" onClick={() => refetch()}>Try again <Key k="Enter" /></button></RaceMessage>;
   if (!run) return <RaceMessage waiting title="Getting the race ready" />;
   const speed = `${Math.round(run.wpm)} words a minute`;
   return (
@@ -58,7 +47,7 @@ export default function ChallengePage() {
       title={fits ? `${run.username} typed ${speed}. Beat them.` : `${run.username} typed ${speed} on a ${run.device === "thumbs" ? "phone" : "keyboard"}`}
       line={fits ? "Same words, 15 seconds. A wrong key just waits for the right one." : `Open this link on a ${run.device === "thumbs" ? "phone" : "computer"} to race them. Here you can race the computer at the same level.`}
     >
-      <button type="button" className="race-btn" onClick={start}>{fits ? "Race" : "Race the computer"} {device === "keys" ? <kbd>Enter</kbd> : null}</button>
+      <button type="button" className="race-btn" onClick={start}>{fits ? "Race" : "Race the computer"} <Key k="Enter" /></button>
     </RaceMessage>
   );
 }
