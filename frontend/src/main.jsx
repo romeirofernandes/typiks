@@ -47,3 +47,6 @@ const draw = () => createRoot(document.getElementById('root')).render(
 
 // a page that did not come is asked for again while drawing, which also shows what went wrong
 loadPageAt(window.location.pathname).then(draw, draw)
+
+// visits are counted on the live site only, once the page is there
+if (import.meta.env.PROD) window.addEventListener('load', () => import('./lib/analytics.js').catch(() => {}))
