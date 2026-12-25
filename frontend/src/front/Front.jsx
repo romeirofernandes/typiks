@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Logo } from "@/components/brand/logo";
+import { ColorPicker } from "@/components/ui/color-picker";
+import { Key } from "@/components/ui/key";
 import { useAuth } from "@/hooks/useAuth";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { AuthPanel } from "./AuthPanel";
@@ -87,14 +89,6 @@ export default function Front() {
     for (const char of nativeEvent.data ?? "") machineRef.current.feed(secret ? "•" : char.toLowerCase());
   };
 
-  const race = signedIn ? (
-    <Link className="front-btn front-btn-main" to="/play">Race a person</Link>
-  ) : (
-    <button type="button" className="front-btn front-btn-main" onClick={actions.guest} disabled={Boolean(actions.pending)}>
-      {actions.pending === "guest" ? "Finding someone" : "Race a person"}
-    </button>
-  );
-
   return (
     <div
       className="front"
@@ -108,8 +102,9 @@ export default function Front() {
 
       <header className="front-top">
         <Link to="/" aria-label="typiks home"><Logo markClassName="size-5" /></Link>
+        <span className="front-color" data-hot><ColorPicker /><Key k="2" /></span>
         <Link to={landing ? (signedIn ? "/play" : "/signin") : "/"}>
-          {landing ? (signedIn ? "Play" : "Sign in") : "Back"}
+          {landing ? (signedIn ? "Play" : "Sign in") : "Back"} <Key k={landing ? "1" : "Escape"} />
         </Link>
       </header>
 
@@ -117,9 +112,8 @@ export default function Front() {
         <main className="front-hero">
           <h1>Type faster than a stranger</h1>
           <p>Live 1v1 typing races. Start typing to run the belt.</p>
-          {race}
+          <Link className="front-btn front-btn-main" to={signedIn ? "/play" : "/signup"}>Race a person <Key k="Enter" /></Link>
           <GamesPlayed />
-          {actions.error ? <p role="alert" className="front-error">{actions.error}</p> : null}
           <input
             ref={inputRef}
             className="front-ghost-input"
