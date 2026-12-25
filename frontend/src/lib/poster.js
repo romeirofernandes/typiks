@@ -64,7 +64,7 @@ function drawRace(ctx, { mine, theirs, ms }, color, { top, height }) {
 
 /**
  * One picture to send to people, as a PNG.
- * `name` and `wpm` are yours, `headline` is what you are proud of, `stats` are [label, value],
+ * `name` and `wpm` are yours (null when it is still to be typed), `headline` is what you are proud of, `stats` are [label, value],
  * and `race` is { mine, theirs, ms } when there is a race to draw.
  */
 export async function makePoster({ name, wpm, headline, stats, race }) {
@@ -105,7 +105,7 @@ export async function makePoster({ name, wpm, headline, stats, race }) {
   write(name, POSTER.width - EDGE - 92, EDGE + 43, 38, { align: "right", fit: 480 });
 
   const top = race ? 500 : 760;
-  const wide = write(String(Math.round(wpm)), EDGE - 14, top, race ? 340 : 500, { fill: color, spacing: -0.045 });
+  const wide = write(wpm === null ? "??" : String(Math.round(wpm)), EDGE - 14, top, race ? 340 : 500, { fill: color, spacing: -0.045 });
   write("wpm", EDGE + wide + 10, top, 72, { fill: DIM });
   write(headline, EDGE, top + 120, 68, { spacing: -0.025, fit: POSTER.width - EDGE * 2 });
 

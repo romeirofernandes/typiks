@@ -66,6 +66,14 @@ export function racePoster({ race, name, rival }) {
   };
 }
 
+/** The poster you get for today's race, before there is anything on it. */
+export const emptyPoster = ({ name, board: { day, total } }) => ({
+  name,
+  wpm: null,
+  headline: "Your speed goes here",
+  stats: [["Daily race", dayOf(day)], ["Raced so far", String(total)]],
+});
+
 export function dailyPoster({ name, board, wpm }) {
   const { day, me, total, streak } = board;
   const stats = [["Daily race", dayOf(day)]];
