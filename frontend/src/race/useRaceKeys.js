@@ -7,8 +7,9 @@ const typing = (target) => target instanceof HTMLElement && target.closest("inpu
  * The real keyboard, heard straight from the window: no hidden input that can lose focus, no autocorrect.
  * `press(char, time)` gets the moment the key went down, not the moment we got round to it.
  * `onProblem` hears about "layout" (an input method is swallowing the letters).
+ * `shared` is for a page with more on it than the race: space and enter still press a focused button there.
  */
-export function useRaceKeys({ press, onProblem, enabled }) {
+export function useRaceKeys({ press, onProblem, enabled, shared = false }) {
   const latest = useRef();
   latest.current = { press, onProblem };
 
@@ -17,6 +18,8 @@ export function useRaceKeys({ press, onProblem, enabled }) {
     loadKeySounds();
     const onDown = (event) => {
       if (event.metaKey || event.ctrlKey || event.altKey || typing(event.target)) return;
+      const pressable = { " ": "button", Enter: "a, button" }[event.key];
+      if (shared && event.target.closest?.(`[role='dialog']${pressable ? `, ${pressable}` : ""}`)) return;
       if (event.key === "Process" || event.isComposing || event.key === "Dead") {
         latest.current.onProblem?.("layout");
         return;
@@ -24,7 +27,7 @@ export function useRaceKeys({ press, onProblem, enabled }) {
       const letter = event.key.length === 1;
       // space scrolls and presses buttons, quote and slash open search in Firefox
       if (letter || event.key === "Backspace") event.preventDefault();
-      if (event.repeat) return;
+      if (event.repeat || (shared && /^\d$/.test(event.key))) return; // numbers open pages
       keyDown(event.code);
       if (letter) latest.current.press(event.key, event.timeStamp);
     };
@@ -35,5 +38,5 @@ export function useRaceKeys({ press, onProblem, enabled }) {
       window.removeEventListener("keydown", onDown);
       window.removeEventListener("keyup", onUp);
     };
-  }, [enabled]);
+  }, [enabled, shared]);
 }

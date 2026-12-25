@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { Image01Icon, Link01Icon } from "hugeicons-react";
 import { useNavigate } from "react-router-dom";
+import { CopyButton } from "@/components/ui/copy-button";
+import { Key } from "@/components/ui/key";
 import { useAuth } from "@/hooks/useAuth";
 import { useDevice } from "@/hooks/useDevice";
 import { useMe } from "@/hooks/useMe";
 import { apiFetch } from "@/lib/api-client";
 import { meKeys } from "@/lib/query-keys";
-import { shareChallenge } from "@/lib/share";
+import { racePoster, shareChallenge, sharePoster } from "@/lib/share";
 import { LocalRace } from "@/race/local-race";
 import { RaceResult } from "@/race/RaceResult";
 import { RaceScreen } from "@/race/RaceScreen";
-import { RANKED_SECONDS, newSeed, textFor } from "@shared/race.js";
+import { RANKED_SECONDS, textFor } from "@shared/race.js";
 import { WORDS_VERSION } from "@shared/race-words.js";
 
 const NOTES = { recorded: "Recorded earlier", challenge: "Recorded earlier", pacer: "Computer", standin: "Computer" };
@@ -20,12 +23,11 @@ const LINES = {
 };
 
 function newRace(rival) {
-  const seed = rival?.seed ?? newSeed();
-  return { seed, race: new LocalRace({ text: textFor(seed, RANKED_SECONDS), seconds: RANKED_SECONDS, rivalKeys: rival?.keys }) };
+  return new LocalRace({ text: textFor(rival.seed, RANKED_SECONDS), seconds: RANKED_SECONDS, rivalKeys: rival.keys });
 }
 
 /**
- * Against a recording or the computer, or alone. `rival` is { kind, name, seed, keys }.
+ * Against a recording or the computer. `rival` is { kind, name, seed, keys }.
  * Works without an account; then the race is not kept.
  */
 export function SoloRace({ rival }) {
@@ -34,7 +36,7 @@ export function SoloRace({ rival }) {
   const device = useDevice();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [{ seed, race }, setCurrent] = useState(() => newRace(rival));
+  const [race, setRace] = useState(() => newRace(rival));
   const [runId, setRunId] = useState(null);
 
   useEffect(() => {
@@ -43,7 +45,7 @@ export function SoloRace({ rival }) {
     let gone = false;
     const stop = race.on("phase", (phase) => {
       if (phase !== "finished" || !currentUser) return;
-      apiFetch(currentUser, { path: "/api/runs", method: "POST", body: { device, seed, words: WORDS_VERSION, keys: race.me.keys, misses: race.me.misses } })
+      apiFetch(currentUser, { path: "/api/runs", method: "POST", body: { device, seed: rival.seed, words: WORDS_VERSION, keys: race.me.keys, misses: race.me.misses } })
         .then(({ data }) => {
           if (!gone) setRunId(data.id);
           queryClient.invalidateQueries({ queryKey: meKeys.all });
@@ -55,11 +57,11 @@ export function SoloRace({ rival }) {
       cancelAnimationFrame(frame);
       stop();
     };
-  }, [race, seed, currentUser, device, queryClient]);
+  }, [race, rival, currentUser, device, queryClient]);
 
   const again = useCallback(() => {
     setRunId(null);
-    setCurrent(newRace(rival));
+    setRace(newRace(rival));
   }, [rival]);
   const leave = useCallback(() => navigate(currentUser ? "/play" : "/", { replace: true }), [navigate, currentUser]);
 
@@ -69,10 +71,9 @@ export function SoloRace({ rival }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [race, leave]);
 
-  const them = rival && { name: rival.name, note: NOTES[rival.kind] };
+  const them = { name: rival.name, note: NOTES[rival.kind] };
   let next = { label: "Next race", onClick: () => navigate("/play", { replace: true, state: { search: true } }) };
-  if (!rival) next = { label: "Again", onClick: again };
-  else if (!currentUser) next = { label: "Race someone live", onClick: () => navigate("/signup") };
+  if (!currentUser) next = { label: "Race someone live", onClick: () => navigate("/signup") };
 
   return (
     <RaceScreen
@@ -80,9 +81,10 @@ export function SoloRace({ rival }) {
       me={{ name: me?.username ?? "You" }}
       rival={them}
       result={(
-        <RaceResult race={race} rival={them} line={LINES[rival?.kind]} next={next} onLeave={leave}>
-          {rival ? <button type="button" className="race-btn" data-quiet onClick={again}>Try again</button> : null}
-          {runId ? <button type="button" className="race-btn" data-quiet onClick={() => shareChallenge(runId, race.me.wpm(race.durationMs))}>Challenge a friend</button> : null}
+        <RaceResult race={race} rival={them} line={LINES[rival.kind]} next={next} onLeave={leave}>
+          <button type="button" className="race-btn" data-quiet onClick={again}>Try again <Key k="T" /></button>
+          {runId ? <CopyButton k="L" icon={<Link01Icon size={18} />} run={() => shareChallenge(runId, race.me.wpm(race.durationMs))}>Challenge a friend</CopyButton> : null}
+          <CopyButton what="image" k="C" icon={<Image01Icon size={18} />} run={() => sharePoster(racePoster({ race, name: me?.username ?? "You", rival: rival.name }))} />
         </RaceResult>
       )}
     />

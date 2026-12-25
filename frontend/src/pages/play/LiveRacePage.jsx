@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { Image01Icon, Link01Icon } from "hugeicons-react";
 import { useNavigate, useParams } from "react-router-dom";
+import { CopyButton } from "@/components/ui/copy-button";
+import { Key } from "@/components/ui/key";
 import { useAuth } from "@/hooks/useAuth";
 import { meKeys } from "@/lib/query-keys";
-import { shareChallenge } from "@/lib/share";
+import { racePoster, shareChallenge, sharePoster } from "@/lib/share";
 import { RaceLink } from "@/race/race-link";
 import { RaceResult } from "@/race/RaceResult";
 import { RaceScreen } from "@/race/RaceScreen";
@@ -35,8 +38,8 @@ function ratingLine({ rated, ratings, me, race }) {
 function Rematch({ me, rival, rematch, onAsk }) {
   if (rival.left) return null;
   if (rematch.includes(me.id)) return <button type="button" className="race-btn" data-quiet disabled>Waiting for {rival.username}</button>;
-  if (rematch.includes(rival.id)) return <button type="button" className="race-btn" data-wanted onClick={onAsk}>{rival.username} wants a rematch</button>;
-  return <button type="button" className="race-btn" data-quiet onClick={onAsk}>Rematch</button>;
+  if (rematch.includes(rival.id)) return <button type="button" className="race-btn" data-wanted onClick={onAsk}>{rival.username} wants a rematch <Key k="R" /></button>;
+  return <button type="button" className="race-btn" data-quiet onClick={onAsk}>Rematch <Key k="R" /></button>;
 }
 
 function LiveRace({ gameId }) {
@@ -58,15 +61,15 @@ function LiveRace({ gameId }) {
 
   const next = useCallback(() => navigate("/play", { replace: true, state: { search: true } }), [navigate]);
   const leave = useCallback(() => navigate("/play", { replace: true }), [navigate]);
-  const nextButton = <button type="button" className="race-btn" onClick={next}>Find another race</button>;
-  const leaveButton = <button type="button" className="race-btn" data-quiet onClick={leave}>Back</button>;
+  const nextButton = <button type="button" className="race-btn" onClick={next}>Find another race <Key k="Enter" /></button>;
+  const leaveButton = <button type="button" className="race-btn" data-quiet onClick={leave}>Back <Key k="Escape" /></button>;
 
   // a finished race stays on screen whatever happens to the connection
   if (stopped && phase !== "finished") {
     return (
       <RaceMessage title={STOPPED[stopped] ?? "Something went wrong"}>
-        {stopped === "elsewhere" ? <button type="button" className="race-btn" onClick={() => link.resume()}>Race here instead</button> : null}
-        {stopped === "outdated" ? <button type="button" className="race-btn" onClick={() => window.location.reload()}>Reload</button> : null}
+        {stopped === "elsewhere" ? <button type="button" className="race-btn" onClick={() => link.resume()}>Race here instead <Key k="Enter" /></button> : null}
+        {stopped === "outdated" ? <button type="button" className="race-btn" onClick={() => window.location.reload()}>Reload <Key k="Enter" /></button> : null}
         {stopped === "elsewhere" || stopped === "outdated" ? null : nextButton}
         {leaveButton}
       </RaceMessage>
@@ -93,7 +96,8 @@ function LiveRace({ gameId }) {
       result={(
         <RaceResult race={race} rival={them} line={ratingLine(state)} next={{ label: "Next race", onClick: next }} onLeave={leave}>
           {online ? <Rematch {...state} onAsk={() => link.rematch()} /> : null}
-          {runId ? <button type="button" className="race-btn" data-quiet onClick={() => shareChallenge(runId, race.me.wpm(race.durationMs))}>Challenge a friend</button> : null}
+          {runId ? <CopyButton k="L" icon={<Link01Icon size={18} />} run={() => shareChallenge(runId, race.me.wpm(race.durationMs))}>Challenge a friend</CopyButton> : null}
+          <CopyButton what="image" k="C" icon={<Image01Icon size={18} />} run={() => sharePoster(racePoster({ race, name: me.username, rival: rival.username }))} />
         </RaceResult>
       )}
     />

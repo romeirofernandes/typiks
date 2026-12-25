@@ -1,24 +1,27 @@
 @import "../../race/button.css";
+@import "../../race/tape.css";
 
-.play { display: flex; min-height: calc(100svh - 4.5rem - env(safe-area-inset-bottom) - env(safe-area-inset-top)); flex-direction: column; padding-block: 2rem; }
-.play > * , .play-actions, .play-problem { padding-inline: clamp(1.25rem, 3vw, 2.5rem); }
+.play { --mine: var(--primary); display: flex; min-height: calc(100svh - 4.5rem - env(safe-area-inset-bottom) - env(safe-area-inset-top)); flex-direction: column; padding-block: 2rem; }
+.play > * , .play-actions, .play-problem { padding-inline: var(--gutter); }
 .play > .play-middle { margin-block: auto; padding: 2.5rem 0; }
 .play-best { font-size: 1.125rem; color: rgb(244 243 238 / 0.8); font-variant-numeric: tabular-nums; }
 .play-best b { font-weight: 500; color: var(--primary); }
 
-.play-words {
-  position: relative; overflow: hidden; padding-left: clamp(1.25rem, 3vw, 2.5rem); white-space: nowrap;
-  font-size: clamp(2.2rem, 1rem + 4.1vw, 4.75rem); font-weight: 450; line-height: 1.5;
-  mask-image: linear-gradient(90deg, black 70%, transparent); transition: opacity 250ms ease;
+.play .play-speed { min-height: 1.5em; padding-inline: var(--gutter); font-size: 1.125rem; color: rgb(244 243 238 / 0.8); font-variant-numeric: tabular-nums; }
+.play-speed b { font-weight: 500; color: var(--primary); }
+.play-words { outline: none; }
+.play-line {
+  --edge: var(--gutter);
+  position: relative; height: 1.5em; padding-left: var(--edge); font-size: clamp(2.2rem, 1rem + 4.1vw, 4.75rem);
+  opacity: 0; transition: opacity 200ms ease; user-select: none; -webkit-user-select: none;
 }
-.play-words i { display: inline-block; width: 4px; height: 1.05em; margin-right: 4px; border-radius: 2px; translate: 0 0.2em; background: var(--primary); box-shadow: 0 0 18px var(--primary); }
-.play[data-searching] .play-words { opacity: 0.45; }
-.play[data-searching] .play-words i { animation: play-wait 1s steps(1) infinite; }
-@keyframes play-wait { 50% { opacity: 0; } }
+.play-line[data-ready] { opacity: 1; }
+.play-line .race-tape { mask-image: linear-gradient(90deg, transparent, black calc(var(--edge) - 6px), black 70%, transparent); }
+.play-words[data-asleep] .race-caret { opacity: 0; } /* no caret where typing does nothing */
 
 .play-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 2rem; min-height: 56px; margin-top: 2rem; }
-.play-main { min-height: 56px; padding-inline: 1.75rem; border-radius: 16px; font-size: 1.125rem; }
-.play-quiet { display: inline-flex; align-items: center; min-height: 44px; border-radius: 8px; font-weight: 500; color: rgb(244 243 238 / 0.8); text-decoration: underline; text-decoration-color: rgb(244 243 238 / 0.3); text-underline-offset: 4px; transition: color 150ms ease; }
+.play-main { min-height: 56px; padding-inline: 1.5rem; font-size: 1.125rem; }
+.play-quiet { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 44px; border-radius: 8px; font-weight: 500; color: rgb(244 243 238 / 0.8); text-decoration: underline; text-decoration-color: rgb(244 243 238 / 0.3); text-underline-offset: 4px; transition: color 150ms ease; }
 .play-quiet:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 @media (hover: hover) { .play-quiet:hover { color: #f4f3ee; } }
 .play footer { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.25rem 3rem; min-height: 3.5rem; }
@@ -39,4 +42,17 @@
 .play-problem { min-height: 1.5em; margin-top: 0.75rem; color: #ff9b8a; }
 
 @media (min-width: 1024px) { .play { min-height: 100svh; padding-block: 2.5rem; } }
-@media (prefers-reduced-motion: reduce) { .play[data-searching] .play-words i { animation: none; } }
+
+/* the same keyboard in the same place as in the race, over the tabs, so nothing moves when the race starts */
+.play { --board: calc(4 * clamp(50px, 7.2svh, 60px) + max(0.75rem, env(safe-area-inset-bottom))); }
+.play .thumb-board { position: fixed; z-index: 31; padding-top: 0.75rem; background: var(--background); animation: play-board 220ms var(--ease-out); }
+@keyframes play-board { from { transform: translateY(100%); } }
+.play[data-board] footer { visibility: hidden; }
+:root:has(.play[data-board]) { --toast-lift: calc(4 * clamp(50px, 7.2svh, 60px) + max(0.75rem, env(safe-area-inset-bottom)) + 1.5rem); }
+@media (max-height: 560px) {
+  .play[data-board] { min-height: calc(100svh - var(--board) - 0.75rem); padding-block: 0; }
+  .play[data-board] :is(header, footer) { display: none; }
+  .play[data-board] > .play-middle { padding: 0; }
+  .play[data-board] .play-actions { margin-top: 0.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .play .thumb-board { animation: none; } }

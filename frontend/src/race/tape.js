@@ -28,10 +28,12 @@ export class Tape {
     this.caret = box(this.view, "race-caret"); // last, so yours is on top when you are level
   }
 
-  resize(width, height) {
+  /** With `rest`, your caret starts that far from the left and walks to its usual place before the text starts sliding. */
+  resize(width, height, { size, rest } = {}) {
     const phone = width < 640;
     this.width = width;
-    this.size = Math.min(phone ? 34 : 60, Math.max(28, width * (phone ? 0.088 : 0.044)));
+    this.size = size ?? Math.min(phone ? 34 : 60, Math.max(28, width * (phone ? 0.088 : 0.044)));
+    this.rest = rest ?? Infinity;
     this.anchor = width * (phone ? 0.32 : 0.38);
     this.line = this.size * LINE;
     const style = getComputedStyle(this.root);
@@ -42,8 +44,8 @@ export class Tape {
     this.view.style.lineHeight = `${this.line}px`;
     this.letters.setLayout(this.layout);
     this.lane?.setLayout(this.layout);
-    this.caret.style.transform = `translate(${this.anchor}px, ${this.top}px)`;
     this.caret.style.height = `${this.line}px`;
+    this.caretAt = null; // the line may have moved up or down
     if (this.rivalCaret) this.rivalCaret.style.height = `${this.line}px`;
     if (this.band) this.band.style.height = `${this.line}px`;
     this.place();
@@ -69,7 +71,10 @@ export class Tape {
   place() {
     const { x, words } = this.layout;
     const scroll = between(x, this.mine);
-    const left = this.anchor - scroll;
+    const caret = Math.min(this.anchor, this.rest + scroll);
+    const left = caret - scroll;
+    if (caret !== this.caretAt) this.caret.style.transform = `translate3d(${caret}px, ${this.top}px, 0)`;
+    this.caretAt = caret;
     this.letters.root.style.transform = `translate3d(${left}px, ${this.top}px, 0)`;
     if (this.lane) this.lane.root.style.transform = `translate3d(${left}px, ${this.laneTop}px, 0)`;
     // a screen of words either side is on the page, so one is always there before it slides in
