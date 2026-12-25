@@ -1,7 +1,7 @@
 "use client";;
 // beui.dev/components/motion/number/ticker
 
-import { animate, motion, useInView, useReducedMotion } from "motion/react";
+import { animate, m, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EASE_OUT } from "@/lib/ease";
 import { useLocale } from "@/lib/i18n";
@@ -167,7 +167,7 @@ function Digit({
       }}
     >
       <span className="invisible">{digit}</span>
-      <motion.span
+      <m.span
         ref={columnRef}
         initial={{ y: animateOnMount ? 0 : `-${digit * DIGIT_HEIGHT_EM}em` }}
         animate={{ y: `-${digit * DIGIT_HEIGHT_EM}em` }}
@@ -186,7 +186,7 @@ function Digit({
             {n}
           </span>
         ))}
-      </motion.span>
+      </m.span>
     </span>
   );
 }

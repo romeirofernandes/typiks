@@ -1,8 +1,7 @@
 "use client";;
 import { Cancel01Icon as X } from "hugeicons-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { isValidElement } from "react";
-import { Tooltip } from "@/components/motion/tooltip";
 import { EASE_OUT } from "@/lib/ease";
 import { cn } from "@/lib/utils";
 import { StatusIcon } from "./status-icon";
@@ -51,7 +50,7 @@ function Swap({
 }) {
   return (
     <AnimatePresence mode="popLayout" initial={false}>
-      <motion.span
+      <m.span
         key={id}
         initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4, filter: "blur(2px)" }}
         animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -60,7 +59,7 @@ function Swap({
         className={className}
       >
         {children}
-      </motion.span>
+      </m.span>
     </AnimatePresence>
   );
 }
@@ -150,7 +149,6 @@ export function ToastBody({
       {button("cancel")}
       {button("action")}
       {canClose ? (
-        <Tooltip content={dismissLabel} side="top">
           <button
             type="button"
             onClick={() => onClose?.(toast)}
@@ -162,7 +160,6 @@ export function ToastBody({
           >
             <X aria-hidden="true" className="size-3.5" />
           </button>
-        </Tooltip>
       ) : null}
     </span>
   ) : null;
