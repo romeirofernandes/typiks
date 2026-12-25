@@ -2,6 +2,7 @@ import { page } from "@/lib/page";
 
 /** Every page, each in a file of its own. */
 export const Front = page(() => import("../front/Front"));
+export const Ideas = page(() => import("../front/ideas/Ideas"));
 export const JoinPage = page(() => import("./room/JoinPage"));
 export const ChallengePage = page(() => import("./play/ChallengePage"));
 export const SignedIn = page(() => import("../components/layout/signed-in"));
@@ -25,6 +26,7 @@ const DRAWN = [
   ["/leaderboard", SignedIn, AppShell, LeaderboardPage],
   ["/profile", SignedIn, AppShell, ProfilePage],
   ["/room", SignedIn, AppShell, RoomPage],
+  ["/ideas", Ideas],
   ["/join", JoinPage],
   ["/race/daily", SignedIn, DailyRacePage],
   ["/race/solo", SignedIn, SoloRacePage],
