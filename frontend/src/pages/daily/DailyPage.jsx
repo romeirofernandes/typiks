@@ -36,17 +36,18 @@ function Raced({ board, left, name }) {
   const wpm = speedOf(me.letters);
   const poster = dailyPoster({ name, board, wpm });
   return (
-    <Panel className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,48%)] lg:min-h-0 lg:flex-1">
-      <div className="flex min-w-0 flex-col items-start">
-        <p className="text-[clamp(5.5rem,2rem+9vw,11rem)] font-medium leading-[0.85] tracking-[-0.045em] text-primary tabular-nums">{Math.round(wpm)}</p>
-        <p className="mt-4 text-2xl font-medium tracking-tight">words a minute, number {me.place} of {total}</p>
+    <Panel className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,48%)] lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(11rem,1fr)_auto]">
+      <div className="@container flex min-w-0 flex-col items-start">
+        <p className="text-[clamp(5rem,52cqw,11rem)] font-medium leading-[0.85] tracking-[-0.045em] text-primary tabular-nums">{Math.round(wpm)}</p>
+        <p className="mt-4 text-2xl font-medium tracking-tight text-balance">words a minute, number {me.place} of {total}</p>
         <p className="mt-1 text-foreground/75 tabular-nums">{streak > 1 ? `${streak} days in a row. ` : ""}Next race in {left}</p>
         <div className="mt-6 flex flex-wrap gap-3 sm:mt-auto sm:pt-6">
           <CopyButton what="image" main k="C" icon={<Image01Icon size={18} />} run={() => sharePoster(poster)} />
           <CopyButton what="the link" k="L" icon={<Link01Icon size={18} />} run={() => shareDaily({ ...board, wpm, place: me.place })} />
         </div>
       </div>
-      <Poster about={poster} className="w-full max-sm:max-w-72 sm:justify-self-end lg:max-w-[max(17rem,calc((100svh-13.5rem)*0.8))]" />
+      {/* as tall as the panel, unless that leaves no room for the words next to it */}
+      <Poster about={poster} className="w-full max-sm:max-w-72 lg:w-[min(calc((max(100svh,38rem)-13rem)*0.8),calc(100cqw-15.5rem))] lg:self-center" />
     </Panel>
   );
 }
@@ -75,8 +76,8 @@ function Today({ board, onOver }) {
   const { data: me } = useMe();
   const left = useTimeLeft(board.endsAt, onOver);
   return (
-    <Columns>
-      <Column>{board.me ? <Raced board={board} left={left} name={me?.username ?? "You"} /> : <ToRace board={board} left={left} />}</Column>
+    <Columns className="lg:max-[88rem]:grid-cols-[minmax(0,1fr)_20rem]">
+      <Column className="@container">{board.me ? <Raced board={board} left={left} name={me?.username ?? "You"} /> : <ToRace board={board} left={left} />}</Column>
       <Panel list title="Today so far" className="flex flex-col">
         {board.top.length
           ? <Scroll><RankList me={me?.username} unit="wpm" rows={board.top.map(({ username, letters, accuracy }) => ({ name: username, value: Math.round(speedOf(letters)), note: `${Math.round(accuracy)}% right` }))} /></Scroll>
