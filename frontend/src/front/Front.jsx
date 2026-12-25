@@ -8,15 +8,16 @@ import { Key } from "@/components/ui/key";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { useAuth } from "@/hooks/useAuth";
 import { useDevice } from "@/hooks/useDevice";
+import { PACE, TOP_WPM } from "@/lib/pace";
 import { rememberSpeed } from "@/lib/session";
 import { racePoster, sharePoster } from "@/lib/share";
 import { isCalm } from "@/race/motion";
 import { ThumbBoard } from "@/race/ThumbBoard";
+import { DIGIT, NumberSky } from "@/sky/number-sky";
 import { passSound } from "@/sound/race";
 import { AuthPanel } from "./AuthPanel";
 import { ForgotPanel } from "./ForgotPanel";
 import { GamesPlayed } from "./GamesPlayed";
-import { NumberSky } from "./number-sky";
 import { useAuthActions } from "./useAuthActions";
 import { useTry } from "./useTry";
 import "@/race/button.css";
@@ -24,9 +25,6 @@ import "@/race/tape.css";
 import "./front.css";
 
 const VIEWS = { "/signin": "signin", "/signup": "signup", "/forgot-password": "forgot" };
-const FACES = [["juniper", 30], ["otto", 45], ["river", 60], ["nova", 80], ["biscuit", 100]]; // words a minute
-const TOP_WPM = 115; // the end of their line
-const DIGIT = 0.62; // the room for one digit, in letter heights; front.css has it too
 const READOUT_MS = 320;
 const FIRST_READOUT_MS = 900; // before that it would be all over the place
 const TYPING_MS = 900; // since the last key
@@ -45,8 +43,8 @@ function boxOf(node, page) {
 function titleOf({ landing, over, passed }) {
   if (!over) return "How fast can you type?";
   if (!landing) return "Now race someone your speed";
-  if (passed === FACES.length) return "Nobody left to pass";
-  return passed ? `You passed ${passed} of ${FACES.length}` : "That is your number to beat";
+  if (passed === PACE.length) return "Nobody left to pass";
+  return passed ? `You passed ${passed} of ${PACE.length}` : "That is your number to beat";
 }
 
 function Result({ race, again, to }) {
@@ -118,7 +116,7 @@ export default function Front() {
 
       at.shown += (at.wpm - at.shown) * (1 - Math.exp(-6 * dt));
       marker.style.transform = `translateX(${Math.min(1, at.shown / TOP_WPM) * 100}cqw)`;
-      FACES.forEach(([name, wpm]) => {
+      PACE.forEach(([name, wpm]) => {
         const face = nodes.current[name];
         const behind = !waiting && at.shown >= wpm;
         if (face.hasAttribute("data-passed") === behind) return;
@@ -183,7 +181,7 @@ export default function Front() {
     if (phase !== "finished") return;
     const wpm = race.me.wpm(race.durationMs);
     rememberSpeed(wpm);
-    setPassed(FACES.filter(([, speed]) => Math.round(wpm) >= speed).length);
+    setPassed(PACE.filter(([, speed]) => Math.round(wpm) >= speed).length);
   }, [phase, race]);
 
   // an error belongs to the page it happened on
@@ -211,7 +209,7 @@ export default function Front() {
       </div>
       <div className="front-line" aria-hidden="true">
         <div>
-          {FACES.map(([name, wpm]) => (
+          {PACE.map(([name, wpm]) => (
             <span key={name} ref={node(name)} className="front-face" style={{ left: `${(wpm / TOP_WPM) * 100}%` }}><UserAvatar username={name} className="size-(--face)" /><em>{wpm}</em></span>
           ))}
           <span ref={node("me")} className="front-me"><i /><em>You</em></span>

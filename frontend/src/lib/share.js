@@ -62,7 +62,7 @@ export function racePoster({ race, name, rival }) {
     wpm: me.wpm(durationMs),
     headline,
     stats: [["Accuracy", `${Math.round(me.accuracy)}%`], ["Clean words in a row", String(me.bestStreak)]],
-    race: { mine: me.keys, theirs: race.rival?.keys, ms: durationMs },
+    race: rival && { rival, mine: me.count, theirs: race.rival.count },
   };
 }
 

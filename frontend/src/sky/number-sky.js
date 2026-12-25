@@ -1,7 +1,8 @@
-import { BELT, HEAD, Sky } from "@/sky/sky";
+import { BELT, HEAD, Sky } from "./sky";
 
 const HITS = 8;
 const ROLL_MS = 400; // the way torph.dev moves a number: what changed rolls down, the rest stays
+export const DIGIT = 0.62; // the room for one digit, in letter heights; front.css has it too
 const DIGITS = 3;
 const WIDE = 1.9; // room for three of them, in letters
 const easeOut = (t) => (t < 1 ? 1 - 2 ** (-10 * t) : 1);
@@ -92,11 +93,11 @@ export class NumberSky extends Sky {
     this.pointer = [-9, -9];
   }
 
-  /** `box` is where the digits go, in css pixels from the top left: { left, base, size, advance }, and `line` the middle of the words. */
-  place(width, height, { box, line }) {
+  /** `box` is where the digits go, in css pixels from the top left: { left, base, size, advance }, and `line` the height where the light keeps quiet. */
+  place(width, height, { box, line }, sharpness) {
     this.page = { width, height };
     this.box = box;
-    this.resize(width, height, { x: width * 0.5, y: height * 1.12, s: 1 });
+    this.resize(width, height, { x: width * 0.5, y: height * 1.12, s: 1 }, sharpness);
     this.gl.uniform1f(this.at.line, line / height);
     this.paint();
   }
