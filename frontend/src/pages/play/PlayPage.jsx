@@ -8,11 +8,12 @@ import { useDevice } from "@/hooks/useDevice";
 import { useFriends, useRaceFriend } from "@/hooks/useFriends";
 import { useMe } from "@/hooks/useMe";
 import { loadKeySounds } from "@/sound/keys";
+import { LiveRacePage, SoloRacePage } from "../pages";
 import { useRaceSearch } from "./useRaceSearch";
 import { WarmUp } from "./WarmUp";
 import "./play.css";
 
-const loadRace = () => Promise.all([import("./LiveRacePage"), import("./SoloRacePage")]);
+const loadRace = () => [LiveRacePage, SoloRacePage].forEach((part) => part.load().catch(() => {}));
 
 function Best({ me }) {
   if (!me) return <p className="play-best" aria-hidden="true">&nbsp;</p>;
