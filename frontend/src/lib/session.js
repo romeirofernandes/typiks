@@ -38,6 +38,10 @@ export function triedSpeed() {
   try { return Number(sessionStorage.getItem(TRIED)) || undefined; } catch { return undefined; }
 }
 
+/** The friends' room you were in last, to go back to: { code, device }. Null forgets it. */
+export const rememberRoom = (room) => keep("room", room);
+export const lastRoom = () => lastTime("room") ?? null;
+
 /** What the server said last time, to have something on the page while it is asked again. Gone when you sign out. */
 export function lastTime(name) {
   try {

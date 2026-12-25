@@ -1,7 +1,7 @@
 import { useDeferredValue, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Delete02Icon } from "hugeicons-react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Page, PageNote } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/motion/input";
@@ -14,10 +14,26 @@ import { useDevice } from "@/hooks/useDevice";
 import { useFriendActions, useFriends, useRaceFriend, useWaiting } from "@/hooks/useFriends";
 import { apiFetch } from "@/lib/api-client";
 import { cleanRoomCode, openRoom } from "@/lib/links";
-import { peopleKeys } from "@/lib/query-keys";
+import { peopleKeys, roomKeys } from "@/lib/query-keys";
+import { lastRoom } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import "@/race/button.css";
 import "./friends.css";
+
+/** The room you just left, for as long as it is still there. */
+function Rejoin({ device }) {
+  const [last] = useState(lastRoom);
+  const mine = last?.device === device;
+  const { data: room } = useQuery({
+    queryKey: roomKeys.status(last?.code),
+    queryFn: () => apiFetch(`/api/rooms/${last.code}/status`).then(({ data }) => data),
+    enabled: mine,
+    staleTime: 0,
+    refetchInterval: 20_000,
+  });
+  if (!mine || !room?.exists || room.full) return null;
+  return <Link className="race-btn max-sm:w-full" data-wanted to={`/room/${last.code}`}>Rejoin room {last.code} <Key k="B" /></Link>;
+}
 
 function RoomDoor() {
   const { state: { currentUser } } = useAuth();
@@ -37,6 +53,7 @@ function RoomDoor() {
   };
   return (
     <div className="flex flex-wrap items-center gap-3 max-sm:w-full">
+      <Rejoin device={device} />
       <form onSubmit={enter} data-hot className="flex items-center gap-2 max-sm:flex-1">
         <Input aria-label="Room code" placeholder="Room code" value={code} onChange={(value) => setCode(cleanRoomCode(value))} rightIcon={<span className="pr-3"><Key k="I" /></span>} autoCapitalize="characters" autoCorrect="off" autoComplete="off" spellCheck={false} className="min-w-0 flex-1 sm:w-44" />
         {code.length === 6 ? <Button type="submit" variant="quiet">Join <Key k="Enter" /></Button> : null}
