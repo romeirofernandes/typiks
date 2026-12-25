@@ -23,13 +23,12 @@ export default function Front() {
   const thumbs = useMediaQuery(THUMBS);
   const [username, setUsername] = useState("");
   const [waiting, setWaiting] = useState("t"); // the letter the thumb keyboard should point at
-  const canvasRef = useRef(null);
-  const benchRef = useRef(null);
+  const svgRef = useRef(null);
   const machineRef = useRef(null);
   const inputRef = useRef(null);
 
   useEffect(() => {
-    const machine = new Machine(canvasRef.current, benchRef.current);
+    const machine = new Machine(svgRef.current);
     machineRef.current = machine;
     return () => machine.destroy();
   }, []);
@@ -84,8 +83,7 @@ export default function Front() {
         if (landing && !thumbs && !event.target.closest("a, button")) inputRef.current?.focus({ preventScroll: true });
       }}
     >
-      <canvas ref={benchRef} className="front-machine" aria-hidden="true" />
-      <canvas ref={canvasRef} className="front-machine" aria-hidden="true" />
+      <svg ref={svgRef} className="front-machine" aria-hidden="true" />
 
       <header className="front-top">
         <Link to="/" aria-label="typiks home"><Logo markClassName="size-5" /></Link>
@@ -97,11 +95,9 @@ export default function Front() {
       {landing ? (
         <main className="front-hero">
           <h1>Type faster than a stranger</h1>
-          <div>
-            <p>Live 1v1 typing races. Start typing to turn the machine on.</p>
-            {race}
-            {actions.error ? <p role="alert" className="front-error">{actions.error}</p> : null}
-          </div>
+          <p>Live 1v1 typing races. Start typing to run the belt.</p>
+          {race}
+          {actions.error ? <p role="alert" className="front-error">{actions.error}</p> : null}
           <input
             ref={inputRef}
             className="front-ghost-input"

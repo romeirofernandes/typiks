@@ -24,9 +24,59 @@
 .front :is(h1, p, button, input, label) { font-family: inherit; letter-spacing: inherit; }
 .front :is(a, button, input):focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
 
-/* the bench, and the machine on it: they fade in together, once the first frame is drawn */
-.front-machine { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; opacity: 0; transition: opacity 400ms ease; }
-.front-machine:has(+ [data-ready]), .front-machine[data-ready] { opacity: 1; }
+/* ---------- the drawing ---------- */
+.front-machine { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; opacity: 0; transition: opacity 400ms ease; user-select: none; }
+.front-machine[data-ready] { opacity: 1; }
+.front-machine path, .front-machine rect { vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.front-machine :is(.l1, .l2, .l3, .l4, .edge) { fill: none; stroke-width: 1.25px; }
+.front-machine .l1 { stroke: #a5a6ad; }
+.front-machine .l2 { stroke: #5d5e67; }
+.front-machine .l3 { stroke: #484951; }
+.front-machine .l4 { stroke: #2c2d34; }
+.front-machine .s0 { fill: #141519; }
+.front-machine .s1 { fill: #16171b; }
+.front-machine .s2 { fill: #18191e; }
+.front-machine .s3 { fill: #1a1b20; }
+.front-machine .top { fill: #1c1d22; }
+.front-machine .roller { fill: #111216; stroke: #5d5e67; stroke-width: 1.25px; }
+.front-machine .roof { stroke-width: 1px; }
+.front-machine .r0 { fill: #1b1c21; stroke: #1b1c21; }
+.front-machine .r1 { fill: #1e1f24; stroke: #1e1f24; }
+.front-machine .r2 { fill: #212228; stroke: #212228; }
+.front-machine .r3 { fill: #24252b; stroke: #24252b; }
+.front-machine .r4 { fill: #27282f; stroke: #27282f; }
+.front-machine .r5 { fill: #2a2b32; stroke: #2a2b32; }
+.front-machine .rib { fill: rgb(242 239 230 / 0.04); stroke: #5d5e67; stroke-width: 1.25px; }
+.front-machine .wall { fill: #1a1b20; }
+.front-machine .frame { fill: #15161a; fill-rule: evenodd; }
+.front-machine .mouth { fill: #0a0b0d; }
+.front-machine .light { fill: var(--lime); opacity: calc(var(--power, 0) * 0.2); }
+.front-machine .panel rect { fill: #0a0b0d; stroke: #5d5e67; stroke-width: 1.25px; }
+.front-machine .panel text { font-size: 24px; font-weight: 500; fill: var(--lime); opacity: calc(0.35 + var(--power, 0) * 0.65); font-variant-numeric: tabular-nums; }
+.front-machine .key .s0 { fill: #9dab49; }
+.front-machine .key .s1 { fill: #a4b24d; }
+.front-machine .key .s2 { fill: #acbb51; }
+.front-machine .key .s3 { fill: #b4c356; }
+.front-machine .key .top { fill: var(--lime); }
+.front-machine .key .edge { stroke: #f0fba0; stroke-opacity: 0.55; }
+.front-machine .key .dish { fill: #e2f07c; stroke: #b4c356; stroke-width: 1.25px; }
+.front-machine .key text { font-size: 31px; font-weight: 500; fill: var(--ink); }
+.front-machine .key-space .s0 { fill: #a9a69b; }
+.front-machine .key-space .s1 { fill: #b1aea3; }
+.front-machine .key-space .s2 { fill: #b9b6ab; }
+.front-machine .key-space .s3 { fill: #c2bfb3; }
+.front-machine .key-space .top { fill: #e9e6dc; }
+.front-machine .key-space .edge { stroke: white; }
+.front-machine .key-space .dish { fill: var(--bone); stroke: #c2bfb3; }
+.front-machine .words text { font-weight: 450; fill: var(--bone); }
+.front-machine .words .done { opacity: 0.25; }
+.front-machine .words .next { fill: var(--ink); }
+.front-machine .caret { fill: var(--lime); }
+.front-machine[data-idle] .caret { animation: front-wait 1.6s ease-in-out infinite; }
+@keyframes front-wait { 50% { opacity: 0.7; } }
+.front-machine[data-wrong] .caret { fill: #e5341d; animation: none; }
+.front-machine[data-wrong] .words .next { fill: white; }
+.front-machine[data-wrong] .panel text { fill: #ff6a4d; opacity: 1; }
 
 .front-top {
   position: absolute; inset: 0 0 auto; z-index: 5;
@@ -37,9 +87,9 @@
 .front-top a { display: inline-flex; align-items: center; min-height: 44px; }
 .front-top a:first-child { font-size: 1.25rem; }
 
-.front-hero { position: absolute; inset: auto var(--pad) clamp(1.5rem, 6svh, 3.5rem); display: flex; align-items: end; justify-content: space-between; gap: 2rem; }
-.front-hero h1 { max-width: 9em; font-size: min(5.6vw, 10.4svh); line-height: 1; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance; }
-.front-hero p { margin-bottom: 1.25rem; max-width: 17rem; color: var(--dim); text-wrap: pretty; }
+.front-hero { position: absolute; left: var(--pad); bottom: clamp(1.5rem, 6svh, 3.5rem); width: 42vw; }
+.front-hero h1 { font-size: min(4.6vw, 8.4svh); line-height: 1.03; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance; }
+.front-hero p { margin: 0.9rem 0 1.4rem; max-width: 24rem; color: var(--dim); text-wrap: pretty; }
 .front-hero .front-error { margin: 0.75rem 0 0; }
 /* on screen but invisible, so a tap opens the keyboard without scrolling or zooming */
 .front-ghost-input { position: absolute; bottom: 30%; left: 50%; width: 1px; height: 1px; opacity: 0; font-size: 16px; }
@@ -109,7 +159,7 @@
 .thumb-board [data-down="wrong"] span { background: #e5341d; color: white; box-shadow: 0 1px 0 #7d1a0d; }
 
 @media (max-width: 899px) and (max-aspect-ratio: 13/10) {
-  .front-hero { inset: 4.75rem var(--pad) auto; display: block; }
+  .front-hero { inset: 4.75rem var(--pad) auto; width: auto; }
   .front-hero h1 { font-size: clamp(2.1rem, 7vw, 3.5rem); }
   .front-hero p { margin: 0.6rem 0 1rem; max-width: 24rem; }
   .front-side { inset: 27% 0 0; background: linear-gradient(transparent, var(--ink) 1.25rem); place-items: start center; padding-top: 1rem; }
@@ -117,9 +167,11 @@
 /* a phone on its side */
 @media (max-height: 499px) and (orientation: landscape) {
   .front[data-view="landing"] { min-height: 0; }
-  .front-hero p { margin-bottom: 0.7rem; font-size: 0.8rem; }
+  .front-hero h1 { margin-bottom: 0.7rem; }
+  .front-hero p:not([role]) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .front-machine { transition: none; }
+  .front-machine[data-idle] .caret { animation: none; }
   .thumb-board [data-hint] span { animation: none; background: var(--lime); color: var(--ink); }
 }
