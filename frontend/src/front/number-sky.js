@@ -39,10 +39,12 @@ void main() {
   float shape = smoothstep(.42, .58, number(uv, at, 0.));
   float rim = shape * (1. - smoothstep(.45, .98, number(uv, at, 3.)));
 
-  // the page: only the light off the bottom. Letters are for the number
+  // the page: the light off the bottom, which stays off the number
   float hush = smoothstep(.0, .25, abs(c.y - line));
   float l = clamp(light(p) * mix(.35, 1., hush), 0., 1.);
-  vec3 page = tint(l * .72);
+  float k = clamp(light(c) * mix(.35, 1., hush), 0., 1.) * (.72 + .5 * noise(at * vec2(.35, .9)));
+  vec3 base = tint(l * .72);
+  vec3 page = mix(base, mix(tint(min(1.1, k * .75 + .42)), base * .52, smoothstep(.62, .9, l)), glyph(k, at, f) * smoothstep(.03, .2, k) * .85);
 
   // the number: letters glow where it is dark and cut into it where it is bright
   float grain = burn * (.80 + .34 * noise(at * vec2(.6, 1.3) + floor(time * 1.6)));
