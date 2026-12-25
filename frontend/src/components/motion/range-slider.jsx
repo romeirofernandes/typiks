@@ -79,7 +79,7 @@ export function RangeSlider({
         if (event.button === 0) event.preventDefault();
       }}
       className={cn(
-        "relative flex h-10 w-full touch-none items-center overflow-hidden rounded-lg bg-muted",
+        "relative flex h-12 w-full touch-none items-center overflow-hidden rounded-lg bg-foreground/8",
         // Keyboard focus outlines the whole track, drawn inside its edge, as
         // the other sliders ring their whole surface. An inset ring on the
         // 4px handle had no room to show.

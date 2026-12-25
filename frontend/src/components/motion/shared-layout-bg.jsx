@@ -73,7 +73,7 @@ export function SharedLayoutBg({
                   layoutId={`shared-bg-${uid}`}
                   transition={reduce ? { duration: 0 } : SPRING_LAYOUT}
                   className={cn(
-                    "pointer-events-none absolute inset-y-0 rounded-2xl bg-muted/80",
+                    "pointer-events-none absolute inset-y-0 rounded-xl bg-muted/80",
                     pillContainerClassName,
                     pillClassName
                   )}

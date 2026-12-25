@@ -10,7 +10,7 @@ const RANK_CHIP = {
 export function RankChip({ rank, className }) {
   const tone = RANK_CHIP[rank] ?? "border-transparent text-muted-foreground";
   return (
-    <span className={cn("inline-flex h-6 min-w-6 items-center justify-center rounded-sm border px-1 text-xs font-semibold tabular-nums", tone, className)}>
+    <span className={cn("inline-flex h-7 min-w-7 items-center justify-center rounded-sm border px-1 text-sm font-semibold tabular-nums", tone, className)}>
       {rank}
     </span>
   );
