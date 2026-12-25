@@ -1,9 +1,12 @@
-import { Suspense, lazy, useEffect, useRef } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { NumberTicker } from "@/components/motion/number-ticker";
+import { Key } from "@/components/ui/key";
+import { ACCENTS } from "@/lib/accents";
+import { getPreferences } from "@/lib/player-preferences";
 import { isCalm } from "./motion";
 
 const Confetti = lazy(() => import("react-confetti"));
-const COLORS = ["#a98bff", "#d8c8ff", "#6f4fe0", "#f4f3ee"];
+const colors = () => [ACCENTS[getPreferences().accent].color, "#f4f3ee"];
 
 /** Fingers are still going when the clock runs out; their last keys must not press a button. */
 const SETTLE_MS = 700;
@@ -20,37 +23,23 @@ function headline(race, name, left) {
 }
 
 /**
- * How it went, and what next. Enter does `next`, Escape does `onLeave`; other choices go in as children.
+ * How it went, and what next. Other choices go in as children.
  * `board` is for races with more than two people, who need more than a headline.
  * `line` is one sentence under the numbers, about the rating for example.
  */
 export function RaceResult({ race, rival, title, board, line, next, onLeave, children }) {
   const { me, outcome } = race;
-  const latest = useRef();
-  latest.current = { next, onLeave };
-
+  const [settling, setSettling] = useState(true);
   useEffect(() => {
-    let ready = false;
-    const timer = setTimeout(() => { ready = true; }, SETTLE_MS);
-    const onKey = (event) => {
-      if (!ready || event.repeat) return;
-      if (event.key === "Escape") latest.current.onLeave();
-      if (event.key !== "Enter" || event.target.closest?.("a, button")) return;
-      event.preventDefault();
-      latest.current.next.onClick();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("keydown", onKey);
-    };
+    const timer = setTimeout(() => setSettling(false), SETTLE_MS);
+    return () => clearTimeout(timer);
   }, []);
 
   return (
-    <section className="race-result" aria-live="polite">
+    <section className="race-result" data-settling={settling || undefined} aria-live="polite">
       {outcome > 0 && !isCalm() ? (
         <Suspense fallback={null}>
-          <Confetti className="race-confetti" width={window.innerWidth} height={window.innerHeight} recycle={false} numberOfPieces={220} gravity={0.22} colors={COLORS} />
+          <Confetti className="race-confetti" width={window.innerWidth} height={window.innerHeight} recycle={false} numberOfPieces={220} gravity={0.22} colors={colors()} />
         </Suspense>
       ) : null}
       <h1>{title ?? headline(race, rival?.name, rival?.left)}</h1>
@@ -66,10 +55,10 @@ export function RaceResult({ race, rival, title, board, line, next, onLeave, chi
       {board}
       <p className="race-line">{line}</p>
       <div className="race-actions">
-        <button type="button" className="race-btn" onClick={next.onClick}>{next.label} <kbd>Enter</kbd></button>
+        <button type="button" className="race-btn" onClick={next.onClick}>{next.label} <Key k="Enter" /></button>
         {children}
       </div>
-      <button type="button" className="race-quiet" onClick={onLeave}>Done</button>
+      <button type="button" className="race-quiet" onClick={onLeave}>Done <Key k="Escape" /></button>
     </section>
   );
 }
