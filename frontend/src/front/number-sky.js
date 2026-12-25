@@ -1,19 +1,30 @@
 import { BELT, HEAD, Sky } from "@/sky/sky";
 
 const HITS = 8;
-const FLIP_MS = 170;
+const ROLL_MS = 400; // the way torph.dev moves a number: what changed rolls down, the rest stays
+const DIGITS = 3;
+const WIDE = 1.9; // room for three of them, in letters
+const easeOut = (t) => (t < 1 ? 1 - 2 ** (-10 * t) : 1);
 const PAD = 0.1; // room around the digits, in letters
 
 const SHADER = `${HEAD}${BELT}
 uniform sampler2D digits;   // red: the number that was, green: the number that is
 uniform vec4 area;          // where that picture is on the page
-uniform float flip, heat, birth, line; // line: the middle of the words, in page heights
+uniform vec3 roll;          // how far the new digits are, and how much there is to see of the old and the new ones
+uniform float changed[${DIGITS}], advance; // which digits roll, and how wide one is in that picture
+uniform float heat, birth, line; // line: the middle of the words, in page heights
 uniform vec3 hits[${HITS}]; // where the light was struck, and how long ago
 uniform vec2 pointer;
 
-float number(vec2 uv, vec2 at, float blur) {
-  vec2 n = textureLod(digits, uv, blur).rg;
-  return mix(n.r, n.g, smoothstep(0., .35, flip * 1.35 - hash(at + 9.)));
+// the old digit and the new one at a place in the picture, and how much of each is there
+vec4 digit(vec2 uv, float blur) {
+  int i = clamp(int(floor((uv.x - ${(PAD / (WIDE + 2 * PAD)).toFixed(4)}) / advance)), 0, ${DIGITS - 1});
+  if (changed[i] < .5) return vec4(0., textureLod(digits, uv, blur).g, 0., 1.);
+  // they go in and out inside their own line, never over what is around it
+  float inside = smoothstep(.02, .14, uv.y) * (1. - smoothstep(.88, .98, uv.y));
+  float before = textureLod(digits, uv - vec2(0., roll.x * .85), blur).r;
+  float now = textureLod(digits, uv + vec2(0., (1. - roll.x) * .85), blur).g;
+  return vec4(before, now, roll.yz * mix(inside, 1., step(1., roll.x)));
 }
 void main() {
   vec2 f = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y);
@@ -36,8 +47,10 @@ void main() {
   float lit = smoothstep(0., .3, birth * 1.3 - hash(at + 5.) * .55 - clamp(near.x, 0., 1.) * .45);
   burn = clamp(burn * lit, .035, 1.12);
 
-  float shape = smoothstep(.42, .58, number(uv, at, 0.));
-  float rim = shape * (1. - smoothstep(.45, .98, number(uv, at, 3.)));
+  vec4 sharp = digit(uv, 0.), soft = digit(uv, 3.);
+  vec2 there = smoothstep(.42, .58, sharp.xy) * sharp.zw;
+  float shape = max(there.x, there.y);
+  float rim = max(there.x * (1. - smoothstep(.45, .98, soft.x)), there.y * (1. - smoothstep(.45, .98, soft.y)));
 
   // the page: the light off the bottom, which stays off the number
   float hush = smoothstep(.0, .25, abs(c.y - line));
@@ -63,7 +76,7 @@ export class NumberSky extends Sky {
 
   constructor(canvas, gl, program) {
     super(canvas, gl, program);
-    ["digits", "area", "flip", "heat", "birth", "line", "hits", "pointer"].forEach((name) => { this.at[name] = gl.getUniformLocation(program, name); });
+    ["digits", "area", "roll", "changed", "advance", "heat", "birth", "line", "hits", "pointer"].forEach((name) => { this.at[name] = gl.getUniformLocation(program, name); });
     this.picture = document.createElement("canvas");
     this.texture = gl.createTexture();
     gl.activeTexture(gl.TEXTURE1);
@@ -73,6 +86,7 @@ export class NumberSky extends Sky {
     gl.activeTexture(gl.TEXTURE0);
     this.hits = Array.from({ length: HITS }, () => [0, 0, 99]);
     this.before = this.now = "";
+    this.changed = Array(DIGITS).fill(0);
     this.born = this.flipped = -Infinity;
     this.heat = 0;
     this.pointer = [-9, -9];
@@ -90,6 +104,7 @@ export class NumberSky extends Sky {
   show(text) {
     if (text === this.now) return;
     this.before = this.now;
+    this.changed = Array.from({ length: DIGITS }, (_, i) => Number(text.length !== this.before.length || text[i] !== this.before[i]));
     this.now = text;
     this.flipped = performance.now();
     this.paint();
@@ -111,7 +126,7 @@ export class NumberSky extends Sky {
   paint() {
     if (!this.box) return;
     const { gl, picture, box: { left, base, size, advance }, ratio } = this;
-    const area = { x: left - size * PAD, y: base - size * (0.75 + PAD), width: size * (1.9 + 2 * PAD), height: size * (0.75 + 2 * PAD) };
+    const area = { x: left - size * PAD, y: base - size * (0.75 + PAD), width: size * (WIDE + 2 * PAD), height: size * (0.75 + 2 * PAD) };
     // as sharp as the page, up to what is quick to hand over a few times a second
     const scale = Math.min(ratio, 1400 / area.width);
     picture.width = Math.round(area.width * scale);
@@ -131,6 +146,8 @@ export class NumberSky extends Sky {
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.activeTexture(gl.TEXTURE0);
     gl.uniform4f(this.at.area, area.x * ratio, area.y * ratio, area.width * ratio, area.height * ratio);
+    gl.uniform1f(this.at.advance, advance / area.width);
+    gl.uniform1fv(this.at.changed, this.changed);
     this.stale = true;
   }
 
@@ -140,7 +157,8 @@ export class NumberSky extends Sky {
     if (this.born < 0) this.born = now;
     this.heat += (heat - this.heat) * (1 - Math.exp(-3.5 * dt));
     this.hits.forEach((hit) => { hit[2] += dt; });
-    gl.uniform1f(at.flip, still ? 1 : Math.min(1, (now - this.flipped) / FLIP_MS));
+    const t = still ? 1 : Math.min(1, (now - this.flipped) / ROLL_MS);
+    gl.uniform3f(at.roll, easeOut(t), Math.max(0, 1 - t / 0.45), Math.min(1, t / 0.25));
     gl.uniform1f(at.heat, this.heat);
     gl.uniform1f(at.birth, still ? 1 : Math.min(1, (now - this.born) / 1100));
     gl.uniform3fv(at.hits, this.hits.flat());
