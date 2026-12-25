@@ -3,7 +3,6 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Page, PageNote, Panel } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { Key } from "@/components/ui/key";
-import { RankChip } from "@/components/ui/rank-chip";
 import { RankList } from "@/components/ui/rank-list";
 import { Scroll } from "@/components/ui/scroll";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -15,36 +14,36 @@ import { tierOf } from "@/lib/tiers";
 import { cn } from "@/lib/utils";
 
 const DEVICES = [{ value: "keys", label: "Keyboard" }, { value: "thumbs", label: "Phone" }];
-const PLACES = [1, 2, 3];
 const best = (wpm) => (wpm ? `${Math.round(wpm)} wpm` : "–");
 
-/** The first three, big: beside the list, or across the page when there is no list yet. A place nobody has taken says so. */
+// in reading order; `order-*` puts the winner in the middle. The top of a side block leans toward the middle one.
+const STEPS = [
+  { place: 1, at: "order-2 z-1", height: "h-[58%]", top: "[clip-path:polygon(9%_0,91%_0,100%_100%,0_100%)] bg-[color-mix(in_oklab,var(--primary)_60%,white)]", front: "bg-primary text-primary-foreground" },
+  { place: 2, at: "order-1", height: "h-[42%]", top: "[clip-path:polygon(14%_0,100%_0,100%_100%,0_100%)] bg-[color-mix(in_oklab,var(--card)_72%,white)]", front: "rounded-bl-3xl bg-[color-mix(in_oklab,var(--card)_88%,white)]" },
+  { place: 3, at: "order-3", height: "h-[33%]", top: "[clip-path:polygon(0_0,86%_0,100%_100%,0_100%)] bg-[color-mix(in_oklab,var(--card)_78%,white)]", front: "rounded-br-3xl bg-[color-mix(in_oklab,var(--card)_94%,white)]" },
+];
+
+/** The first three on a podium: beside the list, or alone in the middle when there is no list yet. */
 function Podium({ players, me, wide }) {
   return (
-    <ol className={cn("grid gap-4 sm:grid-cols-3", wide ? "lg:max-h-96 lg:flex-1" : "lg:min-h-0 lg:grid-cols-1 lg:grid-rows-[1.3fr_1fr_1fr]")}>
-      {PLACES.map((place) => {
+    <ol className={cn("grid h-84 grid-cols-3 lg:h-auto lg:min-h-0", wide && "mx-auto w-full max-w-3xl lg:flex-1")}>
+      {STEPS.map(({ place, at, height, top, front }) => {
         const player = players[place - 1];
-        if (!player) {
-          return (
-            <li key={place} className="flex items-center gap-4 rounded-3xl bg-card/60 p-5 text-foreground/75 sm:flex-col sm:items-start">
-              <RankChip rank={place} className="w-10" />
-              <p className="text-pretty sm:mt-auto">Nobody yet. Win a race and it is yours.</p>
-            </li>
-          );
-        }
-        const { username, rating, bestWpm, wins, races } = player;
         return (
-          <li key={place} aria-current={username === me || undefined} className="flex min-w-0 items-center gap-4 rounded-3xl bg-card/95 p-5 aria-[current]:bg-[color-mix(in_oklab,var(--primary)_18%,var(--card))] sm:flex-col sm:items-stretch sm:justify-between sm:gap-2">
-            <div className="flex items-center justify-between gap-3">
-              <RankChip rank={place} className="w-10" />
-              <UserAvatar username={username} className="size-12" />
-            </div>
-            <div className="flex min-w-0 flex-1 items-end justify-between gap-3 sm:flex-none">
-              <div className="min-w-0">
-                <p className="truncate text-lg font-medium lg:text-xl">{username}</p>
-                <p className="truncate text-foreground/75 tabular-nums"><span className="max-lg:hidden">{tierOf(rating).name}, </span>{best(bestWpm)}<span className="hidden min-[110rem]:inline">, won {wins} of {races}</span></p>
+          <li key={place} aria-current={(player && player.username === me) || undefined} className={cn("group relative flex min-h-0 min-w-0 flex-col justify-end text-center", at)}>
+            {player ? (
+              <div className="flex flex-col items-center px-0.5 pb-3">
+                <UserAvatar username={player.username} className="size-12 lg:size-18" />
+                <p className="mt-2 w-full truncate font-medium group-aria-[current]:text-primary min-[88rem]:text-lg">{player.username}</p>
+                <p className={cn("text-2xl font-medium leading-tight tracking-tight tabular-nums", place === 1 && "lg:text-4xl")}>{player.rating}</p>
               </div>
-              <p className={cn("text-3xl font-medium leading-none tracking-tight tabular-nums lg:text-4xl", place === 1 && "text-primary xl:text-6xl")}>{rating}</p>
+            ) : <p className="px-1.5 pb-3 text-foreground/75">Nobody yet</p>}
+            <div className={cn("flex shrink-0 flex-col", height)}>
+              <div aria-hidden="true" className={cn("h-3 shrink-0 lg:h-4", top)} />
+              <div className={cn("flex min-h-0 flex-1 flex-col items-center overflow-hidden px-1.5 pt-2 lg:pt-4", front)}>
+                <p className={cn("text-5xl font-medium leading-none tracking-tight", place === 1 ? "lg:text-8xl" : "lg:text-6xl")}>{place}</p>
+                {player ? <p className="mt-2 text-sm leading-snug tabular-nums opacity-80 lg:text-base"><span className="block max-lg:hidden">{tierOf(player.rating).name}</span>{best(player.bestWpm)}</p> : null}
+              </div>
             </div>
           </li>
         );
@@ -73,7 +72,7 @@ export default function Leaderboard() {
     <Page title="Leaderboard" side={<SegmentedControl k="K" aria-label="Raced on" value={device} onChange={setDevice} options={DEVICES} className="w-full sm:w-72" />}>
       {isError && !players ? <PageNote action={<Button onClick={() => refetch()}>Try again <Key k="T" /></Button>}>We could not load the leaderboard.</PageNote> : null}
       {players ? (
-        <div className={cn("flex flex-col gap-4 lg:min-h-0 lg:flex-1", rest.length && "lg:grid lg:grid-cols-[minmax(17rem,1fr)_minmax(0,2fr)] lg:grid-rows-[minmax(0,1fr)]")}>
+        <div className={cn("flex flex-col gap-4 lg:gap-6 lg:min-h-0 lg:flex-1", rest.length && "lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] min-[88rem]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:grid-rows-[minmax(0,1fr)]")}>
           <Podium players={players} me={me?.username} wide={!rest.length} />
           {rest.length ? (
             <Panel list className="flex flex-col">
