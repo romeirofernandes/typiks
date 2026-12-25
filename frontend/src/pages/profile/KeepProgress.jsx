@@ -1,7 +1,7 @@
 import { useState } from "react";
 import GoogleLogo from "@/components/icons/GoogleLogo";
 import { Key } from "@/components/ui/key";
-import { CenterMorphModal, CenterMorphModalContent } from "@/components/motion/center-morph-modal";
+import { MorphModal, MorphModalContent, MorphModalTrigger } from "@/components/motion/morph-modal";
 import { Input } from "@/components/motion/input";
 import { toast } from "@/components/motion/animated-toast-stack/toast-store";
 import { authMessage } from "@/lib/auth-messages";
@@ -9,7 +9,6 @@ import { firebase } from "@/lib/session";
 
 /** A guest is only known to this browser. Adding a way to sign in keeps the same player, with everything they did. */
 export function KeepProgress() {
-  const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(null);
@@ -35,27 +34,25 @@ export function KeepProgress() {
   };
 
   return (
-    <>
-      <button type="button" className="race-btn" onClick={() => setOpen(true)}>Keep your progress <Key k="K" /></button>
-      <CenterMorphModal open={open} onOpenChange={setOpen}>
-        <CenterMorphModalContent ariaLabel="Keep your progress">
-          <div className="grid gap-5 p-6">
-            <div>
-              <h2 className="pr-10 text-xl font-medium">Keep your progress</h2>
-              <p className="mt-1 text-pretty text-foreground/75">You are a guest, so your rating and races are lost when this browser forgets you.</p>
-            </div>
-            <button type="button" className="race-btn" data-quiet disabled={Boolean(pending)} onClick={() => keep("google", ({ googleProvider, linkWithPopup, browserPopupRedirectResolver }, user) => linkWithPopup(user, googleProvider, browserPopupRedirectResolver))}>
-              <GoogleLogo className="size-5" />{pending === "google" ? "Opening Google" : "Use Google"} <Key k="G" />
-            </button>
-            <form onSubmit={withEmail} className="grid gap-4">
-              <Input label="Or use your email" type="email" name="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={email} onChange={setEmail} required />
-              <Input label="Choose a password" type="password" name="password" autoComplete="new-password" minLength={6} value={password} onChange={setPassword} required />
-              <p role="alert" className="min-h-6 text-pretty text-destructive">{error}</p>
-              <button type="submit" className="race-btn" disabled={Boolean(pending)}>{pending === "email" ? "Saving" : "Save"} <Key k="Enter" /></button>
-            </form>
+    <MorphModal>
+      <MorphModalTrigger><button type="button" className="race-btn">Keep your progress <Key k="K" /></button></MorphModalTrigger>
+      <MorphModalContent label="Keep your progress" closeButton>
+        <div className="grid gap-5 p-6">
+          <div>
+            <h2 className="pr-10 text-xl font-medium">Keep your progress</h2>
+            <p className="mt-1 text-pretty text-foreground/75">You are a guest, so your rating and races are lost when this browser forgets you.</p>
           </div>
-        </CenterMorphModalContent>
-      </CenterMorphModal>
-    </>
+          <button type="button" className="race-btn" data-quiet disabled={Boolean(pending)} onClick={() => keep("google", ({ googleProvider, linkWithPopup, browserPopupRedirectResolver }, user) => linkWithPopup(user, googleProvider, browserPopupRedirectResolver))}>
+            <GoogleLogo className="size-5" />{pending === "google" ? "Opening Google" : "Use Google"} <Key k="G" />
+          </button>
+          <form onSubmit={withEmail} className="grid gap-4">
+            <Input label="Or use your email" type="email" name="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={email} onChange={setEmail} required />
+            <Input label="Choose a password" type="password" name="password" autoComplete="new-password" minLength={6} value={password} onChange={setPassword} required />
+            <p role="alert" className="min-h-6 text-pretty text-destructive">{error}</p>
+            <button type="submit" className="race-btn" disabled={Boolean(pending)}>{pending === "email" ? "Saving" : "Save"} <Key k="Enter" /></button>
+          </form>
+        </div>
+      </MorphModalContent>
+    </MorphModal>
   );
 }

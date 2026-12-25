@@ -1,291 +1,114 @@
-"use client";;
-// beui.dev/components/motion/center-morph-modal
-
-import { Cancel01Icon as X } from "hugeicons-react";
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
-import {
-  cloneElement,
-  createContext,
-  isValidElement,
-  useCallback,
-  useContext,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { cloneElement, createContext, useContext, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Cancel01Icon } from "hugeicons-react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { EASE_OUT } from "@/lib/ease";
 import { useFocusTrap } from "@/lib/hooks/use-focus-trap";
-import { useMessages } from "@/lib/i18n";
 import { PresenceGate } from "@/lib/presence-gate";
 import { useScrollLock } from "@/lib/scroll-lock";
 import { cn } from "@/lib/utils";
 
-/** English defaults. Override per instance with `labels`, or app-wide with `LocaleProvider`. */
-export const centerMorphModalMessages = {
-  close: "Close modal",
-  dismiss: "Dismiss modal",
-};
+const MorphContext = createContext(null);
 
-// Kept apart from the state context, whose identity drives the focus effect,
-// so inline `labels` never re-run focus handling.
-const CenterMorphModalLabelsContext = createContext(undefined);
+const MOVE = [0.32, 0.72, 0, 1];
+const OPEN = { duration: 0.42, ease: MOVE };
+const CLOSE = { duration: 0.28, ease: MOVE }; // going back is faster: they are done with it
+const WHOLE = { x: 0, y: 0, clipPath: "inset(calc(0% - 0px) calc(0% - 0px) round 20px)" };
 
-const CenterMorphModalContext =
-  createContext(null);
-
-function useCenterMorphModalContext(component) {
-  const context = useContext(CenterMorphModalContext);
-  if (!context) {
-    throw new Error(`${component} must be used within <CenterMorphModal>`);
-  }
-  return context;
+/** Where the dialog has to be, and what may be seen of it, to look like this button. It sits in the middle of the screen. */
+function looksLike(button) {
+  const { left, top, width, height } = button.getBoundingClientRect();
+  const { borderTopLeftRadius, backgroundColor } = getComputedStyle(button);
+  return {
+    color: backgroundColor,
+    shape: {
+      x: left + width / 2 - window.innerWidth / 2,
+      y: top + height / 2 - window.innerHeight / 2,
+      clipPath: `inset(calc(50% - ${height / 2}px) calc(50% - ${width / 2}px) round ${parseFloat(borderTopLeftRadius) || 0}px)`,
+    },
+  };
 }
 
-/**
- * A modal whose full-size surface unfolds outward from its exact center.
- * Supports controlled and uncontrolled state through composable primitives.
- */
-export function CenterMorphModal({
-  children,
-  open: controlledOpen,
-  defaultOpen = false,
-  onOpenChange,
-  labels
-}) {
-  const id = useId();
-  const [internalOpen, setInternalOpen] = useState(defaultOpen);
-  const controlled = controlledOpen !== undefined;
-  const open = controlled ? controlledOpen : internalOpen;
-
-  const setOpen = useCallback(
-    (next) => {
-      if (!controlled) setInternalOpen(next);
-      onOpenChange?.(next);
-    },
-    [controlled, onOpenChange],
-  );
-
-  const value = useMemo(() => ({
-    open,
-    setOpen,
-    triggerId: `${id}-trigger`,
-    contentId: `${id}-content`,
-  }), [id, open, setOpen]);
-
-  return (
-    <CenterMorphModalContext.Provider value={value}>
-      <CenterMorphModalLabelsContext.Provider value={labels}>
-        {children}
-      </CenterMorphModalLabelsContext.Provider>
-    </CenterMorphModalContext.Provider>
-  );
+/** A dialog that grows out of the button that opens it, and goes back into it. */
+export function MorphModal({ children }) {
+  const contentId = useId();
+  const trigger = useRef(null);
+  const [from, setFrom] = useState(null); // what the button looked like; null when closed
+  const value = useMemo(() => ({ contentId, trigger, from, open: () => setFrom(looksLike(trigger.current)), close: () => setFrom(null) }), [contentId, from]);
+  return <MorphContext.Provider value={value}>{children}</MorphContext.Provider>;
 }
 
-/** Wraps one interactive element and opens or closes the modal. */
-export function CenterMorphModalTrigger({
-  children
-}) {
-  const context = useCenterMorphModalContext("CenterMorphModalTrigger");
-  if (!isValidElement(children)) return children;
-
-  const child = children;
-  const childOnClick = child.props.onClick;
-
-  return cloneElement(child, {
-    id: context.triggerId,
-    onClick: (event) => {
-      childOnClick?.(event);
-      if (!event.defaultPrevented) context.setOpen(!context.open);
-    },
+/** The button it grows out of. */
+export function MorphModalTrigger({ children }) {
+  const { contentId, trigger, from, open } = useContext(MorphContext);
+  return cloneElement(children, {
+    ref: trigger,
+    onClick: open,
+    style: from ? { opacity: 0 } : undefined, // it is the dialog now
     "aria-haspopup": "dialog",
-    "aria-expanded": context.open,
-    "aria-controls": context.open ? context.contentId : undefined,
+    "aria-expanded": Boolean(from),
+    "aria-controls": from ? contentId : undefined,
   });
 }
 
-/** Wraps one interactive element and closes the modal. */
-export function CenterMorphModalClose({
-  children
-}) {
-  const context = useCenterMorphModalContext("CenterMorphModalClose");
-  if (!isValidElement(children)) return children;
-
-  const child = children;
-  const childOnClick = child.props.onClick;
-
-  return cloneElement(child, {
+/** Closes it, after whatever the button does itself. */
+export function MorphModalClose({ children }) {
+  const { close } = useContext(MorphContext);
+  return cloneElement(children, {
     onClick: (event) => {
-      childOnClick?.(event);
-      if (!event.defaultPrevented) context.setOpen(false);
+      children.props.onClick?.(event);
+      close();
     },
   });
 }
 
-const CENTER_FOLDED_CLIP =
-  "inset(48% 48% 48% 48% round 20px)";
-const CENTER_OPEN_CLIP = "inset(0% 0% 0% 0% round 20px)";
-
-// Complex clip-path strings can snap when a spring resolves its final distance.
-// Keep the radius constant so the whole duration reads as surface unfolding,
-// rather than finishing early and spending its last frames rounding corners.
-const CENTER_UNFOLD_EASE = [0.2, 0, 0.2, 1];
-const CENTER_UNFOLD_TRANSITION = {
-  duration: 0.43,
-  ease: CENTER_UNFOLD_EASE
-};
-// Folding back is faster than unfolding: the user is done with it.
-const CENTER_FOLD_TRANSITION = {
-  duration: 0.3,
-  ease: CENTER_UNFOLD_EASE
-};
-
-export function CenterMorphModalContent({
-  children,
-  ariaLabel,
-  ariaDescribedBy,
-  dismissible = true,
-  showCloseButton = true,
-  closeButtonLabel,
-  className,
-  backdropClassName
-}) {
-  const context = useCenterMorphModalContext("CenterMorphModalContent");
-  const t = useMessages(
-    "centerMorphModal",
-    centerMorphModalMessages,
-    useContext(CenterMorphModalLabelsContext),
+function Panel({ from, gate, label, closeButton, className, children }) {
+  const { contentId, close } = useContext(MorphContext);
+  const reduce = useReducedMotion();
+  const panel = useRef(null);
+  useFocusTrap(!gate.inert, panel, { onEscape: close });
+  const { shape, color } = from;
+  return (
+    <m.div
+      ref={panel}
+      id={contentId}
+      role="dialog"
+      aria-modal="true"
+      aria-label={label}
+      tabIndex={-1}
+      initial={reduce ? { opacity: 0 } : shape}
+      animate={reduce ? { opacity: 1 } : WHOLE}
+      exit={reduce ? { opacity: 0 } : { ...shape, transition: CLOSE }}
+      {...gate}
+      transition={reduce ? { duration: 0.14 } : OPEN}
+      className={cn("relative w-full max-w-[26rem] overflow-hidden rounded-3xl bg-card outline-none will-change-[clip-path,transform]", className)}
+    >
+      <m.div initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.22, delay: reduce ? 0 : 0.12, ease: EASE_OUT } }} exit={{ opacity: 0, transition: { duration: 0.14 } }}>
+        {children}
+        {closeButton ? (
+          <button type="button" aria-label="Close" onClick={close} className="absolute right-4 top-4 grid size-10 place-items-center rounded-xl bg-foreground/5 text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+            <Cancel01Icon size={16} aria-hidden="true" />
+          </button>
+        ) : null}
+      </m.div>
+      {/* the button's own colour, which fades into the dialog's */}
+      {reduce ? null : <m.span aria-hidden="true" initial={{ opacity: 1 }} animate={{ opacity: 0 }} exit={{ opacity: 1 }} transition={{ duration: 0.2, ease: "linear" }} style={{ backgroundColor: color }} className="pointer-events-none absolute inset-0" />}
+    </m.div>
   );
-  const reduce = useReducedMotion() ?? false;
-  const [mounted, setMounted] = useState(false);
-  const panelRef = useRef(null);
+}
 
-  useEffect(() => setMounted(true), []);
-
-  // Tab stays in the panel, Escape closes when dismissible, and focus returns
-  // to the trigger that opened it.
-  const { open, setOpen } = context;
-  const close = useCallback(() => setOpen(false), [setOpen]);
-  useFocusTrap(open && mounted, panelRef, {
-    onEscape: dismissible ? close : undefined,
-  });
-  useScrollLock(open);
-
-  if (!mounted) return null;
-
+export function MorphModalContent({ label, closeButton = false, className, children }) {
+  const { from, close } = useContext(MorphContext);
+  useScrollLock(Boolean(from));
   return createPortal(
     <AnimatePresence>
-      {context.open ? (
+      {from ? (
         <PresenceGate>
-          {({ isPresent, gate }) => (
+          {({ gate }) => (
             <>
-              <m.button
-                type="button"
-                aria-label={t("dismiss")}
-                tabIndex={-1}
-                disabled={!dismissible}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                // The scrim clears faster than it settles, like the panel.
-                exit={{
-                  opacity: 0,
-                  transition: { duration: reduce ? 0.1 : 0.2, ease: EASE_OUT },
-                }}
-                {...gate}
-                transition={{
-                  duration: reduce ? 0.1 : 0.28,
-                  ease: EASE_OUT,
-                }}
-                onClick={() => context.setOpen(false)}
-                className={cn(
-                  "pointer-events-auto fixed inset-0 z-[100] h-full w-full cursor-default bg-background/10 backdrop-blur-sm",
-                  backdropClassName,
-                )}
-              />
-
-              {/* `inset-4` rather than `inset-0 p-4`: same content box, but the
-                  layer stays off the viewport edges. It never takes pointer
-                  events, so it carries `inert` alone. */}
-              <div
-                inert={!isPresent}
-                className="pointer-events-none fixed inset-4 z-[100] flex items-center justify-center overflow-y-auto drop-shadow-2xl"
-              >
-                {/* Drop-shadow reads the clipped child's alpha, so depth follows the
-                    unfolding silhouette without introducing another panel layer. */}
-                <div className="flex w-full flex-col items-center py-8">
-                  <m.div
-                    ref={panelRef}
-                    id={context.contentId}
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label={ariaLabel}
-                    aria-describedby={ariaDescribedBy}
-                    tabIndex={-1}
-                    initial={
-                      reduce
-                        ? { opacity: 0, clipPath: CENTER_OPEN_CLIP }
-                        : { opacity: 1, clipPath: CENTER_FOLDED_CLIP }
-                    }
-                    animate={{
-                      opacity: 1,
-                      clipPath: CENTER_OPEN_CLIP,
-                    }}
-                    exit={
-                      reduce
-                        ? {
-                            opacity: 0,
-                            clipPath: CENTER_OPEN_CLIP,
-                          }
-                        : {
-                            opacity: 1,
-                            clipPath: CENTER_FOLDED_CLIP,
-                            transition: CENTER_FOLD_TRANSITION,
-                          }
-                    }
-                    {...gate}
-                    transition={
-                      reduce
-                        ? { duration: 0.14, ease: EASE_OUT }
-                        : CENTER_UNFOLD_TRANSITION
-                    }
-                    className={cn(
-                      "pointer-events-auto relative w-full max-w-[26rem] origin-center overflow-hidden rounded-3xl border border-border bg-background will-change-[clip-path]",
-                      className,
-                    )}
-                  >
-                    {children}
-
-                    {showCloseButton ? (
-                      <m.button
-                        type="button"
-                        aria-label={closeButtonLabel ?? t("close")}
-                        onClick={() => context.setOpen(false)}
-                        initial={
-                          reduce
-                            ? { opacity: 0 }
-                            : { opacity: 0, scale: 0.8 }
-                        }
-                        animate={{ opacity: 1, scale: 1 }}
-                        whileTap={reduce ? undefined : { scale: 0.95 }}
-                        exit={{
-                          opacity: 0,
-                          scale: reduce ? 1 : 0.88,
-                          transition: { duration: 0.1, ease: EASE_OUT },
-                        }}
-                        transition={{
-                          delay: reduce ? 0 : 0.16,
-                          duration: reduce ? 0.12 : 0.2,
-                          ease: EASE_OUT,
-                        }}
-                        className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-foreground/[0.05] text-muted-foreground transition-colors hover:bg-foreground/[0.08] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        <X className="h-4 w-4" aria-hidden="true" />
-                      </m.button>
-                    ) : null}
-                  </m.div>
-                </div>
+              <m.div aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.2 } }} transition={{ duration: 0.28, ease: EASE_OUT }} {...gate} onClick={close} className="fixed inset-0 z-[100] bg-background/70" />
+              <div className="pointer-events-none fixed inset-0 z-[100] grid place-items-center p-4">
+                <Panel from={from} gate={gate} label={label} closeButton={closeButton} className={cn("max-h-full overflow-y-auto", className)}>{children}</Panel>
               </div>
             </>
           )}
