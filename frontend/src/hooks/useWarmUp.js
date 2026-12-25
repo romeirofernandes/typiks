@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useDevice } from "@/hooks/useDevice";
 import { historyQuery, leaderboardQuery } from "@/lib/queries";
-import { pages } from "@/pages/pages";
+import { loadTheRest } from "@/pages/pages";
 
 const QUIET_MS = 1200; // the page you opened goes first
 
@@ -16,7 +16,7 @@ export function useWarmUp() {
     if (navigator.connection?.saveData) return undefined;
     const timer = setTimeout(() => {
       // a page that does not come now is simply fetched when it is opened
-      Object.values(pages).forEach((load) => load().catch(() => {}));
+      loadTheRest().forEach((loading) => loading.catch(() => {}));
       queryClient.prefetchQuery(leaderboardQuery(device));
       queryClient.prefetchQuery(historyQuery(currentUser, device));
     }, QUIET_MS);

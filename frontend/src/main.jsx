@@ -6,6 +6,7 @@ import './index.css'
 import './lib/apply-accent.js'
 import App from './App.jsx'
 import { UI_TRANSITION } from './lib/ease.js'
+import { loadPageAt } from './pages/pages.js'
 
 // Animation features load in their own chunk after first paint.
 const loadMotionFeatures = () => import('./lib/motion-features.js').then((mod) => mod.default)
@@ -30,7 +31,7 @@ window.addEventListener('vite:preloadError', (event) => {
   window.location.reload()
 })
 
-createRoot(document.getElementById('root')).render(
+const draw = () => createRoot(document.getElementById('root')).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <LazyMotion features={loadMotionFeatures} strict={false}>
@@ -43,3 +44,6 @@ createRoot(document.getElementById('root')).render(
     </QueryClientProvider>
   </StrictMode>,
 )
+
+// a page that did not come is asked for again while drawing, which also shows what went wrong
+loadPageAt(window.location.pathname).then(draw, draw)

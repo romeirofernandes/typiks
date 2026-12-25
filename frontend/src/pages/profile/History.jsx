@@ -1,12 +1,11 @@
-import { Suspense, lazy, useState } from "react";
+import { Suspense, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Panel } from "@/components/layout/page";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useAuth } from "@/hooks/useAuth";
 import { historyQuery } from "@/lib/queries";
-import { pages } from "@/pages/pages";
+import { HistoryChart } from "@/pages/pages";
 
-const HistoryChart = lazy(pages.chart);
 const VIEWS = [{ value: "speeds", label: "Speed" }, { value: "ratings", label: "Rating" }];
 const EMPTY = { speeds: "Two races and your speed gets a line here.", ratings: "Two races against people and your rating gets a line here." };
 
