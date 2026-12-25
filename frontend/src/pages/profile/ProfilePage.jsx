@@ -59,7 +59,7 @@ function Numbers({ me, best, device }) {
   );
 }
 
-function SignOut({ guest }) {
+function SignOut({ guest, className }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [leaving, setLeaving] = useState(false);
@@ -70,10 +70,11 @@ function SignOut({ guest }) {
     await signOut(auth);
     queryClient.clear(); // the next person on this computer starts with nothing of yours
   };
-  if (!guest) return <Button variant="quiet" disabled={leaving} onClick={leave}>Sign out <Key k="Q" /></Button>;
+  if (!guest) return <Button variant="destructive" className={className} disabled={leaving} onClick={leave}>Sign out <Key k="Q" /></Button>;
   return (
     <ConfirmButton
-      variant="quiet"
+      variant="destructive"
+      className={className}
       title="Leave for good?"
       about="You are a guest, so there is no way back to this rating and these races. Keep your progress first if you want them."
       confirm="Leave"
@@ -120,13 +121,15 @@ export default function ProfilePage() {
       )}
       side={(
         <div className="flex flex-wrap items-center gap-3 max-sm:w-full">
-          {stats ? (guest ? <KeepProgress /> : null) : <SignOut guest={guest} />}
+          {stats ? (guest ? <KeepProgress /> : null) : <SignOut guest={guest} className="max-sm:hidden" />}
           <SegmentedControl k="S" aria-label="Page" value={view} onChange={setView} options={VIEWS} className="w-full max-sm:-order-1 sm:w-72" />
         </div>
       )}
     >
       {stats && me ? <Stats me={me} device={device} /> : null}
       {stats ? null : <Settings username={me?.username} />}
+      {/* on a phone it is the last thing on the page, not the first */}
+      {stats ? null : <SignOut guest={guest} className="mt-4 w-full sm:hidden" />}
     </Page>
   );
 }
