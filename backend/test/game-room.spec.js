@@ -1,547 +1,358 @@
-import { describe, expect, it } from 'vitest';
+import { env } from 'cloudflare:test';
+import { eq } from 'drizzle-orm';
+import { drizzle } from 'drizzle-orm/d1';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { matchParticipants, matches, playerStats, rankedGameLogs, runs, users } from '../src/db/schema.js';
 import { GameRoom } from '../src/durable-objects/GameRoom.js';
+import { TIMING } from '../src/durable-objects/RaceRoom.js';
+import { Browser, humanKeys, memoryStorage } from './race-harness.js';
+import { ensureSchema } from './schema.js';
 
-function createSocket() {
-	const sent = [];
-	const openState = Number.isFinite(WebSocket.OPEN) ? WebSocket.OPEN : 1;
-	const closedState = Number.isFinite(WebSocket.CLOSED) ? WebSocket.CLOSED : 3;
+const db = drizzle(env.DB);
+const START = 1_700_000_000_000;
 
-	return {
-		readyState: openState,
-		send(payload) {
-			sent.push(payload);
-		},
-		close() {
-			this.readyState = closedState;
-		},
-		get sentMessages() {
-			return sent.map((value) => JSON.parse(value));
-		},
-	};
+let clock;
+let storage;
+
+function openRoom(DB = env.DB) {
+	const room = new GameRoom({ storage }, { DB });
+	room.now = () => clock;
+	room.authenticateAndGetPlayerId = async ({ idToken }) => idToken;
+	return room;
 }
-
-function createRoom() {
-	return new GameRoom({}, { FIREBASE_PROJECT_ID: 'typiks' });
-}
-
-function createGame() {
-	return {
-		id: 'game-1',
-		difficulty: 'medium',
-		player1: {
-			id: 'p1',
-			sessionId: 'session-p1',
-			userInfo: { username: 'alice', rating: 1000 },
-			score: 3,
-			currentWordIndex: 3,
-		},
-		player2: {
-			id: 'p2',
-			sessionId: 'session-p2',
-			userInfo: { username: 'bob', rating: 1000 },
-			score: 2,
-			currentWordIndex: 2,
-		},
-		words: ['alpha', 'bravo', 'charlie'],
-		status: 'playing',
-		startTime: Date.now(),
-		endTime: Date.now() + 60_000,
-		gameTimer: null,
-	};
-}
-
-describe('GameRoom websocket session handling', () => {
-	it('ignores stale session termination for a player with a newer session', () => {
-		const room = createRoom();
-		const game = createGame();
-		const gameId = game.id;
-
-		room.activeGames.set(gameId, game);
-		room.playerToGame.set('p1', gameId);
-		room.playerToGame.set('p2', gameId);
-		room.playerToSession.set('p1', 'session-p1-new');
-		room.sessions.set('session-p1-old', createSocket());
-
-		room.handleSessionTermination('session-p1-old', 'p1');
-
-		expect(room.activeGames.has(gameId)).toBe(true);
-		expect(room.playerToGame.get('p1')).toBe(gameId);
-		expect(room.playerToSession.get('p1')).toBe('session-p1-new');
-	});
-
-	it('ends game and awards win to connected opponent on disconnect', () => {
-		const room = createRoom();
-		const game = createGame();
-		const gameId = game.id;
-		const opponentSocket = createSocket();
-
-		room.activeGames.set(gameId, game);
-		room.playerToGame.set('p1', gameId);
-		room.playerToGame.set('p2', gameId);
-		room.playerToSession.set('p1', 'session-p1');
-		room.playerToSession.set('p2', 'session-p2');
-		room.sessions.set('session-p1', createSocket());
-		room.sessions.set('session-p2', opponentSocket);
-
-		room.handleSessionTermination('session-p1', 'p1');
-
-		expect(room.activeGames.has(gameId)).toBe(false);
-		expect(room.playerToGame.has('p1')).toBe(false);
-		expect(room.playerToGame.has('p2')).toBe(false);
-		expect(room.playerToSession.has('p1')).toBe(false);
-		expect(opponentSocket.sentMessages).toHaveLength(1);
-		expect(opponentSocket.sentMessages[0]).toMatchObject({
-			type: 'GAME_END',
-			results: {
-				reason: 'opponent_disconnected',
-				isDraw: false,
-				player1: { id: 'p1', won: false },
-				player2: { id: 'p2', won: true },
-			},
-		});
-	});
-
-	it('drops words typed faster than a human could', () => {
-		const room = createRoom();
-		const game = createGame();
-		game.words = Array.from({ length: 50 }, () => 'keyboard');
-		game.player1.score = 0;
-		game.player1.currentWordIndex = 0;
-		room.activeGames.set(game.id, game);
-		room.playerToGame.set('p1', game.id);
-
-		// Grace allows the first couple of words, then a bot burst is ignored.
-		for (let i = 0; i < 50; i++) room.handlePlayerInput('p1', 'keyboard');
-		expect(game.player1.score).toBeLessThan(5);
-
-		// The same words typed at a human pace count.
-		game.startTime = Date.now() - 60_000;
-		for (let i = 0; i < 10; i++) room.handlePlayerInput('p1', 'keyboard');
-		expect(game.player1.score).toBeGreaterThanOrEqual(10);
-	});
-
-	it('rebinds reconnecting players to the active game session', () => {
-		const room = createRoom();
-		const game = createGame();
-		const gameId = game.id;
-		const resumedSocket = createSocket();
-
-		room.activeGames.set(gameId, game);
-		room.playerToGame.set('p1', gameId);
-		room.playerToSession.set('p1', 'session-p1-reconnected');
-		room.sessions.set('session-p1-reconnected', resumedSocket);
-
-		const didRebind = room.rebindPlayerToCurrentGame('p1', 'session-p1-reconnected');
-
-		expect(didRebind).toBe(true);
-		expect(game.player1.sessionId).toBe('session-p1-reconnected');
-		expect(resumedSocket.sentMessages[0]).toMatchObject({
-			type: 'GAME_RESUMED',
-			gameId,
-			status: 'playing',
-			player1: { id: 'p1', currentWordIndex: 3, score: 3 },
-			player2: { id: 'p2', currentWordIndex: 2, score: 2 },
-		});
-	});
-});
-
-function createStoredState(overrides = {}) {
-	return {
-		match: {
-			gameId: 'game-1',
-			modeSeconds: 60,
-			player1: { id: 'p1', userInfo: { username: 'alice', rating: 800 } },
-			player2: { id: 'p2', userInfo: { username: 'bob', rating: 800 } },
-			createdAt: Date.now(),
-		},
-		phase: 'waiting_for_players',
-		waitDeadline: null,
-		alarm: null,
-		round: null,
-		results: null,
-		rematch: { offerId: null, requesterId: null, expiresAt: null },
-		...overrides,
-	};
-}
-
-function createStoredStorage(state) {
-	const data = new Map([['roomState', state]]);
-	return {
-		async get(key) {
-			return data.get(key);
-		},
-		async put(key, value) {
-			data.set(key, value);
-		},
-	};
-}
-
-describe('GameRoom init handshake', () => {
-	it('accepts a valid /init and arms the wait alarm with server-trusted profiles', async () => {
-		const room = createRoom();
-		const request = new Request('http://typiks/init', {
-			method: 'POST',
-			body: JSON.stringify({
-				gameId: 'game-abc',
-				modeSeconds: 60,
-				// Client-asserted values must be ignored when no DB profile exists.
-				player1: { id: 'p1', userInfo: { username: 'hacker', rating: 9999 } },
-				player2: { id: 'p2', userInfo: { username: 'spoof', rating: 1 } },
-			}),
-		});
-
-		const response = await room.handleInit(request);
-
-		expect(response.status).toBe(200);
-		expect((await response.json()).ok).toBe(true);
-		expect(room.phase).toBe('waiting_for_players');
-		expect(room.alarmPurpose).toBe('wait');
-		expect(room.waitDeadline).toBeGreaterThan(Date.now());
-		expect(room.match.player1.userInfo).toEqual({ username: 'player', rating: 800 });
-		expect(room.match.player2.userInfo).toEqual({ username: 'player', rating: 800 });
-	});
-
-	it('rejects an invalid /init payload', async () => {
-		const room = createRoom();
-		const request = new Request('http://typiks/init', {
-			method: 'POST',
-			body: JSON.stringify({ gameId: 'game-1', player1: { id: 'p1' } }),
-		});
-
-		const response = await room.handleInit(request);
-
-		expect(response.status).toBe(400);
-		expect(room.match).toBeNull();
-	});
-
-	it('returns 500 when the match seed cannot be persisted durably', async () => {
-		const room = new GameRoom(
-			{
-				storage: {
-					async put() {
-						throw new Error('disk full');
-					},
-				},
-			},
-			{ FIREBASE_PROJECT_ID: 'typiks' }
-		);
-		const request = new Request('http://typiks/init', {
-			method: 'POST',
-			body: JSON.stringify({
-				gameId: 'game-1',
-				modeSeconds: 60,
-				player1: { id: 'p1' },
-				player2: { id: 'p2' },
-			}),
-		});
-
-		const response = await room.handleInit(request);
-
-		expect(response.status).toBe(500);
-		expect(room.match).toBeNull();
-	});
-});
-
-describe('GameRoom handoff timeout', () => {
-	function connectedWaitingRoom() {
-		const room = createRoom();
-		const p2Socket = createSocket();
-		room.match = {
-			gameId: 'game-1',
-			modeSeconds: 60,
-			player1: { id: 'p1', userInfo: { username: 'alice', rating: 800 } },
-			player2: { id: 'p2', userInfo: { username: 'bob', rating: 800 } },
-			createdAt: Date.now(),
-		};
-		room.phase = 'waiting_for_players';
-		room.playerToSession.set('p1', 'session-p1');
-		room.playerToSession.set('p2', 'session-p2');
-		room.sessions.set('session-p1', createSocket());
-		room.sessions.set('session-p2', p2Socket);
-		room.connectedPlayers.add('p1');
-		room.connectedPlayers.add('p2');
-		return { room, p2Socket };
-	}
-
-	it('does not abort during the handoff window on a single disconnect', () => {
-		const { room, p2Socket } = connectedWaitingRoom();
-
-		room.handleSessionTermination('session-p1', 'p1');
-
-		expect(room.phase).toBe('waiting_for_players');
-		expect(room.playerToSession.has('p1')).toBe(false);
-		expect(p2Socket.sentMessages).toHaveLength(0);
-
-		// Only the wait alarm aborts the room.
-		room.abortWaitingMatch();
-		expect(room.phase).toBe('aborted');
-		expect(p2Socket.sentMessages[0]).toMatchObject({ type: 'MATCH_ABORTED' });
-	});
-
-	it('aborts via the wait alarm after the handoff deadline', async () => {
-		const { room, p2Socket } = connectedWaitingRoom();
-
-		await room.armWaitAlarm();
-		expect(room.alarmPurpose).toBe('wait');
-
+/** Let time pass the way it really does: every alarm on the way goes off. */
+async function pass(room, ms) {
+	const until = clock + ms;
+	while (storage.alarm !== null && storage.alarm <= until) {
+		clock = Math.max(clock, storage.alarm);
+		storage.alarm = null;
 		await room.alarm();
+	}
+	clock = until;
+}
+async function newRace(DB) {
+	const room = openRoom(DB);
+	await room.init({ gameId: 'g', device: 'keys', players: [{ id: 'ann', username: 'ann', rating: 800 }, { id: 'bob', username: 'bob', rating: 800 }] });
+	const [ann, bob] = [new Browser(room, 'ann'), new Browser(room, 'bob')];
+	await ann.connect();
+	await bob.connect();
+	return { room, ann, bob };
+}
+const toStart = (room) => pass(room, room.race.startAt - clock);
+/** Both stay connected, as their pings show, until 15 s after the start. */
+async function toEnd(room, ...browsers) {
+	await pass(room, room.race.startAt + 14_990 - clock);
+	for (const browser of browsers) await browser.say({ type: 'PING', c: 1 });
+	await pass(room, 10);
+}
 
-		expect(room.phase).toBe('aborted');
-		expect(p2Socket.sentMessages[0]).toMatchObject({ type: 'MATCH_ABORTED' });
+beforeAll(ensureSchema);
+beforeEach(async () => {
+	clock = START;
+	storage = memoryStorage();
+	vi.spyOn(console, 'error').mockImplementation(() => {});
+	for (const table of [runs, rankedGameLogs, matchParticipants, matches, playerStats, users]) await db.delete(table);
+	await db.insert(users).values(['ann', 'bob'].map((id) => ({ id, username: id, email: `${id}@typiks.test`, createdAt: new Date() })));
+});
+
+describe('a race', () => {
+	it('starts for both at the same moment with the same words', async () => {
+		const { ann, bob } = await newRace();
+		const [a, b] = [ann.last('STATE'), bob.last('STATE')];
+		expect(a).toMatchObject({ phase: 'countdown', startAt: START + 3500, rival: { username: 'bob', away: false } });
+		expect([b.startAt, b.seed]).toEqual([a.startAt, a.seed]);
 	});
 
-	it('lets both players join and start the round, cancelling the wait alarm', async () => {
-		const { room } = connectedWaitingRoom();
+	it('goes from the first key to the rating', async () => {
+		const { room, ann, bob } = await newRace();
+		await toStart(room);
+		await pass(room, 14_000);
+		await ann.type(humanKeys(60));
+		await ann.type(humanKeys(100).slice(60), 60);
+		await bob.type(humanKeys(50), 0, 4);
+		expect(bob.last('KEYS')).toMatchObject({ from: 60 });
+		await toEnd(room, ann, bob);
+		await ann.finish(100);
+		expect(ann.last('RESULT')).toBeUndefined();
+		await bob.finish(50, 4);
+		expect(ann.last('RESULT')).toMatchObject({ winner: 'ann', rated: true, keys: 100 });
+		expect(bob.last('RESULT').rivalKeys).toHaveLength(100);
+		expect(bob.last('RATINGS').ratings.bob).toMatchObject({ before: 800, after: 780 });
+	});
 
-		await room.armWaitAlarm();
-		room.playerToSession.set('p1', 'session-p1');
-		room.playerToSession.set('p2', 'session-p2');
-		room.connectedPlayers.add('p1');
-		room.connectedPlayers.add('p2');
+	it('ends without DONE when the last message never comes', async () => {
+		const { room, ann, bob } = await newRace();
+		await toStart(room);
+		await ann.type([100, 260, 390]);
+		await toEnd(room, ann, bob);
+		await pass(room, TIMING.lastKeys);
+		expect(ann.last('RESULT').winner).toBe('ann');
+	});
 
-		await room.createGame();
-
-		expect(room.phase).toBe('countdown');
-		expect(room.alarmPurpose).toBeNull();
-		expect(room.activeGames.size).toBe(1);
+	it('is called off when nobody types', async () => {
+		const { room, ann, bob } = await newRace();
+		await toStart(room);
+		await toEnd(room, ann, bob);
+		await pass(room, 5000);
+		expect(ann.last('STATE')).toMatchObject({ phase: 'void', reason: 'nobody_typed' });
+		expect(await db.select().from(matches)).toHaveLength(0);
 	});
 });
 
-describe('GameRoom recovery', () => {
-	it('does not mint a fresh round when recovered with an active round', async () => {
-		const state = createStoredState({
-			phase: 'playing',
-			round: {
-				id: 'round-1',
-				difficulty: 'medium',
-				modeSeconds: 60,
-				status: 'playing',
-				startTime: Date.now() - 5000,
-				endTime: Date.now() + 25000,
-				countdownStart: null,
-				words: ['alpha', 'bravo'],
-				player1: { id: 'p1', sessionId: 'session-p1', userInfo: { username: 'alice', rating: 800 }, score: 5, currentWordIndex: 5 },
-				player2: { id: 'p2', sessionId: 'session-p2', userInfo: { username: 'bob', rating: 800 }, score: 3, currentWordIndex: 3 },
-			},
-		});
-		const room = new GameRoom(
-			{ storage: createStoredStorage(state) },
-			{ FIREBASE_PROJECT_ID: 'typiks' }
-		);
-
-		await room.hydrate();
-
-		expect(room.phase).toBe('playing');
-		expect(room.activeGames.size).toBe(1);
-		expect(room.playerToGame.get('p1')).toBe('round-1');
-
-		// Both players being present after recovery must not spawn a new round
-		// on top of the recovered one.
-		room.connectedPlayers.add('p1');
-		room.connectedPlayers.add('p2');
-		await room.createGame();
-
-		expect(room.activeGames.size).toBe(1);
-		expect([...room.activeGames.keys()][0]).toBe('round-1');
+describe('when a connection breaks', () => {
+	it('takes everything again after a refresh, without counting it twice', async () => {
+		const { room, ann, bob } = await newRace();
+		await toStart(room);
+		await pass(room, 6000);
+		await ann.type(humanKeys(30));
+		ann.drop();
+		expect(bob.last('PRESENCE')).toMatchObject({ away: true });
+		await ann.connect();
+		expect(ann.last('STATE').me.keys).toHaveLength(30);
+		expect(bob.last('PRESENCE')).toMatchObject({ away: false });
+		await ann.type(humanKeys(40)); // from the beginning, with ten new ones
+		expect(room.typed('ann').keys).toEqual(humanKeys(40));
+		expect(bob.last('KEYS')).toMatchObject({ from: 30, t: humanKeys(40).slice(30) });
 	});
 
-	it('does not start a fresh round when a player reconnects into a finished recovered room', async () => {
-		const state = createStoredState({
-			phase: 'finished',
-			results: {
-				gameId: 'round-1',
-				modeSeconds: 60,
-				player1: { id: 'p1', username: 'alice', score: 5, progress: 5, won: true },
-				player2: { id: 'p2', username: 'bob', score: 3, progress: 3, won: false },
-				isDraw: false,
-				reason: 'timeout',
-			},
-		});
-		const room = new GameRoom(
-			{ storage: createStoredStorage(state) },
-			{ FIREBASE_PROJECT_ID: 'typiks' }
-		);
-		// Stub auth so the reconnect path is reachable in a unit test.
-		room.authenticateAndGetPlayerId = async () => 'p1';
-
-		const p1Socket = createSocket();
-		const sessionId = room.generateSessionId();
-		room.sessions.set(sessionId, p1Socket);
-		room.sessionOrder.set(sessionId, room.nextSessionOrder++);
-		room.playerToSession.set('p2', 'session-p2');
-		room.sessions.set('session-p2', createSocket());
-		room.connectedPlayers.add('p2');
-
-		await room.handleJoinGame({ idToken: 'token' }, p1Socket, sessionId);
-
-		expect(room.connectedPlayers.has('p1')).toBe(true);
-		expect(room.activeGames.size).toBe(0);
-		expect(p1Socket.sentMessages).toHaveLength(0);
-	});
-});
-
-describe('GameRoom expired persisted alarms', () => {
-	it('aborts a waiting match when a persisted wait alarm deadline has passed', async () => {
-		const state = createStoredState({
-			phase: 'waiting_for_players',
-			waitDeadline: Date.now() - 1000,
-			alarm: { purpose: 'wait', deadline: Date.now() - 1000 },
-		});
-		const room = new GameRoom(
-			{ storage: createStoredStorage(state) },
-			{ FIREBASE_PROJECT_ID: 'typiks' }
-		);
-
-		await room.hydrate();
-
-		expect(room.phase).toBe('aborted');
-		expect(room.alarmPurpose).toBeNull();
+	it('asks for keys that got lost on the way', async () => {
+		const { room, ann } = await newRace();
+		await toStart(room);
+		await pass(room, 6000);
+		await ann.type([500], 7);
+		expect(ann.last('RESEND')).toEqual({ type: 'RESEND', from: 0 });
 	});
 
-	it('expires a stale rematch offer when a persisted rematch alarm deadline has passed', async () => {
-		const state = createStoredState({
-			phase: 'finished',
-			results: {
-				gameId: 'round-1',
-				modeSeconds: 60,
-				player1: { id: 'p1', username: 'alice', score: 5, progress: 5, won: true },
-				player2: { id: 'p2', username: 'bob', score: 3, progress: 3, won: false },
-				isDraw: false,
-				reason: 'timeout',
-			},
-			rematch: { offerId: 'rematch-1', requesterId: 'p1', expiresAt: Date.now() - 1000 },
-			alarm: { purpose: 'rematch_response', deadline: Date.now() - 1000 },
-		});
-		const room = new GameRoom(
-			{ storage: createStoredStorage(state) },
-			{ FIREBASE_PROJECT_ID: 'typiks' }
-		);
-
-		await room.hydrate();
-
-		expect(room.rematchState.offerId).toBeNull();
-		expect(room.rematchOffers.size).toBe(0);
+	it('waits a little for someone who drops near the end, and counts what they typed offline', async () => {
+		const { room, ann, bob } = await newRace();
+		await toStart(room);
+		await pass(room, 6000);
+		await bob.type(humanKeys(40));
+		ann.drop();
+		await toEnd(room, bob);
+		await bob.finish(40);
+		await pass(room, 2000);
+		expect(bob.last('RESULT')).toBeUndefined();
+		await ann.connect();
+		await ann.type(humanKeys(90));
+		await ann.finish(90);
+		expect(bob.last('RESULT')).toMatchObject({ winner: 'ann' });
 	});
 
-	it('is idempotent when the room was already finalized', async () => {
-		const state = createStoredState({
-			phase: 'aborted',
-			waitDeadline: Date.now() - 1000,
-			alarm: { purpose: 'wait', deadline: Date.now() - 1000 },
-		});
-		const room = new GameRoom(
-			{ storage: createStoredStorage(state) },
-			{ FIREBASE_PROJECT_ID: 'typiks' }
-		);
+	it('does not wait forever', async () => {
+		const { room, ann, bob } = await newRace();
+		await toStart(room);
+		await pass(room, 6000);
+		await bob.type(humanKeys(40));
+		ann.drop();
+		await toEnd(room, bob);
+		await pass(room, TIMING.away);
+		expect(bob.last('RESULT')).toMatchObject({ winner: 'bob' });
+	});
 
-		await room.hydrate();
+	it('also waits for someone who went silent without closing', async () => {
+		const { room, ann, bob } = await newRace();
+		await toStart(room);
+		await pass(room, 6000);
+		await ann.type(humanKeys(50));
+		await toEnd(room, bob);
+		await pass(room, TIMING.lastKeys + 10);
+		expect(bob.last('RESULT')).toBeUndefined();
+	});
 
-		expect(room.phase).toBe('aborted');
-		expect(room.alarmPurpose).toBeNull();
+	it('holds the start for someone who dropped in the countdown, then counts down again', async () => {
+		const { room, ann, bob } = await newRace();
+		bob.drop();
+		await toStart(room);
+		expect(ann.last('STATE').phase).toBe('waiting');
+		await bob.connect();
+		expect(ann.last('STATE')).toMatchObject({ phase: 'countdown', startAt: clock + 3500 });
+	});
+
+	it('calls it off when they do not come back', async () => {
+		const { room, ann, bob } = await newRace();
+		bob.drop();
+		await toStart(room);
+		await pass(room, TIMING.hold);
+		expect(ann.last('STATE')).toMatchObject({ phase: 'void', reason: 'no_show' });
+	});
+
+	it('survives a restart of the server in the middle of a race', async () => {
+		const { room, ann, bob } = await newRace();
+		await toStart(room);
+		await pass(room, 6000);
+		await ann.type(humanKeys(40));
+		const again = openRoom();
+		await again.ready;
+		const [ann2, bob2] = [new Browser(again, 'ann'), new Browser(again, 'bob')];
+		await ann2.connect();
+		await bob2.connect();
+		expect(ann2.last('STATE')).toMatchObject({ phase: 'countdown', startAt: START + 3500, me: { keys: [] } });
+		await ann2.type(humanKeys(50));
+		await toEnd(again, ann2, bob2);
+		await pass(again, TIMING.lastKeys);
+		expect(bob2.last('RESULT')).toMatchObject({ winner: 'ann' });
+		expect(bob).toBeTruthy();
+	});
+
+	it('gives the race to the newest tab', async () => {
+		const { room, ann } = await newRace();
+		const second = new Browser(room, 'ann');
+		await second.connect();
+		expect(ann.closed).toBe('Replaced by newer session');
+		await toStart(room);
+		await pass(room, 1000);
+		await ann.type([100]);
+		expect(room.typed('ann').keys).toEqual([]);
 	});
 });
 
-describe('GameRoom init rollback on alarm failure', () => {
-	it('leaves no durable room state behind when the wait alarm cannot be armed', async () => {
-		const data = new Map();
-		const storage = {
-			async get(key) {
-				return data.get(key);
-			},
-			async put(key, value) {
-				data.set(key, value);
-			},
-			async delete(key) {
-				data.delete(key);
-			},
-			async setAlarm() {
-				throw new Error('alarm backend down');
-			},
-		};
-		const room = new GameRoom({ storage }, { FIREBASE_PROJECT_ID: 'typiks' });
-		const request = new Request('http://typiks/init', {
-			method: 'POST',
-			body: JSON.stringify({
-				gameId: 'game-1',
-				modeSeconds: 60,
-				player1: { id: 'p1' },
-				player2: { id: 'p2' },
-			}),
-		});
+describe('leaving', () => {
+	it('before the start calls the race off', async () => {
+		const { ann, bob } = await newRace();
+		await ann.say({ type: 'LEAVE' });
+		expect(bob.last('STATE')).toMatchObject({ phase: 'void', reason: 'left' });
+	});
 
-		const response = await room.handleInit(request);
-
-		expect(response.status).toBe(500);
-		expect(data.has('roomState')).toBe(false);
-		expect(room.match).toBeNull();
-		expect(room.alarmPurpose).toBeNull();
+	it('in the middle loses, even from the front', async () => {
+		const { room, ann, bob } = await newRace();
+		await toStart(room);
+		await pass(room, 9000);
+		await ann.type(humanKeys(80));
+		await bob.type(humanKeys(20));
+		await ann.say({ type: 'LEAVE' });
+		await toEnd(room, bob);
+		await bob.finish(20);
+		expect(bob.last('RESULT')).toMatchObject({ winner: 'bob', left: true });
 	});
 });
 
-describe('GameRoom alarm setup failure fallbacks', () => {
-	function storageWithFailingAlarm() {
-		return {
-			async get() {
-				return undefined;
-			},
-			async put() {},
-			async setAlarm() {
-				throw new Error('alarm backend down');
-			},
-		};
+describe('cheating', () => {
+	it('does not take keys from the future, and then the race is not rated', async () => {
+		const { room, ann, bob } = await newRace();
+		await toStart(room);
+		await pass(room, 1000);
+		await ann.type([14_000]);
+		await pass(room, 5000);
+		await bob.type(humanKeys(30));
+		await toEnd(room, ann, bob);
+		await pass(room, TIMING.lastKeys);
+		expect(bob.last('RESULT')).toMatchObject({ winner: 'bob', rated: false });
+	});
+
+	it('does not rate a script', async () => {
+		const { room, ann, bob } = await newRace();
+		await toStart(room);
+		await pass(room, 14_000);
+		await ann.type(Array.from({ length: 120 }, (_, i) => i * 100));
+		await bob.type(humanKeys(30));
+		await toEnd(room, ann, bob);
+		await pass(room, TIMING.lastKeys);
+		expect(bob.last('RATINGS').ratings.bob).toMatchObject({ before: 800, after: 800 });
+	});
+
+	it('only lets the two of them in', async () => {
+		const { room } = await newRace();
+		const eve = new Browser(room, 'eve');
+		await eve.connect();
+		expect(eve.closed).toBe('not_your_race');
+	});
+});
+
+describe('afterwards', () => {
+	async function finished(DB) {
+		const all = await newRace(DB);
+		await toStart(all.room);
+		await pass(all.room, 14_000);
+		await all.ann.type(humanKeys(60));
+		await toEnd(all.room, all.ann, all.bob);
+		await pass(all.room, TIMING.lastKeys);
+		return all;
 	}
 
-	it('ends the round as timeout when the game_end alarm cannot be armed', async () => {
-		const room = new GameRoom(
-			{ storage: storageWithFailingAlarm() },
-			{ FIREBASE_PROJECT_ID: 'typiks' }
-		);
-		const game = { ...createGame(), status: 'countdown', startTime: null, endTime: null, countdownTimer: null };
-		const gameId = game.id;
-		const p1Socket = createSocket();
-		const p2Socket = createSocket();
-
-		room.activeGames.set(gameId, game);
-		room.playerToGame.set('p1', gameId);
-		room.playerToGame.set('p2', gameId);
-		room.playerToSession.set('p1', 'session-p1');
-		room.playerToSession.set('p2', 'session-p2');
-		room.sessions.set('session-p1', p1Socket);
-		room.sessions.set('session-p2', p2Socket);
-		room.phase = 'countdown';
-
-		await room.startGame(gameId);
-
-		expect(room.phase).toBe('finished');
-		expect(room.activeGames.size).toBe(0);
-		expect(p1Socket.sentMessages.at(-1)).toMatchObject({ type: 'GAME_END' });
-		expect(p2Socket.sentMessages.at(-1)).toMatchObject({ type: 'GAME_END' });
+	it('goes again once both want to, with new words', async () => {
+		const { room, ann, bob } = await finished();
+		const { seed } = ann.last('STATE');
+		await ann.say({ type: 'REMATCH' });
+		expect(bob.last('REMATCH').ids).toEqual(['ann']);
+		await bob.say({ type: 'REMATCH' });
+		expect(ann.last('STATE')).toMatchObject({ phase: 'countdown', round: 2, me: { keys: [], rating: 820 } });
+		expect(ann.last('STATE').seed).not.toBe(seed);
+		await toStart(room);
+		await pass(room, 9000);
+		await bob.type(humanKeys(60));
+		await toEnd(room, ann, bob);
+		await pass(room, TIMING.lastKeys);
+		expect(await db.select().from(matches)).toHaveLength(2);
 	});
 
-	it('clears a rematch request instead of leaving it pending when the rematch alarm cannot be armed', async () => {
-		const room = new GameRoom(
-			{ storage: storageWithFailingAlarm() },
-			{ FIREBASE_PROJECT_ID: 'typiks' }
-		);
-		room.phase = 'finished';
-		room.createRematchOfferFromGame({
-			modeSeconds: 60,
-			player1: { id: 'p1', userInfo: { username: 'alice', rating: 800 } },
-			player2: { id: 'p2', userInfo: { username: 'bob', rating: 800 } },
-		});
+	it('ignores keys of the last race that arrive in the next one', async () => {
+		const { room, ann, bob } = await finished();
+		const old = room.race.startAt;
+		await ann.say({ type: 'REMATCH' });
+		await bob.say({ type: 'REMATCH' });
+		await toStart(room);
+		await ann.say({ type: 'KEYS', at: old, from: 0, t: [1, 2], misses: 0 });
+		expect(room.typed('ann')).toMatchObject({ keys: [], suspect: false });
+	});
 
-		const requesterSocket = createSocket();
-		const responderSocket = createSocket();
-		room.playerToSession.set('p1', 'session-p1');
-		room.playerToSession.set('p2', 'session-p2');
-		room.sessions.set('session-p1', requesterSocket);
-		room.sessions.set('session-p2', responderSocket);
+	it('shows the result at once and saves it later when the database is down', async () => {
+		let down = true;
+		const DB = new Proxy(env.DB, { get: (target, name) => {
+			if (down && name === 'prepare') throw new Error('down');
+			const value = target[name];
+			return typeof value === 'function' ? value.bind(target) : value;
+		} });
+		const { room, bob } = await finished(DB);
+		expect(bob.last('RESULT')).toMatchObject({ winner: 'ann' });
+		expect(bob.last('RATINGS')).toBeUndefined();
+		down = false;
+		await pass(room, 1100);
+		expect(bob.last('RATINGS').ratings.ann.after).toBe(820);
+		expect(await db.select().from(matches).where(eq(matches.id, 'g-1'))).toHaveLength(1);
+	});
 
-		await room.handleRematchRequest('p1');
+	it('keeps a race it could not save past its own end, without hammering the database', async () => {
+		let down = true;
+		const DB = new Proxy(env.DB, { get: (target, name) => {
+			if (down && name === 'prepare') throw new Error('down');
+			const value = target[name];
+			return typeof value === 'function' ? value.bind(target) : value;
+		} });
+		const { room } = await finished(DB);
+		const alarm = vi.spyOn(room, 'alarm');
+		await pass(room, TIMING.rematch + 10 * 60_000);
+		expect(alarm.mock.calls.length).toBeLessThan(60);
+		expect(storage.data.size).toBeGreaterThan(0);
+		down = false;
+		await pass(room, 5 * 60_000);
+		expect(await db.select().from(matches).where(eq(matches.id, 'g-1'))).toHaveLength(1);
+		expect(storage.data.size).toBe(0);
+	});
 
-		expect(room.rematchState.offerId).toBeNull();
-		expect(room.rematchOffers.size).toBe(0);
-		expect(requesterSocket.sentMessages.map((m) => m.type)).toContain('REMATCH_TIMEOUT');
-		expect(responderSocket.sentMessages).toHaveLength(0);
+	it('starts the rematch when one of them was offline for the second yes', async () => {
+		const { room, ann, bob } = await finished();
+		await ann.say({ type: 'REMATCH' });
+		ann.drop();
+		await bob.say({ type: 'REMATCH' });
+		expect(room.race.phase).toBe('finished');
+		await ann.connect();
+		expect(ann.last('STATE')).toMatchObject({ phase: 'countdown', round: 2 });
+		expect(bob.last('STATE')).toMatchObject({ phase: 'countdown', round: 2 });
+	});
+
+	it('hangs up on whoever is still there when it closes', async () => {
+		const { room, ann } = await finished();
+		await pass(room, TIMING.rematch);
+		expect(ann.closed).toBe('Over');
+		await ann.connect();
+		expect(ann.last('ERROR')).toEqual({ type: 'ERROR', error: 'race_over' });
+	});
+
+	it('cleans up after itself', async () => {
+		const { room, ann, bob } = await finished();
+		await pass(room, TIMING.rematch);
+		expect(storage.data.size).toBe(0);
+		expect([ann, bob]).toHaveLength(2);
 	});
 });

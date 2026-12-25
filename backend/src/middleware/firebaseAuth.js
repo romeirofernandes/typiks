@@ -1,4 +1,5 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
+import { logger } from '../services/logger.js';
 
 const FIREBASE_JWKS_URL = new URL(
 	'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'
@@ -21,15 +22,10 @@ export async function verifyFirebaseIdToken(idToken, { projectId }) {
 		throw new Error('Invalid Firebase token subject');
 	}
 
-	return {
-		uid: payload.sub,
-		email: typeof payload.email === 'string' ? payload.email : null,
-		emailVerified: Boolean(payload.email_verified),
-		name: typeof payload.name === 'string' ? payload.name : null,
-		picture: typeof payload.picture === 'string' ? payload.picture : null,
-	};
+	return { uid: payload.sub }; // the token says more about them; we do not want it
 }
 
+/** Only for people who are signed in. Also keeps any one of them from writing faster than a person could. */
 export function requireFirebaseAuth() {
 	return async (c, next) => {
 		const authHeader = c.req.header('authorization') || '';
@@ -43,10 +39,15 @@ export function requireFirebaseAuth() {
 				projectId: c.env.FIREBASE_PROJECT_ID,
 			});
 			c.set('auth', claims);
-			return await next();
 		} catch (error) {
-			console.error('Firebase auth failed:', error);
+			// never the error itself: it carries the whole token, with the person's address in it
+			logger.warn('Checking a sign-in failed', { code: error?.code ?? error?.name });
 			return c.json({ error: 'Unauthorized' }, 401);
 		}
+		if (c.req.method !== 'GET') {
+			const { success } = (await c.env.WRITES?.limit({ key: c.get('auth').uid })) ?? { success: true };
+			if (!success) return c.json({ error: 'That was a lot at once. Wait a minute and try again.' }, 429);
+		}
+		return next();
 	};
 }

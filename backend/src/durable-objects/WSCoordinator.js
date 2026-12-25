@@ -1,17 +1,18 @@
 import { verifyFirebaseIdToken } from '../middleware/firebaseAuth.js';
 import { generateEntityId as createId } from '../services/ids.js';
 
+/** Every browser says who it is straight away. A connection that does not is not one of ours. */
+const GREETING_MS = 15_000;
+
 // WSCoordinator is the shared WebSocket + session + auth machinery every
-// Durable Object coordinator uses. The trio that used to be copy-pasted four
-// times — message parsing, socket-open detection, and Firebase authentication —
-// lives here once, together with the session bookkeeping (sessions /
-// sessionOrder / playerToSession), the upgrade handshake, and the supersede
-// logic for reconnects.
+// Durable Object with players in it uses: message parsing, checking who someone
+// is, the session bookkeeping (sessions / sessionOrder / playerToSession), the
+// upgrade handshake, and which connection wins when someone reconnects.
 //
 // Subclasses own the domain: they implement handleMessage() to dispatch on
 // message.type, and override handlePlayerDisconnect() / registerSession() /
-// getSocket() / generateSessionId() where their session model differs (e.g.
-// PresenceHub tracks per-session records, not bare sockets).
+// getSocket() / generateSessionId() where their session model differs. PresenceHub
+// does not use it: its sockets have to survive the object going to sleep.
 export class WSCoordinator {
 	constructor(state, env) {
 		this.state = state;
@@ -167,6 +168,7 @@ export class WSCoordinator {
 		this.registerSession(sessionId, webSocket);
 
 		let playerId = null;
+		const greeting = setTimeout(() => { if (!playerId) this.closeSession(sessionId, 1008, 'No greeting'); }, GREETING_MS);
 
 		webSocket.addEventListener('message', async (event) => {
 			try {
@@ -190,6 +192,7 @@ export class WSCoordinator {
 		});
 
 		webSocket.addEventListener('close', () => {
+			clearTimeout(greeting);
 			this.handleSessionTermination(sessionId, playerId);
 		});
 

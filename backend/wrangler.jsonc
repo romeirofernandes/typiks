@@ -55,6 +55,14 @@
 			"database_id": "8bccfddd-18c3-4aa4-bdd6-a8d1e6c3f521"
 		}
 	],
+	/** Per person, for everything that is not a GET. Far more than anyone playing gets near. */
+	"ratelimits": [
+		{
+			"name": "WRITES",
+			"namespace_id": "1001",
+			"simple": { "limit": 60, "period": 60 }
+		}
+	],
 	"durable_objects": {
 		"bindings": [
 			{

@@ -1,9 +1,9 @@
-// Tiny Cache API wrapper for public, viewer-independent JSON. Keyed by URL only
-// (auth headers are ignored on purpose, the payload is the same for everyone).
-// Falls through to compute() when the Cache API isn't available.
-export async function cachedJson(c, ttlSeconds, compute) {
+// Tiny Cache API wrapper for public JSON that is the same for everyone. Kept per
+// path and `variant`, not per URL: made-up query strings must not reach the
+// database. Falls through to compute() when the Cache API isn't available.
+export async function cachedJson(c, { seconds, variant = '' }, compute) {
 	const cache = globalThis.caches?.default;
-	const key = new Request(new URL(c.req.url).toString(), { method: 'GET' });
+	const key = new Request(new URL(`${c.req.path}?${variant}`, c.req.url));
 
 	if (cache) {
 		const hit = await cache.match(key);
@@ -16,7 +16,7 @@ export async function cachedJson(c, ttlSeconds, compute) {
 	const response = new Response(JSON.stringify(body), {
 		headers: {
 			'Content-Type': 'application/json',
-			'Cache-Control': `public, max-age=${ttlSeconds}`,
+			'Cache-Control': `public, max-age=${seconds}`,
 		},
 	});
 

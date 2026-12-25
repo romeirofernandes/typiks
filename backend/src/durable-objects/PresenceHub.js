@@ -1,298 +1,112 @@
-import { WSCoordinator } from './WSCoordinator.js';
+import { DurableObject } from 'cloudflare:workers';
+import { drizzle } from 'drizzle-orm/d1';
+import { friendIdsOf } from '../services/friends.js';
+import { logger } from '../services/logger.js';
+import { personOf } from '../services/presence.js';
 
-const PRESENCE_TIMEOUT_MS = 45_000;
-const ALARM_INTERVAL_MS = 15_000;
-const MAX_PRESENCE_SUBSCRIPTIONS = 500;
+/** A reload is not leaving. */
+const LEAVE_MS = 8000;
+/** The browser says "ping" every 25 seconds. Three missed ones and it is gone, whatever the socket says. */
+const SILENT_MS = 80_000;
+/** Someone with this many tabs open does not need another one. */
+const MAX_TABS = 20;
+const OPEN = 1;
 
-export class PresenceHub extends WSCoordinator {
-	constructor(controller, env) {
-		super(controller, env);
-
-		this.userSessions = new Map(); // userId -> Set(sessionId)
-		this.sessionSubscriptions = new Map(); // sessionId -> Set(userId)
-		this.onlineStateByUser = new Map(); // userId -> boolean
+/**
+ * Whether one person is here, and how to reach them. Everybody has one of their own, so it does not matter how many
+ * people are online; the only others it talks to are their friends'. It sleeps while nothing happens.
+ *
+ * In:  "ping", WHO (my friends changed, tell me again)
+ * Out: "pong", FRIENDS {online: [id]}, FRIEND {id, online}, POKE {kind, …}
+ */
+export class PresenceHub extends DurableObject {
+	constructor(ctx, env) {
+		super(ctx, env);
+		ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
 	}
 
+	/** A new tab. The worker has already checked who it belongs to. */
 	async fetch(request) {
-		const url = new URL(request.url);
-
-		if (request.headers.get('upgrade') === 'websocket') {
-			const webSocketPair = new WebSocketPair();
-			const [client, server] = Object.values(webSocketPair);
-			this.handleSession(server, request);
-			return new Response(null, {
-				status: 101,
-				webSocket: client,
-			});
-		}
-
-		if (url.pathname === '/online' && request.method === 'POST') {
-			const body = await request.json().catch(() => ({}));
-			const ids = Array.isArray(body?.userIds)
-				? body.userIds.filter((id) => typeof id === 'string' && id.length > 0)
-				: [];
-			const now = Date.now();
-			const onlineMap = {};
-			for (const id of ids) {
-				onlineMap[id] = this.isUserOnline(id, now);
-			}
-			return Response.json({ onlineMap });
-		}
-
-		if (url.pathname === '/notify' && request.method === 'POST') {
-			const body = await request.json().catch(() => ({}));
-			const userId = typeof body?.userId === 'string' ? body.userId : '';
-			const payload = body?.payload && typeof body.payload === 'object' ? body.payload : {};
-
-			if (!userId) {
-				return Response.json({ ok: false, error: 'userId is required' }, { status: 400 });
-			}
-
-			const sessionIds = this.userSessions.get(userId);
-			if (!sessionIds || sessionIds.size === 0) {
-				return Response.json({ ok: true, delivered: 0 });
-			}
-
-			let delivered = 0;
-			for (const sessionId of sessionIds) {
-				const session = this.sessions.get(sessionId);
-				if (!session || !this.isSocketOpen(session.webSocket)) continue;
-				this.sendToPlayer(sessionId, {
-					type: 'NOTIFICATION_POKE',
-					...payload,
-				});
-				delivered += 1;
-			}
-
-			return Response.json({ ok: true, delivered });
-		}
-
-		return new Response('Not found', { status: 404 });
+		if (this.tabs().length >= MAX_TABS) return new Response('Too many tabs', { status: 429 });
+		await this.ctx.storage.put('uid', new URL(request.url).searchParams.get('uid'));
+		const [client, server] = Object.values(new WebSocketPair());
+		this.ctx.acceptWebSocket(server);
+		server.serializeAttachment({ since: Date.now() });
+		this.ctx.waitUntil(this.meetFriends(server));
+		return new Response(null, { status: 101, webSocket: client, headers: { 'Sec-WebSocket-Protocol': 'typiks' } });
 	}
 
-	// ----- WebSocket session handling ---------------------------------------
-
-	registerSession(sessionId, webSocket) {
-		this.sessions.set(sessionId, {
-			webSocket,
-			userId: null,
-			visible: false,
-			lastPingAt: Date.now(),
-		});
-		this.sessionSubscriptions.set(sessionId, new Set());
-
-		void this.ensureAlarm();
+	async webSocketMessage(socket, text) {
+		if (text === 'WHO') await this.meetFriends(socket);
 	}
 
-	getSocket(sessionId) {
-		return this.sessions.get(sessionId)?.webSocket ?? null;
-	}
-
-	handleSessionTermination(sessionId) {
-		this.removeSession(sessionId);
-	}
-
-	// PresenceHub tracks its own AUTH flow (bindSessionToUser) instead of the
-	// playerId/claimSession supersede convention the ranked/room rooms use.
-	async handleMessage(payload, ctx) {
-		const { sessionId } = ctx;
-
-		const session = this.sessions.get(sessionId);
-		if (!session) return;
-
-		switch (payload.type) {
-			case 'AUTH': {
-				try {
-					const idToken = payload?.idToken;
-					const userId = await this.authenticateAndGetPlayerId({ idToken });
-					this.bindSessionToUser(sessionId, userId);
-					session.visible = Boolean(payload?.visible);
-					session.lastPingAt = Date.now();
-					this.updateAndBroadcastPresence(userId);
-
-					this.sendToPlayer(sessionId, {
-						type: 'PRESENCE_AUTH_OK',
-					});
-					this.sendSnapshotToSession(sessionId);
-				} catch (error) {
-					this.sendToPlayer(sessionId, {
-						type: 'PRESENCE_AUTH_ERROR',
-						error: 'UNAUTHORIZED',
-					});
-					this.closeSession(sessionId, 1008, 'Unauthorized');
-				}
-				break;
-			}
-
-			case 'VISIBILITY': {
-				session.visible = Boolean(payload?.visible);
-				session.lastPingAt = Date.now();
-				if (session.userId) {
-					this.updateAndBroadcastPresence(session.userId);
-				}
-				break;
-			}
-
-			case 'PING': {
-				session.lastPingAt = Date.now();
-				if (session.userId) {
-					this.updateAndBroadcastPresence(session.userId);
-				}
-				break;
-			}
-
-			case 'SUBSCRIBE': {
-				const userIds = Array.isArray(payload?.userIds)
-					? payload.userIds
-							.filter((id) => typeof id === 'string' && id.length > 0)
-							.slice(0, MAX_PRESENCE_SUBSCRIPTIONS)
-					: [];
-				this.sessionSubscriptions.set(sessionId, new Set(userIds));
-				// Subscriptions sent before AUTH resolves are kept; the snapshot
-				// goes out once the session is authenticated.
-				if (session.userId) this.sendSnapshotToSession(sessionId);
-				break;
-			}
-
-			default:
-				break;
-		}
-	}
-
-	bindSessionToUser(sessionId, userId) {
-		const session = this.sessions.get(sessionId);
-		if (!session) return;
-
-		if (session.userId && session.userId !== userId) {
-			this.detachSessionFromUser(sessionId, session.userId);
-		}
-
-		session.userId = userId;
-
-		if (!this.userSessions.has(userId)) {
-			this.userSessions.set(userId, new Set());
-		}
-		this.userSessions.get(userId).add(sessionId);
-	}
-
-	detachSessionFromUser(sessionId, userId) {
-		const sessions = this.userSessions.get(userId);
-		if (!sessions) return;
-		sessions.delete(sessionId);
-		if (sessions.size === 0) {
-			this.userSessions.delete(userId);
-		}
-	}
-
-	removeSession(sessionId) {
-		const session = this.sessions.get(sessionId);
-		if (!session) return;
-
-		this.sessions.delete(sessionId);
-		this.sessionSubscriptions.delete(sessionId);
-		if (session.userId) {
-			this.detachSessionFromUser(sessionId, session.userId);
-			this.updateAndBroadcastPresence(session.userId);
-		}
-	}
-
-	sendSnapshotToSession(sessionId) {
-		if (!this.sessions.get(sessionId)?.userId) return;
-		const subscriptions = this.sessionSubscriptions.get(sessionId);
-		if (!subscriptions || subscriptions.size === 0) {
-			this.sendToPlayer(sessionId, { type: 'PRESENCE_SNAPSHOT', onlineMap: {} });
-			return;
-		}
-
-		const now = Date.now();
-		const onlineMap = {};
-		for (const userId of subscriptions) {
-			onlineMap[userId] = this.isUserOnline(userId, now);
-		}
-
-		this.sendToPlayer(sessionId, {
-			type: 'PRESENCE_SNAPSHOT',
-			onlineMap,
-		});
-	}
-
-	updateAndBroadcastPresence(userId) {
-		if (!userId) return;
-
-		const nextOnline = this.isUserOnline(userId, Date.now());
-		const previousOnline = this.onlineStateByUser.get(userId);
-		if (previousOnline === nextOnline) return;
-
-		this.onlineStateByUser.set(userId, nextOnline);
-		for (const [sessionId, subscriptions] of this.sessionSubscriptions.entries()) {
-			if (!subscriptions?.has(userId)) continue;
-			if (!this.sessions.get(sessionId)?.userId) continue;
-			this.sendToPlayer(sessionId, {
-				type: 'PRESENCE_UPDATE',
-				userId,
-				online: nextOnline,
-			});
-		}
-	}
-
-isUserOnline(userId, now = Date.now()) {
-		const sessionIds = this.userSessions.get(userId);
-		if (!sessionIds || sessionIds.size === 0) return false;
-
-		for (const sessionId of sessionIds) {
-			const session = this.sessions.get(sessionId);
-			if (!session) continue;
-			if (now - session.lastPingAt > PRESENCE_TIMEOUT_MS) continue;
-			if (!this.isSocketOpen(session.webSocket)) continue;
-			return true;
-		}
-
-		return false;
-	}
-
-	closeSession(sessionId, code = 1000, reason = 'Closing session') {
-		const session = this.sessions.get(sessionId);
-		if (!session) return;
+	async webSocketClose(socket) {
 		try {
-			session.webSocket.close(code, reason);
+			socket.close(1000);
 		} catch {
-			// ignore close errors
+			// it is already gone
 		}
-		this.removeSession(sessionId);
+		if (!this.isOnline()) await this.ctx.storage.setAlarm(Date.now() + LEAVE_MS);
 	}
 
-	generateSessionId() {
-		if (typeof crypto?.randomUUID === 'function') {
-			return `presence_${crypto.randomUUID()}`;
-		}
-
-		const bytes = new Uint8Array(8);
-		crypto.getRandomValues(bytes);
-		const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
-		return `presence_${Date.now()}_${hex}`;
-	}
-
-	async ensureAlarm() {
-		const alarm = await this.storage.getAlarm();
-		if (alarm == null) {
-			await this.storage.setAlarm(Date.now() + ALARM_INTERVAL_MS);
-		}
+	webSocketError(socket) {
+		return this.webSocketClose(socket);
 	}
 
 	async alarm() {
+		if (!this.isOnline()) await this.tellFriends(false);
+	}
+
+	// ----- called by other people's --------------------------------------------
+
+	isOnline() {
+		return this.tabs().length > 0;
+	}
+
+	/** A friend came or went. Says whether we are here ourselves. */
+	friendIs(id, online) {
+		this.send({ type: 'FRIEND', id, online });
+		return this.isOnline();
+	}
+
+	poke(what) {
+		this.send({ type: 'POKE', ...what });
+	}
+
+	// ---------------------------------------------------------------------------
+
+	tabs() {
 		const now = Date.now();
-		for (const [sessionId, session] of this.sessions.entries()) {
-			if (now - session.lastPingAt > PRESENCE_TIMEOUT_MS) {
-				const userId = session.userId;
-				this.closeSession(sessionId, 1001, 'Presence timeout');
-				if (userId) {
-					this.updateAndBroadcastPresence(userId);
-				}
+		return this.ctx.getWebSockets().filter((socket) => {
+			const heard = this.ctx.getWebSocketAutoResponseTimestamp(socket)?.getTime() ?? socket.deserializeAttachment()?.since ?? 0;
+			return socket.readyState === OPEN && now - heard < SILENT_MS;
+		});
+	}
+
+	send(message, tabs = this.tabs()) {
+		const text = JSON.stringify(message);
+		for (const socket of tabs) {
+			try {
+				socket.send(text);
+			} catch {
+				// closing; it asks again when it is back
 			}
 		}
+	}
 
-		if (this.sessions.size > 0) {
-			await this.storage.setAlarm(Date.now() + ALARM_INTERVAL_MS);
+	async meetFriends(socket) {
+		try {
+			this.send({ type: 'FRIENDS', online: await this.tellFriends(true) }, [socket]);
+		} catch (error) {
+			logger.error('Looking for friends failed', { error: error?.message });
 		}
+	}
+
+	/** Tells every friend, and gives the ids of the ones who are here. */
+	async tellFriends(online) {
+		const uid = await this.ctx.storage.get('uid');
+		const friends = await friendIdsOf(drizzle(this.env.DB), uid);
+		const here = await Promise.all(friends.map((id) => personOf(this.env, id).friendIs(uid, online).catch(() => false)));
+		return friends.filter((_, i) => here[i]);
 	}
 }
