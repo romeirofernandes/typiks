@@ -5,6 +5,7 @@ import { RANKED_SECONDS, canFollow, isDevice, textFor } from '../../../shared/ra
 import { WORDS_VERSION } from '../../../shared/race-words.js';
 import { runs, users } from '../db/schema.js';
 import { requireFirebaseAuth } from '../middleware/firebaseAuth.js';
+import { notBanned } from '../services/fair-play.js';
 import { runRow, worthKeeping } from '../services/race-results.js';
 import { countRace } from '../services/usage.js';
 
@@ -40,7 +41,7 @@ runsRouter.get('/ghost', requireAuth, async (c) => {
 			.select({ id: runs.id, seed: runs.seed, keys: runs.keys, wpm: runs.wpm, username: users.username })
 			.from(runs)
 			.innerJoin(users, eq(users.id, runs.userId))
-			.where(eq(runs.id, id));
+			.where(and(eq(runs.id, id), notBanned()));
 		if (run) return c.json({ run });
 	}
 	return c.json({ run: null });

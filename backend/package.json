@@ -7,7 +7,8 @@
 		"dev": "wrangler dev",
 		"start": "wrangler dev",
 		"test": "vitest",
-		"usage": "wrangler d1 execute typiks --remote --command \"$(cat scripts/usage.sql)\""
+		"usage": "wrangler d1 execute typiks --remote --command \"$(cat scripts/usage.sql)\"",
+		"strikes": "wrangler d1 execute typiks --remote --command \"$(cat scripts/strikes.sql)\""
 	},
 	"devDependencies": {
 		"@cloudflare/vitest-pool-workers": "^0.14.3",

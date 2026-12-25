@@ -1,25 +1,29 @@
-import { and, eq, inArray, sql } from 'drizzle-orm';
-import { RANKED_SECONDS, accuracyOf, looksScripted, wpmOf } from '../../../shared/race.js';
+import { and, count, eq, gte, inArray, sql } from 'drizzle-orm';
+import { RANKED_SECONDS, accuracyOf, wpmOf } from '../../../shared/race.js';
 import { WORDS_VERSION } from '../../../shared/race-words.js';
 import { matchParticipants, matches, playerStats, rankedGameLogs, runs, users } from '../db/schema.js';
 import { DEFAULT_RATING, GAME_STATUS_FINISHED } from '../config.js';
 import { calculateNewRatings } from '../utils/rating.js';
+import { looksScripted } from './fair-play.js';
 import { generateEntityId } from './ids.js';
 import { countRace } from './usage.js';
 
 const RESULT_SCORE = { win: 1, draw: 0.5, loss: 0 };
 
-/** What both players' ratings become. `players` are [{ rating, races, result }, …]; an unrated race changes nothing. */
-export function newRatings([a, b], rated = true) {
-	if (!rated) return [a.rating, b.rating];
-	return [
-		calculateNewRatings(a.rating, b.rating, RESULT_SCORE[a.result], { gamesPlayed: a.races }),
-		calculateNewRatings(b.rating, a.rating, RESULT_SCORE[b.result], { gamesPlayed: b.races }),
-	];
+/** After this many races in a day the same two people stop moving each other's rating, or one could feed the other. */
+export const PAIR_LIMIT = 10;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** What both players' ratings become. `players` are [{ rating, races, result, counts }, …]. */
+export function newRatings(players) {
+	return players.map((player, i) => {
+		if (player.counts === false) return player.rating;
+		return calculateNewRatings(player.rating, players[1 - i].rating, RESULT_SCORE[player.result], { gamesPlayed: player.races });
+	});
 }
 
 /** The recording of player number `i`, when it is one worth keeping. The same every time, so saving twice is fine. */
-const runIdOf = (race, i) => (race.rated && worthKeeping(race.players[i].keys) ? `${race.id}-${i}` : null);
+const runIdOf = (race, i) => (!race.players[i].caught && worthKeeping(race.players[i].keys) ? `${race.id}-${i}` : null);
 
 async function savedRatings(db, race) {
 	const rows = await db
@@ -33,7 +37,8 @@ async function savedRatings(db, race) {
  * Writes a finished ranked race in one transaction and returns { [playerId]: { before, after, runId } }.
  * Safe to call again with the same race: the second time only reads back what the first one wrote.
  *
- * race: { id, device, seed, startAt, endAt, rated, players: [{ id, keys, misses, result, left }, …] }
+ * race: { id, device, seed, startAt, endAt, players: [{ id, keys, misses, result, left, caught }, …] }
+ * `caught` is what gave a cheat away. They lose; whoever they raced keeps their points, and only wins some for having typed more.
  */
 export async function saveRankedRace(db, race) {
 	const already = await savedRatings(db, race);
@@ -56,8 +61,17 @@ export async function saveRankedRace(db, race) {
 			accuracy: accuracyOf(letters, player.misses),
 		};
 	});
-	const after = newRatings(players, race.rated);
 	const now = new Date();
+	const [{ today }] = await db
+		.select({ today: count() })
+		.from(rankedGameLogs)
+		.where(and(eq(rankedGameLogs.userId, ids[0]), eq(rankedGameLogs.opponentId, ids[1]), gte(rankedGameLogs.createdAt, new Date(now - DAY_MS))));
+	players.forEach((player, i) => {
+		const rival = players[1 - i];
+		const earned = player.caught || !rival.caught || player.letters > rival.letters;
+		player.counts = Boolean(earned) && (today < PAIR_LIMIT || Boolean(player.caught));
+	});
+	const after = newRatings(players);
 
 	const statements = [
 		db.insert(matches).values({
@@ -80,7 +94,7 @@ export async function saveRankedRace(db, race) {
 		const drawn = result === 'draw' ? 1 : 0;
 		const change = after[i] - player.rating;
 		// a script's speed is nobody's record
-		const best = race.rated ? wpm : 0;
+		const best = player.caught ? 0 : wpm;
 		const scores = { userId: player.id, opponentId: rival.id, score: player.letters, opponentScore: rival.letters, ratingBefore: player.rating, ratingAfter: after[i], wpm, createdAt: now };
 		statements.push(
 			db.insert(matchParticipants).values({
@@ -134,7 +148,7 @@ export async function saveRankedRace(db, race) {
 		if (runId) statements.push(db.insert(runs).values(runRow({ ...player, id: runId, userId: player.id, device: race.device, kind: 'ranked', seed: race.seed, now })));
 	});
 	await db.batch(statements);
-	return Object.fromEntries(players.map((player, i) => [player.id, { before: player.rating, after: after[i], runId: runIdOf(race, i) }]));
+	return Object.fromEntries(players.map((player, i) => [player.id, { before: player.rating, after: after[i], runId: runIdOf(race, i), ...(today >= PAIR_LIMIT && !player.caught ? { often: true } : null) }]));
 }
 
 /** Whether a recording would be any fun to race: a person, really racing, until the end. */

@@ -3,6 +3,7 @@ import { drizzle } from 'drizzle-orm/d1';
 import { Hono } from 'hono';
 import { isDevice } from '../../../shared/race.js';
 import { playerStats, users } from '../db/schema.js';
+import { notBanned } from '../services/fair-play.js';
 import { cachedJson } from '../services/edge-cache.js';
 
 const leaderboardRouter = new Hono();
@@ -16,7 +17,7 @@ leaderboardRouter.get('/', async (c) => {
 			.select({ username: users.username, rating: playerStats.rating, races: playerStats.races, wins: playerStats.wins, bestWpm: playerStats.bestWpm })
 			.from(playerStats)
 			.innerJoin(users, eq(users.id, playerStats.userId))
-			.where(and(eq(playerStats.device, device), gt(playerStats.races, 0)))
+			.where(and(eq(playerStats.device, device), gt(playerStats.races, 0), notBanned()))
 			.orderBy(desc(playerStats.rating), desc(playerStats.bestWpm))
 			.limit(100),
 	}));

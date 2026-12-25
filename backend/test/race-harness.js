@@ -1,4 +1,16 @@
-export const humanKeys = (count, step = 100) => Array.from({ length: count }, (_, i) => i * step + ((i * 37) % 60));
+/**
+ * Letters the way hands type them: quick inside a word, a breath after it, no two gaps the same.
+ * On average one every `step` ms, and another rhythm for every `count`.
+ */
+export const humanKeys = (count, step = 100) => {
+	const PACE = [0.7, 0.55, 0.85, 0.6, 2.3];
+	let at = 0;
+	return Array.from({ length: count }, (_, i) => {
+		const key = Math.round(at);
+		at += step * (PACE[i % 5] + (((i + count) * 7919) % 31) / 100 - 0.15);
+		return key;
+	});
+};
 
 export function memoryStorage() {
 	const data = new Map();

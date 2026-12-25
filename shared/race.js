@@ -65,18 +65,14 @@ export function canFollow(keys, more, { durationMs, letters, now = Infinity }) {
 		const t = at(i);
 		if (!Number.isInteger(t) || t < 0 || t > durationMs || t > now) return false;
 		if (i > 0 && t < at(i - 1)) return false;
-		if (i >= MAX_KEYS_PER_SECOND && t - at(i - MAX_KEYS_PER_SECOND) < 1000) return false;
 	}
-	return true;
+	return !isBurst(keys, more);
 }
 
-/** A person's rhythm is uneven. A script that sleeps between keys is not. */
-export function looksScripted(keys) {
-	if (keys.length < 40) return false;
-	const gaps = keys.slice(1).map((t, i) => t - keys[i]);
-	const mean = gaps.reduce((sum, gap) => sum + gap, 0) / gaps.length;
-	const spread = Math.sqrt(gaps.reduce((sum, gap) => sum + (gap - mean) ** 2, 0) / gaps.length);
-	return spread / mean < 0.12;
+/** More letters in one second than hands can make, somewhere in `more`. */
+export function isBurst(keys, more) {
+	const all = [...keys.slice(-MAX_KEYS_PER_SECOND), ...more];
+	return all.some((t, i) => i >= MAX_KEYS_PER_SECOND && t - all[i - MAX_KEYS_PER_SECOND] < 1000);
 }
 
 /** More letters wins. Level on letters, whoever got there first. */

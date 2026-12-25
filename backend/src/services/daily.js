@@ -1,6 +1,7 @@
-import { and, asc, count, desc, eq, gt, isNotNull, lt, or } from 'drizzle-orm';
+import { and, asc, count, desc, eq, exists, gt, isNotNull, lt, or } from 'drizzle-orm';
 import { RANKED_SECONDS, accuracyOf, newSeed, utcDay } from '../../../shared/race.js';
 import { dailyRaces, dailyRuns, users } from '../db/schema.js';
+import { notBanned } from './fair-play.js';
 import { countRace } from './usage.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -36,14 +37,15 @@ export async function startDaily(db, { userId, device, now = Date.now() }) {
 	return { day, seed, startedAt: run.startedAt.getTime(), done: run.letters !== null };
 }
 
-/** Returns "saved", "done" (already handed in) or "late". The keys have been checked. */
-export async function finishDaily(db, { userId, device, day, keys, misses, now = Date.now() }) {
+/** Returns "saved", "done" (already handed in), "late", or "caught" when it was not a person: then it is not kept. */
+export async function finishDaily(db, { userId, device, day, keys, misses, caught = false, now = Date.now() }) {
 	const mine = and(eq(dailyRuns.userId, userId), eq(dailyRuns.device, device), eq(dailyRuns.day, day));
 	const [run] = await db.select({ startedAt: dailyRuns.startedAt, letters: dailyRuns.letters }).from(dailyRuns).where(mine);
 	if (!run || run.startedAt.getTime() + RANKED_SECONDS * 1000 + HAND_IN_MS < now) return 'late';
 	if (run.letters !== null) return 'done';
 	// nobody has typed for longer than they have been racing (the second is for clocks that run apart)
 	if ((keys.at(-1) ?? 0) > now - run.startedAt.getTime() + 1000) return 'late';
+	if (caught) return 'caught';
 	await db.batch([
 		db
 			.update(dailyRuns)
@@ -57,7 +59,7 @@ export async function finishDaily(db, { userId, device, day, keys, misses, now =
 /** The day so far: the best runs, how many there are, and where you are among them. */
 export async function dailyBoard(db, { userId, device, now = Date.now(), limit = 50 }) {
 	const day = utcDay(now);
-	const today = and(eq(dailyRuns.day, day), eq(dailyRuns.device, device), isNotNull(dailyRuns.letters));
+	const today = and(eq(dailyRuns.day, day), eq(dailyRuns.device, device), isNotNull(dailyRuns.letters), exists(db.select({ id: users.id }).from(users).where(and(eq(users.id, dailyRuns.userId), notBanned(new Date(now))))));
 	const [top, [{ total }], [mine], days] = await db.batch([
 		db
 			.select({ username: users.username, letters: dailyRuns.letters, accuracy: dailyRuns.accuracy })
@@ -81,7 +83,7 @@ export async function dailyBoard(db, { userId, device, now = Date.now(), limit =
 			.select({ better: count() })
 			.from(dailyRuns)
 			.where(and(today, or(gt(dailyRuns.letters, mine.letters), and(eq(dailyRuns.letters, mine.letters), lt(dailyRuns.lastKey, mine.lastKey)))));
-		me = { letters: mine.letters, accuracy: mine.accuracy, place: better + 1 };
+		me = { letters: mine.letters, accuracy: mine.accuracy, place: Math.min(better + 1, Math.max(total, 1)) }; // someone banned is not in the total
 	}
 	return { day, endsAt: Date.parse(day) + DAY_MS, total, top, me, started: Boolean(mine), streak: streakOf(days.map((row) => row.day), day) };
 }

@@ -3,13 +3,13 @@ import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { matchParticipants, matches, playerStats, rankedGameLogs, runs, users } from '../src/db/schema.js';
-import { newRatings, saveRankedRace } from '../src/services/race-results.js';
+import { PAIR_LIMIT, newRatings, saveRankedRace } from '../src/services/race-results.js';
+import { humanKeys } from './race-harness.js';
 import { ensureSchema } from './schema.js';
 
 const db = drizzle(env.DB);
-const humanKeys = (count, step = 100) => Array.from({ length: count }, (_, i) => i * step + ((i * 37) % 60));
 const race = (change = {}) => ({
-	id: 'r-1', device: 'keys', seed: 5, startAt: 1_000_000, endAt: 1_015_000, rated: true,
+	id: 'r-1', device: 'keys', seed: 5, startAt: 1_000_000, endAt: 1_015_000,
 	players: [
 		{ id: 'ann', keys: humanKeys(100, 145), misses: 0, result: 'win', left: false },
 		{ id: 'bob', keys: humanKeys(80, 180), misses: 20, result: 'loss', left: false },
@@ -61,10 +61,19 @@ describe('saveRankedRace', () => {
 		expect((await statsOf('ann', 'thumbs')).races).toBe(1);
 	});
 
-	it('leaves ratings, records and recordings alone when the race is not rated', async () => {
-		expect((await saveRankedRace(db, race({ rated: false }))).ann).toEqual({ before: 800, after: 800, runId: null });
-		expect(await statsOf('ann')).toMatchObject({ rating: 800, races: 1, bestWpm: 0 });
-		expect(await db.select().from(runs)).toHaveLength(0);
+	it('keeps no record and no recording of a cheat', async () => {
+		const cheated = race();
+		Object.assign(cheated.players[0], { caught: 'script', result: 'loss' });
+		cheated.players[1].result = 'win';
+		const saved = await saveRankedRace(db, cheated);
+		expect(saved).toEqual({ ann: { before: 800, after: 780, runId: null }, bob: { before: 800, after: 800, runId: 'r-1-1' } });
+		expect(await statsOf('ann')).toMatchObject({ rating: 780, races: 1, bestWpm: 0 });
+	});
+
+	it('stops counting when the same two race all day', async () => {
+		for (let i = 0; i < PAIR_LIMIT; i++) expect((await saveRankedRace(db, race({ id: `d-${i}` }))).ann.often).toBeUndefined();
+		const { rating } = await statsOf('ann');
+		expect((await saveRankedRace(db, race({ id: 'one-more' }))).ann).toMatchObject({ before: rating, after: rating, often: true });
 	});
 });
 

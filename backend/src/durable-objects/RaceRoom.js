@@ -1,4 +1,4 @@
-import { canFollow } from '../../../shared/race.js';
+import { canFollow, isBurst } from '../../../shared/race.js';
 import { logger } from '../services/logger.js';
 import { WSCoordinator } from './WSCoordinator.js';
 
@@ -15,6 +15,8 @@ export const TIMING = {
 	rematch: 10 * 60_000, // then the room is gone
 	saveRetry: [1000, 5000, 30_000, 120_000, 600_000],
 };
+
+const REFUSALS = 5; // after that we stop asking for the same keys again
 
 export const COUNTDOWN = 'countdown'; // also covers the race itself: from startAt on, it is running
 
@@ -36,7 +38,7 @@ export class RaceRoom extends WSCoordinator {
 	constructor(state, env) {
 		super(state, env);
 		this.race = null;
-		this.typing = new Map(); // playerId -> { keys, misses, done, suspect }
+		this.typing = new Map(); // playerId -> { keys, misses, done, burst, refused, first }
 		this.heardAt = new Map(); // playerId -> when
 		this.saving = null;
 		this.ready = this.storage?.get(STATE_KEY).then((race) => {
@@ -83,7 +85,7 @@ export class RaceRoom extends WSCoordinator {
 	}
 
 	typed(playerId) {
-		if (!this.typing.has(playerId)) this.typing.set(playerId, { keys: [], misses: 0, done: false, suspect: false });
+		if (!this.typing.has(playerId)) this.typing.set(playerId, { keys: [], misses: 0, done: false, burst: false, refused: 0, first: 0 });
 		return this.typing.get(playerId);
 	}
 
@@ -150,9 +152,14 @@ export class RaceRoom extends WSCoordinator {
 		const more = t.slice(start - from); // what we already have can come again
 		const now = this.now() - race.startAt + TIMING.drift;
 		if (!canFollow(mine.keys, more, { durationMs: this.durationMs(), letters: Infinity, now })) {
-			mine.suspect = true;
+			// only a script can make a burst. Anything else can be a clock that runs ahead: we ask again at the end.
+			if (Array.isArray(more) && isBurst(mine.keys, more)) mine.burst = true;
+			mine.refused += 1;
 			return;
 		}
+		// how many of these we had from nobody else yet: whoever plays back a rival is always behind them
+		const theirs = Math.max(0, ...this.everyone().filter(({ id }) => id !== playerId).map(({ id }) => this.typed(id).keys.length));
+		mine.first += Math.max(0, start + more.length - Math.max(start, theirs));
 		mine.keys.push(...more);
 		this.setMisses(mine, misses);
 		if (more.length) this.toOthers(playerId, { type: 'KEYS', at, id: playerId, from: start, t: more });
@@ -166,7 +173,7 @@ export class RaceRoom extends WSCoordinator {
 		const { race } = this;
 		if (at !== race.startAt || race.phase !== COUNTDOWN || this.now() < race.startAt + this.durationMs() - TIMING.drift) return;
 		const mine = this.typed(playerId);
-		if (count > mine.keys.length && !mine.suspect) return this.sendTo(playerId, { type: 'RESEND', from: mine.keys.length });
+		if (count > mine.keys.length && mine.refused < REFUSALS) return this.sendTo(playerId, { type: 'RESEND', from: mine.keys.length });
 		this.setMisses(mine, misses);
 		mine.done = true;
 		await this.advance();

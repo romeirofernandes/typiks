@@ -2,9 +2,10 @@ import { env } from 'cloudflare:test';
 import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { matchParticipants, matches, playerStats, rankedGameLogs, runs, users } from '../src/db/schema.js';
+import { matchParticipants, matches, playerStats, rankedGameLogs, runs, strikes, users } from '../src/db/schema.js';
 import { GameRoom } from '../src/durable-objects/GameRoom.js';
 import { TIMING } from '../src/durable-objects/RaceRoom.js';
+import { runRow } from '../src/services/race-results.js';
 import { Browser, humanKeys, memoryStorage } from './race-harness.js';
 import { ensureSchema } from './schema.js';
 
@@ -51,7 +52,7 @@ beforeEach(async () => {
 	clock = START;
 	storage = memoryStorage();
 	vi.spyOn(console, 'error').mockImplementation(() => {});
-	for (const table of [runs, rankedGameLogs, matchParticipants, matches, playerStats, users]) await db.delete(table);
+	for (const table of [strikes, runs, rankedGameLogs, matchParticipants, matches, playerStats, users]) await db.delete(table);
 	await db.insert(users).values(['ann', 'bob'].map((id) => ({ id, username: id, email: `${id}@typiks.test`, createdAt: new Date() })));
 });
 
@@ -75,7 +76,7 @@ describe('a race', () => {
 		await ann.finish(100);
 		expect(ann.last('RESULT')).toBeUndefined();
 		await bob.finish(50, 4);
-		expect(ann.last('RESULT')).toMatchObject({ winner: 'ann', rated: true, keys: 100 });
+		expect(ann.last('RESULT')).toMatchObject({ winner: 'ann', caught: [], keys: 100 });
 		expect(bob.last('RESULT').rivalKeys).toHaveLength(100);
 		expect(bob.last('RATINGS').ratings.bob).toMatchObject({ before: 800, after: 780 });
 	});
@@ -111,7 +112,7 @@ describe('when a connection breaks', () => {
 		expect(ann.last('STATE').me.keys).toHaveLength(30);
 		expect(bob.last('PRESENCE')).toMatchObject({ away: false });
 		await ann.type(humanKeys(40)); // from the beginning, with ten new ones
-		expect(room.typed('ann').keys).toEqual(humanKeys(40));
+		expect(room.typed('ann').keys).toEqual([...humanKeys(30), ...humanKeys(40).slice(30)]);
 		expect(bob.last('KEYS')).toMatchObject({ from: 30, t: humanKeys(40).slice(30) });
 	});
 
@@ -228,7 +229,7 @@ describe('leaving', () => {
 });
 
 describe('cheating', () => {
-	it('does not take keys from the future, and then the race is not rated', async () => {
+	it('does not take keys from the future, and losing that way still costs points', async () => {
 		const { room, ann, bob } = await newRace();
 		await toStart(room);
 		await pass(room, 1000);
@@ -237,10 +238,13 @@ describe('cheating', () => {
 		await bob.type(humanKeys(30));
 		await toEnd(room, ann, bob);
 		await pass(room, TIMING.lastKeys);
-		expect(bob.last('RESULT')).toMatchObject({ winner: 'bob', rated: false });
+		expect(bob.last('RESULT')).toMatchObject({ winner: 'bob', caught: [] });
+		expect(bob.last('RATINGS').ratings).toMatchObject({ ann: { after: 780 }, bob: { after: 820 } });
 	});
 
-	it('does not rate a script', async () => {
+	const caughtTimes = async () => (await db.select().from(strikes)).map(({ userId, reason }) => [userId, reason]);
+
+	it('gives a script the loss and a warning, and the other keeps their points', async () => {
 		const { room, ann, bob } = await newRace();
 		await toStart(room);
 		await pass(room, 14_000);
@@ -248,7 +252,62 @@ describe('cheating', () => {
 		await bob.type(humanKeys(30));
 		await toEnd(room, ann, bob);
 		await pass(room, TIMING.lastKeys);
-		expect(bob.last('RATINGS').ratings.bob).toMatchObject({ before: 800, after: 800 });
+		expect(bob.last('RESULT')).toMatchObject({ winner: 'bob', caught: ['ann'] });
+		expect(bob.last('RATINGS').ratings).toMatchObject({ ann: { after: 780, runId: null }, bob: { before: 800, after: 800 } });
+		expect(ann.last('STANDING').standing).toMatchObject({ strikes: 1, until: null });
+		expect(bob.last('STANDING')).toBeUndefined();
+		expect(await caughtTimes()).toEqual([['ann', 'script']]);
+		await ann.say({ type: 'REMATCH' });
+		expect(room.race.rematch).toEqual([]);
+	});
+
+	it('still pays whoever typed more than the script', async () => {
+		const { room, ann, bob } = await newRace();
+		await toStart(room);
+		await pass(room, 14_000);
+		await ann.type(Array.from({ length: 70 }, (_, i) => i * 190));
+		await bob.type(humanKeys(110));
+		await toEnd(room, ann, bob);
+		await pass(room, TIMING.lastKeys);
+		expect(bob.last('RATINGS').ratings.bob).toMatchObject({ before: 800, after: 820 });
+	});
+
+	it('catches a burst no hands can make', async () => {
+		const { room, ann, bob } = await newRace();
+		await toStart(room);
+		await pass(room, 3000);
+		await ann.type(Array.from({ length: 200 }, (_, i) => i * 10));
+		await bob.type(humanKeys(20));
+		await toEnd(room, ann, bob);
+		await pass(room, TIMING.lastKeys);
+		expect(bob.last('RESULT').caught).toEqual(['ann']);
+		expect(await caughtTimes()).toEqual([['ann', 'fast']]);
+	});
+
+	it('knows who copied whom when two type the same', async () => {
+		const { room, ann, bob } = await newRace();
+		await toStart(room);
+		const list = humanKeys(100);
+		for (let from = 0; from < 100; from += 20) {
+			await pass(room, 2600);
+			await bob.type(list.slice(from, from + 20), from);
+			await ann.type(list.slice(from, from + 20).map((t) => t - 5 + (t < 5 ? 5 : 0)), from);
+		}
+		await toEnd(room, ann, bob);
+		await pass(room, TIMING.lastKeys);
+		expect(bob.last('RESULT')).toMatchObject({ winner: 'bob', caught: ['ann'] });
+	});
+
+	it('catches someone who plays back a race of their own', async () => {
+		await db.insert(runs).values(runRow({ userId: 'ann', device: 'keys', kind: 'solo', seed: 1, keys: humanKeys(100), misses: 0 }));
+		const { room, ann, bob } = await newRace();
+		await toStart(room);
+		await pass(room, 14_000);
+		await ann.type(humanKeys(100));
+		await bob.type(humanKeys(50));
+		await toEnd(room, ann, bob);
+		await pass(room, TIMING.lastKeys);
+		expect(await caughtTimes()).toEqual([['ann', 'copy']]);
 	});
 
 	it('only lets the two of them in', async () => {
@@ -293,7 +352,7 @@ describe('afterwards', () => {
 		await bob.say({ type: 'REMATCH' });
 		await toStart(room);
 		await ann.say({ type: 'KEYS', at: old, from: 0, t: [1, 2], misses: 0 });
-		expect(room.typed('ann')).toMatchObject({ keys: [], suspect: false });
+		expect(room.typed('ann')).toMatchObject({ keys: [], refused: 0 });
 	});
 
 	it('shows the result at once and saves it later when the database is down', async () => {
