@@ -30,6 +30,7 @@ app.use(
 		credentials: true,
 		allowHeaders: ['Content-Type', 'Authorization'],
 		allowMethods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+		maxAge: 86400, // or every request is two: browsers ask first whether they may
 	})
 );
 
@@ -44,7 +45,7 @@ app.onError((error, c) => {
 
 /** How many races there have been, for the front page. It reads every player, so not often. */
 app.get('/api/stats', (c) =>
-	cachedJson(c, { seconds: 3600 }, async () => {
+	cachedJson(c, { seconds: 3600, grace: 86400 }, async () => {
 		const [{ games }] = await drizzle(c.env.DB).select({ games: sql`coalesce(sum(${users.gamesPlayed}), 0)` }).from(users);
 		return { totalGames: Math.round(games / 2) }; // every race counts for both players
 	})
