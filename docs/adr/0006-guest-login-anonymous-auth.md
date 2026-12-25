@@ -1,6 +1,6 @@
 # ADR-0006: Guest Identity via Firebase Anonymous Auth
 
-Status: Accepted
+Status: Accepted, refined by ADR-0014
 Date: 2026-08-08
 Author: Romeiro Fernandes
 

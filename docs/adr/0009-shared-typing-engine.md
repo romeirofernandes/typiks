@@ -1,6 +1,6 @@
 # ADR-0009: Shared Client-Side Typing Engine — Free Play as First Consumer
 
-Status: Accepted
+Status: Superseded by ADR-0014
 Date: 2026-08-17
 Author: Romeiro Fernandes
 

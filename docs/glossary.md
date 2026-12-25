@@ -6,16 +6,15 @@ Terms used across the codebase and docs. Maintained alongside ADRs.
 
 - **Firebase UID**: The unique identifier Firebase assigns to an auth
   account. Every backend record that belongs to a player (`users.id`,
-  `userModeStats.userId`, `rankedGameLogs.userId`, Durable Object room
+  `playerStats.userId`, `rankedGameLogs.userId`, Durable Object room
   members) keys off this string.
 - **Anonymous Auth**: Firebase sign-in method (`signInAnonymously`) that
   gives a browser a persistent UID without credentials. The UID is stored in
   localStorage and survives reloads until the browser signs out or clears
   storage. This is the guest identity mechanism.
-- **Synthetic email**: A fabricated, unique email
-  (`guest-<uid>@guest.typiks`) stored in `users.email` for anonymous users,
-  because the `users` table requires `email NOT NULL UNIQUE`. Replaced by the
-  real email if the guest converts to a permanent account.
+- **Placeholder email**: A made-up, unique address stored in `users.email`
+  for everybody, because the table requires one. The real address stays with
+  Firebase.
 - **Account upgrade / linking**: Converting an anonymous Firebase account
   into a permanent one (email/password or Google) via Firebase credential
   linking. Firebase preserves the same UID, so all user data carries over.
@@ -33,18 +32,21 @@ Terms used across the codebase and docs. Maintained alongside ADRs.
 - **continueUrl**: The `actionCodeSettings.url` passed to
   `sendPasswordResetEmail` — where the user lands after completing the reset on
   Firebase's hosted page. Set to `${window.location.origin}/signin`
-  (`frontend/src/pages/ForgotPassword.jsx`).
+  (`frontend/src/front/useAuthActions.js`).
 - **Anti-enumeration (password reset)**: The `/forgot-password` page always
   shows "If an account exists for that email, a reset link is on its way" rather
-  than revealing whether an email is registered. Guest synthetic emails fail
-  `user-not-found`, which the generic message swallows.
+  than revealing whether an email is registered. Unknown addresses
+  fail with `user-not-found`, which the generic message swallows.
 
 ## Matching & Sessions
 
-- **MatchmakingRoom**: Durable Object holding the ranked queue.
-- **GameRoom**: Durable Object for one active match, responsible for the
-  game lifecycle (`waiting_for_players` → `countdown` → `playing` →
-  `finished`/`aborted`), persistence, and alarms.
+- **MatchmakingRoom**: Durable Object holding the ranked queue, one per
+  device. It only introduces two people.
+- **RaceRoom**: What every live race needs: the clock, the keys, coming back
+  after a drop, saving. **GameRoom** (one ranked race and its rematches) and
+  **PrivateRoom** (friends) are built on it.
+- **PresenceHub**: Durable Object, one per person: which of their friends are
+  online, and friend requests and invites the moment they happen.
 - **Session replacement**: When a second websocket authenticates as the same
   player identity, the first connection is closed with
   "replaced by newer session". Correct for a repeated identity (two tabs);
@@ -56,17 +58,23 @@ Terms used across the codebase and docs. Maintained alongside ADRs.
 
 ## Gameplay & Data
 
-- **Ranked queue**: The matchmaking flow that pairs players by mode and
-  rating; only reachable by authenticated users (including guests).
-- **Leaderboard / globe**: Public surfaces showing top players by rating.
-  Guests appear here under generated usernames by product decision.
-- **userModeStats**: Per-user, per-mode (e.g. 15s/60s) stats row holding
-  rating, games played/won/lost/drawn, total score.
-- **rankedGameLogs**: One row per player per ranked game: score, opponent,
-  rating before/after.
-- **Guard**: `backend/src/routes/users.js` `POST /` provisions a player
-  profile; previously required an email claim, now also auto-provisions
-  anonymous guests with a synthetic email and generated username.
+- **Device**: `keys` or `thumbs`. Phones only ever meet phones: queue, rating,
+  leaderboard, daily and recordings are kept per device.
+- **Key times**: A race as typed: milliseconds after the start for every
+  letter, negative for a wrong key. Everything else is worked out from it.
+- **Run**: One saved set of key times (`runs`): a recorded opponent, a
+  challenge link or a daily try.
+- **Recorded opponent**: A run raced against when nobody else is searching.
+  Always labelled, never changes a rating.
+- **Daily**: One set of words per UTC day, one scored try each.
+- **Suspect**: Typing too regular to be a person's. It earns nothing.
+- **Leaderboard**: Top players by rating, per device. Guests are on it under
+  made-up usernames.
+- **playerStats**: Per person and device: rating, races, wins, best speed,
+  daily streak.
+- **rankedGameLogs**: One row per player per ranked race: score, opponent,
+  rating before and after.
+- **usageDays**: Races per person per day, for `npm run usage`.
 
 ## Rooms & Links
 
@@ -79,7 +87,7 @@ Terms used across the codebase and docs. Maintained alongside ADRs.
   room.
 - **Guest join**: An unauthenticated visitor entering a room via a join
   link. They are signed in with Anonymous Auth (a full account with a
-  synthetic email and generated username) before joining — identical to the
+  placeholder email and made-up username) before joining — identical to the
   in-app "Play as guest" path. Playing an unranked room does not touch their
   rating.
 - **Room status check**: The minimal pre-join probe

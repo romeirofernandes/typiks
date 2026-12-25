@@ -1,6 +1,6 @@
 # ADR-0010: Server-Authoritative Match Persistence — `matches` + `matchParticipants`
 
-Status: Accepted
+Status: Accepted, refined by ADR-0014
 Date: 2026-08-18
 Author: Romeiro Fernandes
 

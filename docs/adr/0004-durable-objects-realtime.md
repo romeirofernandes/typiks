@@ -1,6 +1,6 @@
 # ADR-0004: Durable Objects for Stateful Real-time Coordination
 
-Status: Accepted
+Status: Accepted, queue and presence superseded by ADR-0014
 Date: 2025-08-04
 Author: Romeiro Fernandes
 
