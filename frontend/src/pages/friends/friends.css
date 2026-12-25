@@ -1,0 +1,9 @@
+/* The name field, as big as the words on the Play page. */
+.find { display: flex; align-items: center; gap: 1rem; border-bottom: 2px solid rgb(244 243 238 / 0.2); transition: border-color 150ms ease; }
+.find:focus-within { border-color: var(--primary); }
+.find input {
+  min-width: 0; flex: 1; height: 1.6em; background: none; outline: none; caret-color: var(--primary);
+  font-size: clamp(1.75rem, 1rem + 3vw, 3.75rem); font-weight: 450; letter-spacing: -0.02em;
+}
+.find input::placeholder { color: rgb(244 243 238 / 0.5); opacity: 1; }
+.friends[data-alone] .find input { font-size: clamp(1.75rem, 1rem + 4.1vw, 4.75rem); }
