@@ -19,6 +19,7 @@ export const users = sqliteTable('users', {
     gamesLost: integer('games_lost').default(0),
     rating: integer('rating').default(800),
     createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
+    bannedUntil: integer('banned_until', { mode: 'timestamp' }), // from ranked and daily races
 }, (table) => ({
     ratingIdx: index('users_rating_idx').on(sql`${table.rating} desc`),
     usernameLowerUnique: uniqueIndex('users_username_lower_unique').on(sql`lower(${table.username})`),
@@ -140,6 +141,21 @@ export const runs = sqliteTable(
     })
 );
 
+export const strikes = sqliteTable(
+    'strikes',
+    {
+        id: text('id').primaryKey(), // of the race and the player, so nobody is caught twice for one race
+        userId: text('user_id').notNull(),
+        device: text('device').notNull(),
+        reason: text('reason').notNull(), // 'fast' | 'script' | 'copy'
+        keys: text('keys', { mode: 'json' }).notNull(),
+        createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
+    },
+    (table) => ({
+        userIdx: index('strikes_user_idx').on(table.userId, table.createdAt),
+    })
+);
+
 export const dailyRaces = sqliteTable('daily_races', {
     day: text('day').primaryKey(), // 2026-01-31, UTC
     seed: integer('seed').notNull(),
@@ -212,6 +228,7 @@ export const rankedGameLogs = sqliteTable(
         ratingAfter: integer('rating_after').notNull(),
         device: text('device').notNull().default('keys'),
         wpm: real('wpm'),
+        refunded: integer('refunded').notNull().default(0),
         createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
     },
     (table) => ({

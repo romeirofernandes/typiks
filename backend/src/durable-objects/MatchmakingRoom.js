@@ -83,6 +83,7 @@ export class MatchmakingRoom extends WSCoordinator {
 			return refuse('try_again');
 		}
 		if (!player) return refuse('no_profile');
+		if (player.bannedUntil > Date.now()) return refuse('banned');
 		if (!this.isSocketOpen(webSocket) || !this.claimSession(playerId, sessionId)) return;
 		setPlayerId(playerId);
 		this.waiting.set(playerId, { ...player, since: Date.now(), sessionId });
@@ -92,12 +93,12 @@ export class MatchmakingRoom extends WSCoordinator {
 
 	async playerFor(id, device) {
 		const [row] = await drizzle(this.env.DB)
-			.select({ username: users.username, rating: playerStats.rating })
+			.select({ username: users.username, bannedUntil: users.bannedUntil, rating: playerStats.rating })
 			.from(users)
 			.leftJoin(playerStats, and(eq(playerStats.userId, users.id), eq(playerStats.device, device)))
 			.where(eq(users.id, id))
 			.limit(1);
-		return row ? { id, device, username: row.username, rating: row.rating ?? DEFAULT_RATING } : null;
+		return row ? { id, device, username: row.username, bannedUntil: row.bannedUntil?.getTime() ?? 0, rating: row.rating ?? DEFAULT_RATING } : null;
 	}
 
 	handlePlayerDisconnect(playerId) {

@@ -21,7 +21,7 @@ describe('the line', () => {
 	function line({ open = async () => new Response('{}') } = {}) {
 		const room = new MatchmakingRoom({}, { GAME_ROOM: { idFromName: (name) => name, get: () => ({ fetch: open }) } });
 		room.authenticateAndGetPlayerId = async ({ idToken }) => idToken;
-		room.playerFor = async (id, device) => (id === 'nobody' ? null : { id, device, username: id, rating: 800 });
+		room.playerFor = async (id, device) => (id === 'nobody' ? null : { id, device, username: id, rating: 800, bannedUntil: id === 'cheat' ? Date.now() + 1000 : 0 });
 		const join = async (id, device = 'keys') => {
 			const listeners = {};
 			const inbox = [];
@@ -64,8 +64,9 @@ describe('the line', () => {
 		expect(room.waiting.size).toBe(2);
 		expect(a.types()).toEqual(['WAITING']);
 	});
-	it('turns away people without a profile, and devices it does not know', async () => {
+	it('turns away people without a profile, who are banned, and devices it does not know', async () => {
 		const { join } = line();
+		expect((await join('cheat')).inbox).toEqual([{ type: 'ERROR', error: 'banned' }]);
 		expect((await join('nobody')).inbox).toEqual([{ type: 'ERROR', error: 'no_profile' }]);
 		expect((await join('a', 'toaster')).inbox).toEqual([{ type: 'ERROR', error: 'bad_device' }]);
 	});

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canFollow, compareRuns, looksScripted, textFor, wpmOf } from '../../shared/race.js';
+import { canFollow, compareRuns, textFor, wpmOf } from '../../shared/race.js';
 import { WORDS } from '../../shared/race-words.js';
 
 const race = { durationMs: 15_000, letters: 500 };
@@ -49,15 +49,6 @@ describe('canFollow', () => {
 		expect(canFollow([], burst, race)).toBe(false);
 		expect(canFollow(burst.slice(0, 20), burst.slice(20), race)).toBe(false);
 		expect(canFollow([], burst.map((t) => t * 4), race)).toBe(true);
-	});
-});
-
-describe('looksScripted', () => {
-	it('catches an even rhythm and leaves a human one alone', () => {
-		expect(looksScripted(Array.from({ length: 80 }, (_, i) => i * 90 + (i % 2)))).toBe(true);
-		let at = 0;
-		expect(looksScripted(Array.from({ length: 80 }, (_, i) => (at += 70 + ((i * 37) % 90))))).toBe(false);
-		expect(looksScripted([1, 2, 3])).toBe(false);
 	});
 });
 

@@ -5,6 +5,7 @@ import { isDevice } from '../../../shared/race.js';
 import { DEFAULT_RATING } from '../config.js';
 import { playerStats, rankedGameLogs, runs, users } from '../db/schema.js';
 import { requireFirebaseAuth } from '../middleware/firebaseAuth.js';
+import { readStanding } from '../services/fair-play.js';
 import { normalizeUsername } from '../services/validation.js';
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -19,6 +20,7 @@ meRouter.get('/', async (c) => {
 	const { uid } = c.get('auth');
 	const db = drizzle(c.env.DB);
 	const mine = and(eq(runs.userId, uid), eq(runs.device, device));
+	const reading = readStanding(db, uid);
 	const [[user], [stats], [week], recent] = await db.batch([
 		db.select({ username: users.username }).from(users).where(eq(users.id, uid)),
 		db.select().from(playerStats).where(and(eq(playerStats.userId, uid), eq(playerStats.device, device))),
@@ -36,6 +38,7 @@ meRouter.get('/', async (c) => {
 		weekBest: week.best,
 		speed: average('wpm'),
 		accuracy: average('accuracy'),
+		standing: await reading,
 	});
 });
 
