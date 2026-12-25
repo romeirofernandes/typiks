@@ -24,15 +24,20 @@ export default function Front() {
   const [username, setUsername] = useState("");
   const [waiting, setWaiting] = useState("t"); // the letter the thumb keyboard should point at
   const canvasRef = useRef(null);
+  const benchRef = useRef(null);
   const machineRef = useRef(null);
   const inputRef = useRef(null);
 
   useEffect(() => {
-    const machine = new Machine(canvasRef.current);
+    const machine = new Machine(canvasRef.current, benchRef.current);
     machineRef.current = machine;
     return () => machine.destroy();
   }, []);
   useEffect(() => machineRef.current.setView(view, thumbs), [view, thumbs]);
+
+  // an error belongs to the page it happened on
+  const { clearError } = actions;
+  useEffect(() => clearError, [view, clearError]);
 
   const press = useCallback((key) => {
     const right = machineRef.current.press(key);
@@ -79,6 +84,7 @@ export default function Front() {
         if (landing && !thumbs && !event.target.closest("a, button")) inputRef.current?.focus({ preventScroll: true });
       }}
     >
+      <canvas ref={benchRef} className="front-machine" aria-hidden="true" />
       <canvas ref={canvasRef} className="front-machine" aria-hidden="true" />
 
       <header className="front-top">
@@ -91,9 +97,11 @@ export default function Front() {
       {landing ? (
         <main className="front-hero">
           <h1>Type faster than a stranger</h1>
-          <p>Live 1v1 typing races. Start typing to turn the machine on.</p>
-          {race}
-          {actions.error ? <p role="alert" className="front-error">{actions.error}</p> : null}
+          <div>
+            <p>Live 1v1 typing races. Start typing to turn the machine on.</p>
+            {race}
+            {actions.error ? <p role="alert" className="front-error">{actions.error}</p> : null}
+          </div>
           <input
             ref={inputRef}
             className="front-ghost-input"
@@ -108,7 +116,7 @@ export default function Front() {
           />
         </main>
       ) : (
-        <main className="front-side" onInput={onFormInput} onFocus={(event) => event.target.name && machineRef.current?.newRow()}>
+        <main className="front-side" onInput={onFormInput} onFocus={(event) => event.target.name && machineRef.current?.feed(" ")}>
           <AuthPanel key={view} mode={view} actions={actions} username={username} onUsername={setUsername} />
         </main>
       )}

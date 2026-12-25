@@ -24,8 +24,9 @@
 .front :is(h1, p, button, input, label) { font-family: inherit; letter-spacing: inherit; }
 .front :is(a, button, input):focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
 
+/* the bench, and the machine on it: they fade in together, once the first frame is drawn */
 .front-machine { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; opacity: 0; transition: opacity 400ms ease; }
-.front-machine[data-ready] { opacity: 1; }
+.front-machine:has(+ [data-ready]), .front-machine[data-ready] { opacity: 1; }
 
 .front-top {
   position: absolute; inset: 0 0 auto; z-index: 5;
@@ -36,9 +37,10 @@
 .front-top a { display: inline-flex; align-items: center; min-height: 44px; }
 .front-top a:first-child { font-size: 1.25rem; }
 
-.front-hero { position: absolute; left: var(--pad); bottom: clamp(1.5rem, 5svh, 3rem); width: 36vw; }
-.front-hero h1 { font-size: min(4.6vw, 8.4svh); line-height: 1.04; font-weight: 500; letter-spacing: -0.03em; text-wrap: balance; }
-.front-hero p { margin: 1rem 0 1.5rem; max-width: 24rem; color: var(--dim); text-wrap: pretty; }
+.front-hero { position: absolute; inset: auto var(--pad) clamp(1.5rem, 6svh, 3.5rem); display: flex; align-items: end; justify-content: space-between; gap: 2rem; }
+.front-hero h1 { max-width: 9em; font-size: min(5.6vw, 10.4svh); line-height: 1; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance; }
+.front-hero p { margin-bottom: 1.25rem; max-width: 17rem; color: var(--dim); text-wrap: pretty; }
+.front-hero .front-error { margin: 0.75rem 0 0; }
 /* on screen but invisible, so a tap opens the keyboard without scrolling or zooming */
 .front-ghost-input { position: absolute; bottom: 30%; left: 50%; width: 1px; height: 1px; opacity: 0; font-size: 16px; }
 
@@ -107,15 +109,15 @@
 .thumb-board [data-down="wrong"] span { background: #e5341d; color: white; box-shadow: 0 1px 0 #7d1a0d; }
 
 @media (max-width: 899px) and (max-aspect-ratio: 13/10) {
-  .front-hero { inset: 4.75rem var(--pad) auto; width: auto; }
+  .front-hero { inset: 4.75rem var(--pad) auto; display: block; }
   .front-hero h1 { font-size: clamp(2.1rem, 7vw, 3.5rem); }
-  .front-hero p { margin: 0.4rem 0 1rem; }
+  .front-hero p { margin: 0.6rem 0 1rem; max-width: 24rem; }
   .front-side { inset: 27% 0 0; background: linear-gradient(transparent, var(--ink) 1.25rem); place-items: start center; padding-top: 1rem; }
 }
 /* a phone on its side */
 @media (max-height: 499px) and (orientation: landscape) {
   .front[data-view="landing"] { min-height: 0; }
-  .front-hero p { margin: 0.4rem 0 0.7rem; font-size: 0.8rem; }
+  .front-hero p { margin-bottom: 0.7rem; font-size: 0.8rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .front-machine { transition: none; }
