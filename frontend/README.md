@@ -15,6 +15,8 @@ npm run build
 - `src/race` one race on screen: typing, the three looks, the result
 - `src/pages` everything behind the sidebar
 - `src/components/motion`, `src/components/ui` beUI components and the few of our own
+- `src/components/ui/key.jsx` a `<Key k="R" />` inside a button is both the hint and the shortcut; `hooks/useHotkeys.js` does the pressing
+- `src/lib/accents.js` the colours a player can pick, for the page, the light and the posters
 - `src/sound` the key recording and the race sounds
 
 Why things are the way they are: `../docs/adr`, starting with 0014.
