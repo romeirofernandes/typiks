@@ -24,10 +24,11 @@ export function useRaceKeys({ press, onProblem, enabled, shared = false }) {
         latest.current.onProblem?.("layout");
         return;
       }
+      if (shared && /^\d$/.test(event.key)) return; // numbers open pages, and a prevented key is not a shortcut
       const letter = event.key.length === 1;
       // space scrolls and presses buttons, quote and slash open search in Firefox
       if (letter || event.key === "Backspace") event.preventDefault();
-      if (event.repeat || (shared && /^\d$/.test(event.key))) return; // numbers open pages
+      if (event.repeat) return;
       keyDown(event.code);
       if (letter) latest.current.press(event.key, event.timeStamp);
     };
