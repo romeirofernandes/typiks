@@ -1,5 +1,4 @@
 import { SharedLayoutBg } from "@/components/motion/shared-layout-bg";
-import { ThemeToggleButton } from "@/components/theme-toggle-button";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { cn } from "@/lib/utils";
@@ -57,8 +56,7 @@ function SidebarNav({ expanded, activeNavKey, navItems }) {
 }
 
 // Account block at the foot of the sidebar (and the mobile drawer): who you
-// are, then two quiet utilities. Nothing here is loud; logout only turns red
-// when you point at it, and the theme toggle is a row, not a slab.
+// are, then logout, which only turns red when you point at it.
 export function SidebarAccount({
   expanded,
   username,
@@ -83,16 +81,12 @@ export function SidebarAccount({
           <SidebarHoverLabel expanded={false} label="Profile" />
         </div>
         <div className="group relative flex">
-          <ThemeToggleButton variant="ghost" className="size-11 text-muted-foreground hover:text-foreground" />
-          <SidebarHoverLabel expanded={false} label="Toggle theme" />
-        </div>
-        <div className="group relative flex">
           <Button
             type="button"
             variant="ghost"
             onClick={onSignOut}
             aria-label="Logout"
-            className="size-11 text-muted-foreground hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/15"
+            className="size-11 text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
           >
             <Logout01Icon size={18} />
           </Button>
@@ -111,7 +105,7 @@ export function SidebarAccount({
         aria-current={profileActive ? "page" : undefined}
         className={cn(
           "h-12 w-full justify-start gap-2.5 px-2 pointer-coarse:h-12",
-          profileActive && "bg-secondary dark:bg-secondary"
+          profileActive && "bg-secondary"
         )}
       >
         <UserAvatar username={username} size="md" plain />
@@ -120,24 +114,15 @@ export function SidebarAccount({
           <span className="text-[11px] font-normal text-muted-foreground">View profile</span>
         </span>
       </Button>
-      <div className="flex items-center gap-1">
-        <ThemeToggleButton
-          variant="ghost"
-          showLabel
-          className="h-10 flex-1 justify-start gap-2.5 px-3 text-muted-foreground hover:text-foreground pointer-coarse:h-11"
-        />
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          onClick={onSignOut}
-          aria-label="Logout"
-          title="Logout"
-          className="size-10 text-muted-foreground hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/15 pointer-coarse:size-11"
-        >
-          <Logout01Icon size={18} />
-        </Button>
-      </div>
+      <Button
+        type="button"
+        variant="ghost"
+        onClick={onSignOut}
+        className="h-10 w-full justify-start gap-2.5 px-3 font-normal text-muted-foreground hover:bg-destructive/15 hover:text-destructive pointer-coarse:h-11"
+      >
+        <Logout01Icon size={18} />
+        Logout
+      </Button>
     </div>
   );
 }

@@ -89,14 +89,6 @@ function useGlobeTransform() {
   const [progress, setProgress] = useState([0]);
   const [rotation, setRotation] = useState([0, 0]);
   const [translation, setTranslation] = useState([0, 0]);
-  const [isDark, setIsDark] = useState(() => {
-    const stored =
-      (typeof localStorage !== "undefined" ? localStorage.getItem("theme") : null) ||
-      "light";
-    return (
-      document.documentElement.classList.contains("dark") || stored === "dark"
-    );
-  });
   const [projectedMarkers, setProjectedMarkers] = useState([]);
   const [hoveredMarkerId, setHoveredMarkerId] = useState(null);
   const [zoom, setZoom] = useState(1);
@@ -114,15 +106,6 @@ function useGlobeTransform() {
 
   const width = 800;
   const height = 500;
-
-  useEffect(() => {
-    const root = document.documentElement;
-    const apply = () => setIsDark(root.classList.contains("dark"));
-    apply();
-    const observer = new MutationObserver(apply);
-    observer.observe(root, { attributes: true, attributeFilter: ["class"] });
-    return () => observer.disconnect();
-  }, []);
 
   const worldQuery = useQuery({
     queryKey: ["world-atlas", "countries-110m"],
@@ -456,8 +439,8 @@ function useGlobeTransform() {
 
     const path = geoPath(projection);
     // graticule sits a step behind the coastlines; both from the theme ink
-    const gridColor = isDark ? "color-mix(in oklab, var(--foreground) 45%, transparent)" : "color-mix(in oklab, var(--foreground) 22%, transparent)";
-    const countryColor = isDark ? "color-mix(in oklab, var(--foreground) 70%, transparent)" : "color-mix(in oklab, var(--foreground) 32%, transparent)";
+    const gridColor = "color-mix(in oklab, var(--foreground) 45%, transparent)";
+    const countryColor = "color-mix(in oklab, var(--foreground) 70%, transparent)";
 
     const markerFeatureById = new Map();
     const featureMarkerByIndex = new Map();
@@ -625,7 +608,6 @@ function useGlobeTransform() {
     translation,
     countryMarkers,
     worldCentroids,
-    isDark,
     zoom,
     markerColorMap,
     activeMarkerSource,
@@ -670,7 +652,6 @@ function useGlobeTransform() {
     svgRef,
     width,
     height,
-    isDark,
     projectedMarkers,
     markerColorMap,
     globeStats,
@@ -693,14 +674,13 @@ function useGlobeTransform() {
   };
 }
 
-function GlobeBackground({ isDark }) {
+function GlobeBackground() {
   return (
     <div
       className="pointer-events-none absolute inset-0 -z-10"
       style={{
-        background: isDark
-          ? "radial-gradient(125% 125% at 50% 10%, var(--background) 40%, color-mix(in oklab, var(--primary) 14%, var(--background)) 100%)"
-          : "radial-gradient(125% 125% at 50% 10%, var(--background) 40%, color-mix(in oklab, var(--primary) 30%, var(--background)) 100%)",
+        background:
+          "radial-gradient(125% 125% at 50% 10%, var(--background) 40%, color-mix(in oklab, var(--primary) 14%, var(--background)) 100%)",
       }}
     />
   );
@@ -885,7 +865,6 @@ export function GlobeToMapTransform() {
     svgRef,
     width,
     height,
-    isDark,
     projectedMarkers,
     markerColorMap,
     globeStats,
@@ -934,7 +913,7 @@ export function GlobeToMapTransform() {
         transition={enterAt(1).transition}
         className="relative isolate flex w-full min-h-[300px] flex-1 items-center justify-center overflow-hidden rounded-md border border-border/70 bg-card"
       >
-        <GlobeBackground isDark={isDark} />
+        <GlobeBackground />
         <GlobeInteractiveSvg
           svgRef={svgRef}
           width={width}

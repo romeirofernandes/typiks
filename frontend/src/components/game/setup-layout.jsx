@@ -2,17 +2,15 @@ import { useMemo } from "react";
 import { m } from "framer-motion";
 import { ShaderBackground } from "@/components/backgrounds/shader-background";
 import { asciiTextPiece } from "@/components/backgrounds/pieces";
-import { useIsDark } from "@/hooks/useIsDark";
 import { enterAt } from "@/lib/ease";
 
 // Pre-game setup shared by Bot Mode and Free Play: settings on one side, an
 // ASCII panel that spells out the current choice on the other (same art
 // language as the ranked mode picker). Phones get the art as a short banner.
 export function SetupLayout({ artText, artSpeed = 1, caption, children, footer }) {
-  const isDark = useIsDark();
   const piece = useMemo(
-    () => asciiTextPiece(isDark, { text: artText, cell: 7, fit: 0.72, haze: 0.5 }),
-    [isDark, artText]
+    () => asciiTextPiece({ text: artText, cell: 7, fit: 0.72, haze: 0.5 }),
+    [artText]
   );
 
   return (

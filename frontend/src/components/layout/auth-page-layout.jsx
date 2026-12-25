@@ -2,21 +2,18 @@ import { useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft01Icon } from "hugeicons-react";
 import { Button } from "@/components/ui/button";
-import { ThemeToggleButton } from "@/components/theme-toggle-button";
 import { Logo } from "@/components/brand/logo";
 import { ShaderBackground } from "@/components/backgrounds/shader-background";
 import { asciiTextPiece } from "@/components/backgrounds/pieces";
-import { useIsDark } from "@/hooks/useIsDark";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import BackgroundGrid from "@/components/landing/BackgroundGrid";
 
 // Desktop: the wordmark as dithered ASCII on the left, the form on the right.
 // Phones skip the canvas entirely and just get the form under the logo.
 function AuthArt() {
-  const isDark = useIsDark();
   const piece = useMemo(
-    () => asciiTextPiece(isDark, { text: "typiks", cell: 7, fit: 0.82, align: "bottom", haze: 0.5 }),
-    [isDark]
+    () => asciiTextPiece({ text: "typiks", cell: 7, fit: 0.82, align: "bottom", haze: 0.5 }),
+    []
   );
   return (
     <div className="relative hidden min-h-svh overflow-hidden border-r border-border lg:block">
@@ -52,7 +49,6 @@ export default function AuthPageLayout({ backTo = "/", children }) {
             <Link to="/" className="rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50 lg:hidden">
               <Logo className="text-lg font-sans" markClassName="size-5" />
             </Link>
-            <ThemeToggleButton variant="ghost" className="text-muted-foreground hover:text-foreground" />
           </div>
           <div className="flex flex-1 items-center justify-center px-4 pb-10 sm:px-6">
             <div className="w-full max-w-sm">{children}</div>
