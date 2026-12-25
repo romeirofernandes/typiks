@@ -2,9 +2,10 @@
 // `layoutId` element that glides to the picked segment, the same idea as
 // beui.dev's shared-layout-bg (components/motion/shared-layout-bg.jsx here),
 // cut down to a radio group. Pill is the brand fill, ink text sits on top.
-// Keyboard: arrows move + select, like a native radio group.
+// Keyboard: arrows move + select, like a native radio group. `k` is a key that goes to the next one from anywhere.
 import { m, useReducedMotion } from "motion/react";
 import { useId, useRef } from "react";
+import { Key } from "@/components/ui/key";
 import { SPRING_LAYOUT } from "@/lib/ease";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +16,7 @@ export function SegmentedControl({
   className,
   segmentClassName,
   disabled = false,
+  k,
   "aria-label": ariaLabel,
 }) {
   const uid = useId();
@@ -35,9 +37,10 @@ export function SegmentedControl({
     <div
       role="radiogroup"
       aria-label={ariaLabel}
+      data-hot={k ? true : undefined}
       onKeyDown={handleKeyDown}
       className={cn(
-        "relative grid auto-cols-fr grid-flow-col gap-1 rounded-md border border-border bg-muted p-1",
+        "relative flex gap-1 rounded-xl bg-foreground/8 p-1",
         disabled && "pointer-events-none opacity-60",
         className
       )}
@@ -57,7 +60,7 @@ export function SegmentedControl({
             disabled={disabled}
             onClick={() => onChange(option.value)}
             className={cn(
-              "relative isolate flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-sm px-2 text-sm sm:px-3 font-medium outline-none transition-[color,scale] duration-150 ease-out active:scale-[0.97] pointer-coarse:h-11",
+              "relative isolate flex h-10 min-w-0 flex-1 basis-0 items-center justify-center gap-1.5 rounded-sm px-3 font-medium outline-none transition-[color,scale] duration-150 ease-out active:scale-[0.97]",
               "focus-visible:ring-[3px] focus-visible:ring-ring/50",
               selected ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",
               segmentClassName
@@ -67,7 +70,7 @@ export function SegmentedControl({
               <m.span
                 layoutId={`segment-${uid}`}
                 transition={reduce ? { duration: 0 } : SPRING_LAYOUT}
-                className="absolute inset-0 -z-10 rounded-sm bg-primary shadow-xs"
+                className="absolute inset-0 -z-10 rounded-sm bg-primary"
               />
             ) : null}
             <span className="truncate">{option.label}</span>
@@ -79,6 +82,7 @@ export function SegmentedControl({
           </button>
         );
       })}
+      {k ? <span className="grid w-8 place-items-center text-foreground/75 pointer-coarse:hidden"><Key k={k} /></span> : null}
     </div>
   );
 }

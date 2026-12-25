@@ -3,6 +3,7 @@ import { Calendar03Icon, PlayIcon, RankingIcon, UserMultipleIcon } from "hugeico
 import { Link, useLocation } from "react-router-dom";
 import { Logo } from "@/components/brand/logo";
 import { SharedLayoutBg } from "@/components/motion/shared-layout-bg";
+import { Key } from "@/components/ui/key";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { cn } from "@/lib/utils";
 import { SkyBackdrop } from "@/sky/SkyBackdrop";
@@ -41,30 +42,32 @@ export function Shell({ username, waiting = 0, here, children }) {
         </Link>
         <nav aria-label="Main">
           <SharedLayoutBg activeKey={current} inset={0} className="gap-1" pillClassName="rounded-xl" pillContainerClassName="bg-foreground/10">
-            {PAGES.map(({ to, label, icon }) => (
+            {PAGES.map(({ to, label, icon }, i) => (
               <Link
                 key={to}
                 to={to}
                 aria-current={current === to ? "page" : undefined}
-                className={cn("flex h-11 items-center gap-3 rounded-xl px-3 font-medium", RING, current === to ? "text-foreground" : "text-foreground/75")}
+                className={cn("flex h-12 items-center gap-3 rounded-xl px-3 font-medium", RING, current === to ? "text-foreground" : "text-foreground/75")}
               >
                 {createElement(icon, { size: 20 })}
                 {label}
-                {label === "Friends" ? <Badge count={waiting} className="ml-auto" /> : null}
+                {label === "Friends" ? <Badge count={waiting} /> : null}
+                <span className="ml-auto opacity-60"><Key k={String(i + 1)} /></span>
               </Link>
             ))}
           </SharedLayoutBg>
         </nav>
-        <Link to="/profile" aria-current={current === "/profile" ? "page" : undefined} className={cn("mt-auto flex h-12 items-center gap-3 rounded-xl px-2 font-medium transition-colors duration-150 hover:bg-foreground/10 aria-[current]:bg-foreground/10", RING)}>
+        <Link to="/profile" aria-current={current === "/profile" ? "page" : undefined} className={cn("mt-auto flex h-13 items-center gap-3 rounded-xl px-2.5 font-medium transition-colors duration-150 hover:bg-foreground/10 aria-[current]:bg-foreground/10", RING)}>
           <UserAvatar username={username} />
-          <span className="truncate">{username}</span>
+          <span className="min-w-0 flex-1 truncate">{username}</span>
+          <span className="opacity-60"><Key k="5" /></span>
         </Link>
       </aside>
 
       <main id="main" tabIndex={-1} className="min-w-0 outline-none flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-[env(safe-area-inset-top)] lg:pb-0">{children}</main>
 
       <nav aria-label="Main" data-tabs className="fixed inset-x-0 bottom-0 z-30 flex border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] lg:hidden">
-        {[...PAGES, { to: "/profile", label: "You" }].map(({ to, label, icon }) => (
+        {[...PAGES, { to: "/profile", label: "You" }].map(({ to, label, icon }, i) => (
           <Link
             key={to}
             to={to}
@@ -73,6 +76,7 @@ export function Shell({ username, waiting = 0, here, children }) {
           >
             {icon ? createElement(icon, { size: 22 }) : <UserAvatar username={username} className="size-[22px]" />}
             <span className="truncate">{label === "Leaderboard" ? "Ranks" : label}</span>
+            <Key k={String(i + 1)} hidden />
             {label === "Friends" ? <Badge count={waiting} className="absolute left-1/2 top-1 ml-1.5 h-4 min-w-4 text-[10px]" /> : null}
           </Link>
         ))}

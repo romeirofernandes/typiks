@@ -1,5 +1,6 @@
 import { Suspense, lazy } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { useHotkeys } from "@/hooks/useHotkeys";
 import { usePreferences } from "@/hooks/usePreferences";
 import { SoundProvider } from "@/lib/sound";
 import { AuthProvider } from "@/context/AuthContext";
@@ -14,7 +15,6 @@ const AppShell = lazy(() => import("./components/layout/app-shell"));
 const PlayPage = lazy(pages.play);
 const LiveRacePage = lazy(() => import("./pages/play/LiveRacePage"));
 const SoloRacePage = lazy(() => import("./pages/play/SoloRacePage"));
-const PracticePage = lazy(() => import("./pages/play/SoloRacePage").then(({ PracticePage: Page }) => ({ default: Page })));
 const ChallengePage = lazy(() => import("./pages/play/ChallengePage"));
 const DailyPage = lazy(pages.daily);
 const DailyRacePage = lazy(pages.dailyRace);
@@ -24,10 +24,11 @@ const Leaderboard = lazy(pages.leaderboard);
 const Profile = lazy(pages.profile);
 
 /** Pages that are gone, for bookmarks and old links. */
-const MOVED = ["/dashboard", "/start-game", "/bot-mode", "/freeplay", "/the-globe", "/game", "/game/waiting", "/create-room"];
+const MOVED = ["/dashboard", "/start-game", "/bot-mode", "/freeplay", "/the-globe", "/game", "/game/waiting", "/create-room", "/practice"];
 
 export default function App() {
   const { sound, volume } = usePreferences();
+  useHotkeys();
   return (
     <SoundProvider enabled={sound} volume={volume}>
     <AuthProvider>
@@ -47,7 +48,6 @@ export default function App() {
               <Route path="/race/solo" element={<SoloRacePage />} />
               <Route path="/race/daily" element={<DailyRacePage />} />
               <Route path="/race/:gameId" element={<LiveRacePage />} />
-              <Route path="/practice" element={<PracticePage />} />
               <Route element={<AppShell />}>
                 <Route path="/play" element={<PlayPage />} />
                 <Route path="/daily" element={<DailyPage />} />
