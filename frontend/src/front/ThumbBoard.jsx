@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { codeOf, keyDown, keyUp } from "./keySounds";
 
 // Twenty columns. The outer keys of the short rows own the empty space beside them, so there is nowhere to miss.
 const ROWS = [
@@ -20,6 +21,7 @@ const flash = (element, right) => {
 export function ThumbBoard({ onPress, hint }) {
   const held = useRef(0);
   const press = (element) => {
+    keyDown(codeOf(element.dataset.key));
     const right = onPress(element.dataset.key);
     flash(element, right);
     navigator.vibrate?.(right ? 8 : 35);
@@ -34,6 +36,10 @@ export function ThumbBoard({ onPress, hint }) {
         if (!key) return;
         held.current = event.timeStamp;
         press(key);
+      }}
+      onPointerUp={(event) => {
+        const key = event.target.closest("[data-key]");
+        if (key) keyUp(codeOf(key.dataset.key));
       }}
       onContextMenu={(event) => event.preventDefault()}
     >

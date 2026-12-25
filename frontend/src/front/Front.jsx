@@ -6,6 +6,7 @@ import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { AuthPanel } from "./AuthPanel";
 import { GamesPlayed } from "./GamesPlayed";
 import { ThumbBoard } from "./ThumbBoard";
+import { codeOf, keyDown, keyUp, loadKeySounds, restKeySounds } from "./keySounds";
 import { Machine } from "./machine/machine";
 import { useAuthActions } from "./useAuthActions";
 import "./front.css";
@@ -27,6 +28,7 @@ export default function Front() {
   const svgRef = useRef(null);
   const machineRef = useRef(null);
   const inputRef = useRef(null);
+  const softKeys = useRef(false); // on-screen keyboards do not say which key it was
 
   useEffect(() => {
     const machine = new Machine(svgRef.current);
@@ -60,6 +62,24 @@ export default function Front() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [landing, press]);
+
+  // every key clicks, like the real thing, not only the ones the belt wants
+  useEffect(() => {
+    if (!landing) return undefined;
+    loadKeySounds();
+    const onDown = (event) => {
+      softKeys.current = !event.code;
+      if (!event.repeat) keyDown(event.code);
+    };
+    const onUp = (event) => keyUp(event.code);
+    window.addEventListener("keydown", onDown);
+    window.addEventListener("keyup", onUp);
+    return () => {
+      window.removeEventListener("keydown", onDown);
+      window.removeEventListener("keyup", onUp);
+      restKeySounds();
+    };
+  }, [landing]);
 
   // Whatever you type into the form comes out of the machine too. Passwords come out blank.
   const onFormInput = ({ target, nativeEvent }) => {
@@ -110,7 +130,12 @@ export default function Front() {
             autoCorrect="off"
             spellCheck={false}
             value=""
-            onChange={(event) => { for (const char of event.target.value) press(char); }}
+            onChange={(event) => {
+              for (const char of event.target.value) {
+                if (softKeys.current) keyDown(codeOf(char));
+                press(char);
+              }
+            }}
           />
         </main>
       ) : (
