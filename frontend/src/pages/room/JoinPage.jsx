@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { signInAnonymously } from "firebase/auth";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { auth } from "@/firebase";
+import { Key } from "@/components/ui/key";
 import { useAuth } from "@/hooks/useAuth";
 import { useDevice } from "@/hooks/useDevice";
 import { apiFetch } from "@/lib/api-client";
@@ -41,9 +42,9 @@ export default function JoinPage() {
     setJoining(false);
   };
 
-  const home = <Link className="race-btn" data-quiet to="/">Go to typiks</Link>;
+  const home = <Link className="race-btn" data-quiet to="/">Go to typiks <Key k="Escape" /></Link>;
   if (code.length !== 6 || room?.exists === false) return <RaceMessage title="This room is gone" line="Rooms close when nobody has been in them for ten minutes.">{home}</RaceMessage>;
-  if (isError) return <RaceMessage title="We could not reach the room"><button type="button" className="race-btn" onClick={() => refetch()}>Try again</button></RaceMessage>;
+  if (isError) return <RaceMessage title="We could not reach the room"><button type="button" className="race-btn" onClick={() => refetch()}>Try again <Key k="Enter" /></button></RaceMessage>;
   if (!room) return <RaceMessage waiting title="Finding the room" />;
   if (room.full) return <RaceMessage title="This room is full" line="Eight people is the most that fit.">{home}</RaceMessage>;
   if (room.device !== device) {
@@ -52,8 +53,8 @@ export default function JoinPage() {
   }
   return (
     <RaceMessage title={room.host ? `${room.host} wants to race you` : "Your friends want to race you"} line={failed ? "That did not work. Try again." : "No account needed."}>
-      <button type="button" className="race-btn" disabled={joining} onClick={joinAsGuest}>{joining ? "Joining" : "Join the room"}</button>
-      <Link className="race-btn" data-quiet to="/signin" state={{ from: `/room/${code}` }}>Sign in first</Link>
+      <button type="button" className="race-btn" disabled={joining} onClick={joinAsGuest}>{joining ? "Joining" : "Join the room"} <Key k="Enter" /></button>
+      <Link className="race-btn" data-quiet to="/signin" state={{ from: `/room/${code}` }}>Sign in first <Key k="S" /></Link>
     </RaceMessage>
   );
 }

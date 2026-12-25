@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { Image01Icon } from "hugeicons-react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { CopyButton } from "@/components/ui/copy-button";
+import { Key } from "@/components/ui/key";
 import { useAuth } from "@/hooks/useAuth";
 import { useDevice } from "@/hooks/useDevice";
 import { cleanRoomCode } from "@/lib/links";
+import { racePoster, sharePoster } from "@/lib/share";
 import { RaceMessage } from "@/pages/play/RaceMessage";
 import { RaceOrder } from "@/race/RaceOrder";
 import { RaceResult } from "@/race/RaceResult";
@@ -63,7 +67,9 @@ function RoomRace({ race, link, online, room, result }) {
           line={host ? problem : "The host can start the next one"}
           next={host && !problem ? { label: "Race again", onClick: () => link.start() } : { label: "Back to the room", onClick: back }}
           onLeave={back}
-        />
+        >
+          <CopyButton what="image" k="C" icon={<Image01Icon size={18} />} run={() => sharePoster({ ...racePoster({ race, name: nameOf(me), rival: racers.length === 2 ? rival.name : null }), ...(racers.length > 2 ? { headline: titleFor(result, race.outcome, me) } : null) })} />
+        </RaceResult>
       ) : null}
     >
       {racers.length > 2 ? <Standings race={race} racers={racers} me={me} /> : null}
@@ -89,13 +95,13 @@ function Room({ code, device }) {
     const [title, line] = stopped === "other_device" ? [`This room is for ${other}`, `Open the link on ${other}, or start a room of your own here.`] : STOPPED[stopped] ?? ["Something went wrong"];
     return (
       <RaceMessage title={title} line={line}>
-        {stopped === "elsewhere" ? <button type="button" className="race-btn" onClick={() => link.resume()}>Use this tab</button> : null}
-        {stopped === "outdated" ? <button type="button" className="race-btn" onClick={() => window.location.reload()}>Reload</button> : null}
-        <button type="button" className="race-btn" data-quiet onClick={leave}>Back to friends</button>
+        {stopped === "elsewhere" ? <button type="button" className="race-btn" onClick={() => link.resume()}>Use this tab <Key k="Enter" /></button> : null}
+        {stopped === "outdated" ? <button type="button" className="race-btn" onClick={() => window.location.reload()}>Reload <Key k="Enter" /></button> : null}
+        <button type="button" className="race-btn" data-quiet onClick={leave}>Back to friends <Key k="Escape" /></button>
       </RaceMessage>
     );
   }
-  if (!room) return <RaceMessage waiting title="Opening the room"><button type="button" className="race-btn" data-quiet onClick={leave}>Back</button></RaceMessage>;
+  if (!room) return <RaceMessage waiting title="Opening the room"><button type="button" className="race-btn" data-quiet onClick={leave}>Back <Key k="Escape" /></button></RaceMessage>;
   return (
     <>
       <Lobby room={room} link={link} online={online} result={result} asked={state?.asked} onLeave={leave} />
