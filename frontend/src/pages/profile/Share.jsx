@@ -13,7 +13,7 @@ export function Share({ me, best }) {
   const poster = { name: me.username, wpm: best, headline: `My best, as a ${tierOf(me.rating).name}`, stats };
   return (
     <Panel className="flex flex-col items-center justify-between gap-4">
-      <Poster about={poster} className="w-full max-w-88 lg:w-[clamp(16.8rem,calc((100svh-17rem)*0.8),27rem)] lg:max-w-none" />
+      <Poster about={poster} className="w-full max-w-88 lg:w-[clamp(14rem,calc((100svh-17rem)*2/3),34rem)] lg:max-w-none" />
       <CopyButton what="image" main k="C" icon={<Image01Icon size={18} />} run={() => sharePoster(poster)} className="w-full" />
     </Panel>
   );

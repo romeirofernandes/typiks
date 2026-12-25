@@ -4,8 +4,8 @@ import { siteUrl } from "@/lib/links";
 import { getPreferences } from "@/lib/player-preferences";
 import { Sky } from "@/sky/sky";
 
-// 4 by 5: the tallest picture every app shows whole
-export const POSTER = { width: 1080, height: 1350 };
+// 2 by 3, like a photo; components/ui/poster shows it in the same shape
+export const POSTER = { width: 1080, height: 1620 };
 const EDGE = 80;
 const BONE = "#f4f3ee";
 const DIM = "rgb(244 243 238 / 0.72)";
@@ -104,14 +104,14 @@ export async function makePoster({ name, wpm, headline, stats, race }) {
   ctx.drawImage(face, POSTER.width - EDGE - 72, EDGE - 6, 72, 72);
   write(name, POSTER.width - EDGE - 92, EDGE + 43, 38, { align: "right", fit: 480 });
 
-  const top = race ? 470 : 660;
+  const top = race ? 500 : 760;
   const wide = write(String(Math.round(wpm)), EDGE - 14, top, race ? 340 : 500, { fill: color, spacing: -0.045 });
   write("wpm", EDGE + wide + 10, top, 72, { fill: DIM });
   write(headline, EDGE, top + 120, 68, { spacing: -0.025, fit: POSTER.width - EDGE * 2 });
 
-  if (race) drawRace(ctx, race, color, { top: 660, height: 300 });
+  if (race) drawRace(ctx, race, color, { top: 720, height: 440 });
 
-  const row = race ? 1050 : 890;
+  const row = race ? 1280 : 1000;
   let x = EDGE;
   stats.forEach(([label, value]) => {
     const labelWide = write(label, x, row, 32, { fill: DIM, weight: 400 });
@@ -119,9 +119,10 @@ export async function makePoster({ name, wpm, headline, stats, race }) {
     x += Math.max(labelWide, valueWide) + 64;
   });
 
-  block(EDGE, 1190, POSTER.width - EDGE * 2, 96, 24, color);
-  write("Think you are faster?", EDGE + 36, 1251, 38, { fill: on });
-  write(siteUrl().replace(/^https?:\/\//, ""), POSTER.width - EDGE - 36, 1251, 38, { fill: on, align: "right" });
+  const foot = POSTER.height - EDGE - 96;
+  block(EDGE, foot, POSTER.width - EDGE * 2, 96, 24, color);
+  write("Think you are faster?", EDGE + 36, foot + 61, 38, { fill: on });
+  write(siteUrl().replace(/^https?:\/\//, ""), POSTER.width - EDGE - 36, foot + 61, 38, { fill: on, align: "right" });
 
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Could not draw the picture"))), "image/png");

@@ -36,18 +36,18 @@ function Raced({ board, left, name }) {
   const wpm = speedOf(me.letters);
   const poster = dailyPoster({ name, board, wpm });
   return (
-    <Panel className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,48%)] lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(11rem,1fr)_auto]">
+    <Panel className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,48%)] lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(13rem,1fr)_auto]">
       <div className="@container flex min-w-0 flex-col items-start">
         <p className="text-[clamp(5rem,52cqw,11rem)] font-medium leading-[0.85] tracking-[-0.045em] text-primary tabular-nums">{Math.round(wpm)}</p>
         <p className="mt-4 text-2xl font-medium tracking-tight text-balance">words a minute, number {me.place} of {total}</p>
         <p className="mt-1 text-foreground/75 tabular-nums">{streak > 1 ? `${streak} days in a row. ` : ""}Next race in {left}</p>
-        <div className="mt-6 flex flex-wrap gap-3 sm:mt-auto sm:pt-6">
+        <div className="mt-6 grid w-full gap-3 sm:mt-auto sm:max-w-80 sm:pt-6">
           <CopyButton what="image" main k="C" icon={<Image01Icon size={18} />} run={() => sharePoster(poster)} />
           <CopyButton what="the link" k="L" icon={<Link01Icon size={18} />} run={() => shareDaily({ ...board, wpm, place: me.place })} />
         </div>
       </div>
       {/* as tall as the panel, unless that leaves no room for the words next to it */}
-      <Poster about={poster} className="w-full max-sm:max-w-72 lg:w-[min(calc((max(100svh,38rem)-13rem)*0.8),calc(100cqw-15.5rem))] lg:self-center" />
+      <Poster about={poster} className="w-full max-sm:max-w-72 lg:w-[min(calc((max(100svh,38rem)-13rem)*2/3),calc(100cqw-17.5rem))] lg:self-center" />
     </Panel>
   );
 }
