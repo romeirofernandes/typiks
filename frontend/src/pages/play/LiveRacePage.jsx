@@ -7,6 +7,7 @@ import { Key } from "@/components/ui/key";
 import { useAuth } from "@/hooks/useAuth";
 import { meKeys } from "@/lib/query-keys";
 import { racePoster, shareChallenge, sharePoster } from "@/lib/share";
+import { verdictOf } from "@/lib/standing";
 import { RaceLink } from "@/race/race-link";
 import { RaceResult } from "@/race/RaceResult";
 import { RaceScreen } from "@/race/RaceScreen";
@@ -25,11 +26,19 @@ const calledOff = {
   nobody_typed: () => "Nobody typed, so there is no winner",
 };
 
-function ratingLine({ rated, ratings, me, race }) {
+/** Somebody did not type themselves: [title, line]. */
+function foulPlay({ caught, standing, ratings, me, rival }) {
+  if (caught.includes(me.id)) return ["You were disqualified", `That did not look like a person typing, so you lose this race. ${verdictOf(standing)}`];
+  const { before, after } = ratings?.[me.id] ?? {};
+  const points = after > before ? `Your rating went up ${after - before} to ${after}.` : "This race costs you no points.";
+  return [`${rival.username} was disqualified`, `That did not look like a person typing, so you win. ${points}`];
+}
+
+function ratingLine({ ratings, me, race }) {
   if (race.missed) return `You were offline when time ran out, so your last ${race.missed === 1 ? "letter" : `${race.missed} letters`} did not count.`;
-  if (!rated) return "This race does not count towards your rating.";
   const mine = ratings?.[me.id];
   if (!mine) return null;
+  if (mine.often) return "You two have raced a lot today, so this one does not change your rating.";
   const change = mine.after - mine.before;
   if (!change) return <>Your rating stays at <b>{mine.after}</b></>;
   return <>Your rating went {change > 0 ? "up" : "down"} {Math.abs(change)} to <b>{mine.after}</b></>;
@@ -48,7 +57,7 @@ function LiveRace({ gameId }) {
   const queryClient = useQueryClient();
   const [link] = useState(() => new RaceLink({ gameId, getToken: (fresh) => currentUser.getIdToken(fresh) }));
   const state = useSyncExternalStore(link.subscribe, link.getState);
-  const { online, stopped, phase, reason, race, me, rival, ratings } = state;
+  const { online, stopped, phase, reason, race, me, rival, ratings, caught } = state;
 
   useEffect(() => {
     link.open();
@@ -84,6 +93,7 @@ function LiveRace({ gameId }) {
 
   const runId = ratings?.[me.id]?.runId;
   const running = phase === "countdown";
+  const [title, foul] = caught.length ? foulPlay(state) : [];
   let notice = null;
   if (running && !online) notice = "Reconnecting. Keep typing, it all counts.";
   const them = { name: rival.username, left: rival.left, note: running && rival.left ? "Left" : running && rival.away ? "Reconnecting" : null };
@@ -94,10 +104,10 @@ function LiveRace({ gameId }) {
       rival={them}
       notice={notice}
       result={(
-        <RaceResult race={race} rival={them} line={ratingLine(state)} next={{ label: "Next race", onClick: next }} onLeave={leave}>
-          {online ? <Rematch {...state} onAsk={() => link.rematch()} /> : null}
-          {runId ? <CopyButton k="L" icon={<Link01Icon size={18} />} run={() => shareChallenge(runId, race.me.wpm(race.durationMs))}>Challenge a friend</CopyButton> : null}
-          <CopyButton what="image" k="C" icon={<Image01Icon size={18} />} run={() => sharePoster(racePoster({ race, name: me.username, rival: rival.username }))} />
+        <RaceResult race={race} rival={them} title={title} line={foul ?? ratingLine(state)} next={{ label: "Next race", onClick: next }} onLeave={leave}>
+          {online && !foul ? <Rematch {...state} onAsk={() => link.rematch()} /> : null}
+          {runId && !foul ? <CopyButton k="L" icon={<Link01Icon size={18} />} run={() => shareChallenge(runId, race.me.wpm(race.durationMs))}>Challenge a friend</CopyButton> : null}
+          {foul ? null : <CopyButton what="image" k="C" icon={<Image01Icon size={18} />} run={() => sharePoster(racePoster({ race, name: me.username, rival: rival.username }))} />}
         </RaceResult>
       )}
     />

@@ -10,6 +10,7 @@ const RIVAL_READY_MS = 3500; // so that a rival is ready the moment we stop wait
 const PROBLEMS = {
   elsewhere: "You are already looking for a race in another tab.",
   signed_out: "Your sign-in has run out. Sign in again to race.",
+  banned: "You are banned from ranked races.",
   no_profile: "We could not find your profile. Sign out and in again.",
 };
 
