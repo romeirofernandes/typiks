@@ -1,8 +1,9 @@
 import { blobatar } from "blobatar/blob";
 import { ACCENTS } from "@/lib/accents";
 import { siteUrl } from "@/lib/links";
+import { PACE, TOP_WPM } from "@/lib/pace";
 import { getPreferences } from "@/lib/player-preferences";
-import { Sky } from "@/sky/sky";
+import { DIGIT, NumberSky } from "@/sky/number-sky";
 
 // 2 by 3, like a photo; components/ui/poster shows it in the same shape
 export const POSTER = { width: 1080, height: 1620 };
@@ -10,6 +11,10 @@ const EDGE = 80;
 const BONE = "#f4f3ee";
 const DIM = "rgb(244 243 238 / 0.72)";
 const THEIRS = "#ffab5e";
+const WIDTH = POSTER.width - EDGE * 2;
+const BASE = 640; // what the number stands on
+const LINE = 1085;
+const STATS = 1265;
 
 const load = (src) => new Promise((resolve, reject) => {
   const image = new Image();
@@ -18,61 +23,37 @@ const load = (src) => new Promise((resolve, reject) => {
   image.src = src;
 });
 
-function drawSky(ctx) {
+const face = (name) => load(`data:image/svg+xml,${encodeURIComponent(blobatar(name, { size: 192 }))}`);
+
+/** The light, with the number burning in it. False where there is no WebGL: then the number is still to be written. */
+function drawLight(ctx, text, { left, base, size }) {
   ctx.fillStyle = "#08070b";
   ctx.fillRect(0, 0, POSTER.width, POSTER.height);
   const canvas = document.createElement("canvas");
-  const sky = Sky.on(canvas);
-  if (!sky) return;
-  const [width, height] = [POSTER.width / 2, POSTER.height / 2];
-  sky.resize(width, height, { x: width * 0.5, y: height * 1.06, s: 1 }, 2);
-  sky.draw(0, 0.2, true);
+  const sky = NumberSky.on(canvas);
+  if (!sky) return false;
+  const box = { left: left / 2, base: base / 2, size: size / 2, advance: (size / 2) * DIGIT };
+  sky.show(text);
+  sky.place(POSTER.width / 2, POSTER.height / 2, { box, line: STATS / 2 }, 2);
+  sky.burn(9, { heat: 0.62, power: 0, still: true });
   ctx.drawImage(canvas, 0, 0, POSTER.width, POSTER.height); // in the same breath: the canvas is empty again after this
   sky.destroy();
-}
-
-/** The race itself: how many letters each of you had, from the first second to the last. */
-function drawRace(ctx, { mine, theirs, ms }, color, { top, height }) {
-  const most = Math.max(mine.length, theirs?.length ?? 0, 1);
-  const width = POSTER.width - EDGE * 2;
-  const at = (time, count) => [EDGE + (time / ms) * width, top + height - (count / most) * height];
-  const line = (keys) => {
-    ctx.beginPath();
-    ctx.moveTo(...at(0, 0));
-    keys.forEach((time, i) => ctx.lineTo(...at(time, i + 1)));
-    ctx.lineTo(...at(ms, keys.length));
-  };
-  ctx.lineWidth = 6;
-  ctx.lineJoin = ctx.lineCap = "round";
-  line(mine);
-  ctx.lineTo(...at(ms, 0));
-  ctx.closePath();
-  const fill = ctx.createLinearGradient(0, top, 0, top + height);
-  fill.addColorStop(0, `${color}55`);
-  fill.addColorStop(1, `${color}00`);
-  ctx.fillStyle = fill;
-  ctx.fill();
-  if (theirs) {
-    line(theirs);
-    ctx.strokeStyle = THEIRS;
-    ctx.stroke();
-  }
-  line(mine);
-  ctx.strokeStyle = color;
-  ctx.stroke();
+  return true;
 }
 
 /**
  * One picture to send to people, as a PNG.
  * `name` and `wpm` are yours (null when there is none yet), `headline` is what you are proud of, `stats` are [label, value],
- * and `race` is { mine, theirs, ms } when there is a race to draw.
+ * and `race` is { rival, mine, theirs } when you raced somebody: their name, and how many letters each of you typed.
  */
 export async function makePoster({ name, wpm, headline, stats, race }) {
   const { color, on } = ACCENTS[getPreferences().accent];
   const canvas = Object.assign(document.createElement("canvas"), POSTER);
   const ctx = canvas.getContext("2d");
-  const [face] = await Promise.all([
-    name && load(`data:image/svg+xml,${encodeURIComponent(blobatar(name, { size: 192 }))}`),
+  const [mine, theirs, pace] = await Promise.all([
+    face(name ?? "you"),
+    race && face(race.rival),
+    Promise.all(PACE.map(([who]) => face(who))),
     document.fonts.load('500 48px "Rubik Variable"'),
   ]);
   const write = (text, x, y, size, { fill = BONE, weight = 500, align = "left", spacing = 0, fit } = {}) => {
@@ -95,34 +76,60 @@ export async function makePoster({ name, wpm, headline, stats, race }) {
     ctx.fill();
   };
 
-  drawSky(ctx);
+  const number = wpm === null ? "??" : String(Math.round(wpm));
+  const size = Math.min(560, (WIDTH - 190) / (number.length * DIGIT)); // 190: "wpm", next to it
+  const left = EDGE - size * 0.03;
+  if (!drawLight(ctx, number, { left, base: BASE, size })) write(number, left, BASE, size, { fill: color });
+  write("wpm", left + number.length * size * DIGIT + 24, BASE, 72, { fill: DIM });
 
   // the key off the landing, and the name next to it
   block(EDGE, EDGE, 60, 60, 15, `color-mix(in oklab, ${color} 58%, black)`);
   block(EDGE + 9, EDGE + 5, 42, 39, 10, `color-mix(in oklab, ${color} 88%, white)`);
   write("typiks", EDGE + 80, EDGE + 46, 48, { spacing: -0.02 });
   if (name) {
-    ctx.drawImage(face, POSTER.width - EDGE - 72, EDGE - 6, 72, 72);
+    ctx.drawImage(mine, POSTER.width - EDGE - 72, EDGE - 6, 72, 72);
     write(name, POSTER.width - EDGE - 92, EDGE + 43, 38, { align: "right", fit: 480 });
   }
 
-  const top = race ? 500 : 760;
-  const wide = write(wpm === null ? "??" : String(Math.round(wpm)), EDGE - 14, top, race ? 340 : 500, { fill: color, spacing: -0.045 });
-  write("wpm", EDGE + wide + 10, top, 72, { fill: DIM });
-  write(headline, EDGE, top + 120, 68, { spacing: -0.025, fit: POSTER.width - EDGE * 2 });
+  write(headline, EDGE, BASE + 125, 68, { spacing: -0.025, fit: WIDTH });
 
-  if (race) drawRace(ctx, race, color, { top: 720, height: 440 });
+  if (race) {
+    // two lanes, and how far each of you got
+    const lane = 96;
+    [[name ?? "you", mine, race.mine, color], [race.rival, theirs, race.theirs, THEIRS]].forEach(([who, look, count, fill], i) => {
+      const y = LINE - 210 + i * (lane + 24);
+      const reach = Math.max(lane, (count / Math.max(race.mine, race.theirs, 1)) * WIDTH);
+      const trail = ctx.createLinearGradient(EDGE, 0, EDGE + reach, 0);
+      trail.addColorStop(0, `${fill}14`);
+      trail.addColorStop(1, `${fill}99`);
+      block(EDGE, y, reach, lane, lane / 2, trail);
+      ctx.drawImage(look, EDGE + reach - lane + 10, y + 10, lane - 20, lane - 20);
+      write(who, reach < 420 ? EDGE + reach + 20 : EDGE + 36, y + 62, 38, { fit: 300 }); // next to a short one
+    });
+  } else {
+    // the line off the landing: who you passed, and who is next
+    const at = (speed) => EDGE + Math.min(1, speed / TOP_WPM) * WIDTH;
+    block(EDGE, LINE - 2, WIDTH, 4, 2, "rgb(244 243 238 / 0.2)");
+    PACE.forEach(([, speed], i) => {
+      ctx.globalAlpha = number !== "??" && Number(number) >= speed ? 0.35 : 1;
+      ctx.drawImage(pace[i], at(speed) - 32, LINE - 74, 64, 64);
+      write(String(speed), at(speed), LINE - 92, 32, { fill: DIM, weight: 400, align: "center" });
+    });
+    ctx.globalAlpha = 1;
+    const me = at(wpm ?? 0);
+    block(me - 5, LINE - 150, 10, 150, 5, color);
+    write("You", Math.min(me, EDGE + WIDTH - 60), LINE + 48, 34, { fill: color, align: me < EDGE + 40 ? "left" : "center" });
+  }
 
-  const row = race ? 1280 : 1000;
   let x = EDGE;
   stats.forEach(([label, value]) => {
-    const labelWide = write(label, x, row, 32, { fill: DIM, weight: 400 });
-    const valueWide = write(value, x, row + 58, 50);
+    const labelWide = write(label, x, STATS, 32, { fill: DIM, weight: 400 });
+    const valueWide = write(value, x, STATS + 58, 50);
     x += Math.max(labelWide, valueWide) + 64;
   });
 
   const foot = POSTER.height - EDGE - 96;
-  block(EDGE, foot, POSTER.width - EDGE * 2, 96, 24, color);
+  block(EDGE, foot, WIDTH, 96, 24, color);
   write("Think you are faster?", EDGE + 36, foot + 61, 38, { fill: on });
   write(siteUrl().replace(/^https?:\/\//, ""), POSTER.width - EDGE - 36, foot + 61, 38, { fill: on, align: "right" });
 

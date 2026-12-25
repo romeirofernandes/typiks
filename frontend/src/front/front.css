@@ -45,7 +45,7 @@
 .front-ask { align-self: end; padding: 4.5rem var(--pad) 0; }
 .front-ask > :first-child { font-size: clamp(1.75rem, 1rem + 1.9vw, 3rem); font-weight: 500; line-height: 1.1; letter-spacing: -0.035em; text-wrap: balance; }
 .front-number { display: flex; width: fit-content; align-items: baseline; font-size: clamp(7rem, min(31vw, 60svh - 10.25rem), 34rem); font-weight: 500; line-height: 0.98; color: var(--mine); cursor: default; user-select: none; -webkit-user-select: none; }
-/* Front.jsx knows this 0.62em too: the room every digit gets */
+/* sky/number-sky.js knows this 0.62em too: the room every digit gets */
 .front-number b { width: calc(var(--digits, 2) * 0.62em); margin-left: -0.03em; font-weight: 500; text-align: center; }
 .front[data-lit] .front-number b { color: transparent; } /* the light draws it */
 .front-number span { margin-left: 0.3em; font-size: 0.15em; color: var(--dim); }

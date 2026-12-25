@@ -1,5 +1,5 @@
 // Light written in letters. One shader over the whole page, drawn by the loop of whatever sits on top of it.
-// It comes off the bottom of the page; in a race, from both sides. front/number-sky.js adds the number on the landing.
+// It comes off the bottom of the page; in a race, from both sides. number-sky.js adds the number on the landing.
 import { ACCENTS } from "@/lib/accents";
 import { getPreferences } from "@/lib/player-preferences";
 
