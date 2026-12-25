@@ -11,10 +11,5 @@
   font-size: 1.35rem; font-weight: 500; color: var(--bone); transition: translate 90ms ease, background-color 160ms ease;
 }
 .thumb-board [data-key=" "] span { width: 62cqw; }
-.thumb-board [data-hint] span { animation: thumb-hint 1.5s ease-in-out infinite; }
-@keyframes thumb-hint { 50% { background: var(--glow); color: var(--on-glow); translate: 0 -3px; } }
-.thumb-board [data-down] span { translate: 0 3px; background: var(--glow); color: var(--on-glow); box-shadow: 0 1px 0 color-mix(in oklab, var(--glow) 50%, black); animation: none; }
+.thumb-board [data-down] span { translate: 0 3px; background: var(--glow); color: var(--on-glow); box-shadow: 0 1px 0 color-mix(in oklab, var(--glow) 50%, black); }
 .thumb-board [data-down="wrong"] span { background: #e5341d; color: white; box-shadow: 0 1px 0 #7d1a0d; }
-@media (prefers-reduced-motion: reduce) {
-  .thumb-board [data-hint] span { animation: none; background: var(--glow); color: var(--on-glow); }
-}
