@@ -6,23 +6,18 @@ import { Page, PageNote } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/motion/input";
 import { ConfirmButton } from "@/components/ui/confirm-button";
-import { PersonRow } from "@/components/ui/person-row";
+import { Key } from "@/components/ui/key";
+import { Scroll } from "@/components/ui/scroll";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import { useAuth } from "@/hooks/useAuth";
 import { useDevice } from "@/hooks/useDevice";
 import { useFriendActions, useFriends, useRaceFriend, useWaiting } from "@/hooks/useFriends";
 import { apiFetch } from "@/lib/api-client";
 import { cleanRoomCode, openRoom } from "@/lib/links";
 import { peopleKeys } from "@/lib/query-keys";
+import { cn } from "@/lib/utils";
 import "@/race/button.css";
-
-function Section({ title, children }) {
-  return (
-    <section className="mb-8">
-      <h2 className="mb-3 px-1 text-lg font-medium">{title}</h2>
-      <ul className="rounded-3xl bg-card/95 p-2">{children}</ul>
-    </section>
-  );
-}
+import "./friends.css";
 
 function RoomDoor() {
   const { state: { currentUser } } = useAuth();
@@ -41,66 +36,107 @@ function RoomDoor() {
     if (code.length === 6) navigate(`/room/${code}`);
   };
   return (
-    <section className="mb-8 rounded-3xl bg-card/95 p-6">
-      <h2 className="text-lg font-medium">Race your friends</h2>
-      <p className="mt-1 max-w-prose text-pretty text-foreground/75">Open a room and send them the link. Up to eight people, on your own or in teams.</p>
-      <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-4">
-        <button type="button" className="race-btn" disabled={opening} onClick={open}>Open a room</button>
-        <form onSubmit={enter} className="flex items-center gap-2">
-          <Input aria-label="Room code" placeholder="Or type a code" value={code} onChange={(value) => setCode(cleanRoomCode(value))} autoCapitalize="characters" autoCorrect="off" autoComplete="off" spellCheck={false} className="w-40" />
-          <Button type="submit" variant="outline" disabled={code.length !== 6}>Join</Button>
-        </form>
-      </div>
-    </section>
+    <div className="flex flex-wrap items-center gap-3 max-sm:w-full">
+      <form onSubmit={enter} data-hot className="flex items-center gap-2 max-sm:flex-1">
+        <Input aria-label="Room code" placeholder="Room code" value={code} onChange={(value) => setCode(cleanRoomCode(value))} rightIcon={<span className="pr-3"><Key k="I" /></span>} autoCapitalize="characters" autoCorrect="off" autoComplete="off" spellCheck={false} className="min-w-0 flex-1 sm:w-44" />
+        {code.length === 6 ? <Button type="submit" variant="quiet">Join <Key k="Enter" /></Button> : null}
+      </form>
+      <button type="button" className="race-btn" disabled={opening} onClick={open}>Open a room <Key k="O" /></button>
+    </div>
   );
 }
 
-function Waiting({ waiting, actions }) {
-  const navigate = useNavigate();
-  const { incoming, invites } = waiting;
-  if (!incoming.length && !invites.length) return null;
+/** One person: a big face, and what you can do about them. A row on a phone. */
+function Person({ name, note, online, wanted, faded, children }) {
   return (
-    <Section title="Waiting for you">
+    <li
+      data-row
+      tabIndex={-1}
+      className={cn(
+        "flex min-w-0 items-center gap-3 rounded-3xl bg-card/95 p-3 outline-none focus:bg-[color-mix(in_oklab,var(--foreground)_10%,var(--card))] sm:flex-col sm:items-start sm:gap-4 sm:p-5",
+        wanted && "bg-[color-mix(in_oklab,var(--primary)_20%,var(--card))]",
+      )}
+    >
+      <span className={cn("relative shrink-0", faded && "opacity-60")}>
+        <UserAvatar username={name} className="size-12 sm:size-20" />
+        {online ? <span aria-hidden="true" className="absolute bottom-0 right-0 size-3.5 rounded-full bg-success ring-3 ring-card sm:bottom-1 sm:right-1" /> : null}
+      </span>
+      <span className="w-full min-w-0 flex-1 leading-snug">
+        <span className="block truncate text-lg font-medium">{name}</span>
+        <span className="block truncate text-foreground/75 max-sm:text-sm">{note}</span>
+      </span>
+      {children ? <span className="flex min-h-10 shrink-0 items-center gap-1 sm:w-full sm:gap-2">{children}</span> : null}
+    </li>
+  );
+}
+
+const People = ({ children, ...props }) => <ul {...props} className="grid gap-2 sm:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] sm:gap-4">{children}</ul>;
+
+function Everyone({ friends, waiting, actions }) {
+  const navigate = useNavigate();
+  const { ask, asking } = useRaceFriend();
+  const { invites = [], incoming = [], outgoing = [] } = waiting ?? {};
+  return (
+    <People>
       {invites.map(({ id, username, code }) => (
-        <PersonRow key={id} name={username} note="wants to race you in a room">
-          <Button size="sm" disabled={actions.pending === id} onClick={() => actions.answerInvite(id, true, () => navigate(`/room/${code}`))}>Join</Button>
-          <Button size="sm" variant="ghost" disabled={actions.pending === id} onClick={() => actions.answerInvite(id, false)}>Not now</Button>
-        </PersonRow>
+        <Person key={id} wanted name={username} note="Wants to race you">
+          <Button size="sm" disabled={actions.pending === id} onClick={() => actions.answerInvite(id, true, () => navigate(`/room/${code}`))}>Join <Key k="J" /></Button>
+          <Button size="sm" variant="ghost" disabled={actions.pending === id} onClick={() => actions.answerInvite(id, false)}>Not now <Key k="N" /></Button>
+        </Person>
       ))}
       {incoming.map(({ id, username }) => (
-        <PersonRow key={id} name={username} note="wants to be friends">
-          <Button size="sm" disabled={actions.pending === id} onClick={() => actions.answer(id, true)}>Accept</Button>
-          <Button size="sm" variant="ghost" disabled={actions.pending === id} onClick={() => actions.answer(id, false)}>Decline</Button>
-        </PersonRow>
+        <Person key={id} wanted name={username} note="Wants to be friends">
+          <Button size="sm" disabled={actions.pending === id} onClick={() => actions.answer(id, true)}>Accept <Key k="Y" /></Button>
+          <Button size="sm" variant="ghost" disabled={actions.pending === id} onClick={() => actions.answer(id, false)}>Decline <Key k="N" /></Button>
+        </Person>
       ))}
-    </Section>
+      {friends.filter((friend) => !invites.some(({ username }) => username === friend.username)).map(({ id, username, online }) => (
+        <Person key={id} name={username} online={online} faded={!online} note={online ? "Online" : "Not here now"}>
+          {online ? <Button size="sm" disabled={asking} onClick={() => ask(id)}>Race <Key k="R" /></Button> : null}
+          <ConfirmButton
+            size="sm"
+            variant="ghost"
+            aria-label={`Remove ${username}`}
+            className="hover:text-destructive sm:ml-auto"
+            title={`Remove ${username}?`}
+            about="You will not see each other on this page any more. You can always add them again."
+            confirm="Remove"
+            cancel="Keep"
+            onConfirm={() => actions.remove(id)}
+          >
+            <Delete02Icon size={18} /> <Key k="X" />
+          </ConfirmButton>
+        </Person>
+      ))}
+      {outgoing.map(({ id, username }) => <Person key={id} faded name={username} note="Asked, no answer yet" />)}
+    </People>
   );
 }
 
-function RemoveFriend({ friend, actions }) {
+const RELATIONS = { friend: "Already friends", asked: "Asked, no answer yet", asking: "Wants to be friends" };
+
+function Found({ found, isError, add, pending }) {
+  if (isError) return <p role="status" className="text-lg text-foreground/80">We could not search just now.</p>;
+  if (found?.length === 0) return <p role="status" className="text-lg text-foreground/80">Nobody by that name.</p>;
   return (
-    <ConfirmButton
-      size="icon"
-      variant="ghost"
-      aria-label={`Remove ${friend.username}`}
-      className="text-muted-foreground hover:text-destructive"
-      title={`Remove ${friend.username}?`}
-      about="You will not see each other on this page any more. You can always add them again."
-      confirm="Remove"
-      cancel="Keep"
-      onConfirm={() => actions.remove(friend.id)}
-    >
-      <Delete02Icon size={18} />
-    </ConfirmButton>
+    <People aria-live="polite">
+      {found?.map(({ id, username, relation }) => (
+        <Person key={id} name={username} note={relation ? RELATIONS[relation] : "On typiks"}>
+          {relation ? null : <Button size="sm" disabled={pending === username} onClick={() => add(username)}>Add <Key k="A" /></Button>}
+        </Person>
+      ))}
+    </People>
   );
 }
 
-const RELATIONS = { friend: "Already friends", asked: "Asked", asking: "Asked you" };
-
-function AddFriend({ actions }) {
+export default function FriendsPage() {
   const { state: { currentUser } } = useAuth();
+  const { data: friends, isError: failed, refetch } = useFriends();
+  const { data: waiting } = useWaiting();
+  const actions = useFriendActions();
   const [name, setName] = useState("");
   const wanted = useDeferredValue(name.trim().toLowerCase());
+  const searching = wanted.length >= 2;
   const { data: found, isError } = useQuery({
     queryKey: peopleKeys.search(currentUser.uid, wanted),
     queryFn: async ({ signal }) => {
@@ -109,46 +145,32 @@ function AddFriend({ actions }) {
       signal.throwIfAborted();
       return (await apiFetch(currentUser, `/api/friends/search?name=${encodeURIComponent(wanted)}`, { signal })).data.people;
     },
-    enabled: wanted.length >= 2,
+    enabled: searching,
   });
-  return (
-    <section className="mb-8">
-      <h2 className="mb-3 px-1 text-lg font-medium">Add someone</h2>
-      <Input aria-label="Find by username" placeholder="Their username" value={name} onChange={setName} autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false} maxLength={24} />
-      {wanted.length >= 2 && (found || isError) ? (
-        <ul className="mt-3 rounded-3xl bg-card/95 p-2" aria-live="polite">
-          {isError ? <li className="px-3 py-3 text-foreground/75">We could not search just now.</li> : null}
-          {found?.length === 0 ? <li className="px-3 py-3 text-foreground/75">Nobody by that name.</li> : null}
-          {found?.map((user) => (
-            <PersonRow key={user.id} name={user.username}>
-              {user.relation ? <span className="px-2 text-muted-foreground">{RELATIONS[user.relation]}</span> : <Button size="sm" disabled={actions.pending === user.username} onClick={() => actions.add(user.username, () => setName(""))}>Add</Button>}
-            </PersonRow>
-          ))}
-        </ul>
-      ) : null}
-    </section>
-  );
-}
+  const add = (username) => actions.add(username, () => setName(""));
+  const addExact = (event) => {
+    event.preventDefault();
+    const exact = found?.find(({ username, relation }) => !relation && username.toLowerCase() === wanted);
+    if (exact) add(exact.username);
+  };
+  const alone = friends?.length === 0 && waiting && !waiting.incoming.length && !waiting.invites.length && !waiting.outgoing.length;
+  const here = friends?.filter(({ online }) => online).length;
 
-export default function FriendsPage() {
-  const { data: friends, isError, refetch } = useFriends();
-  const { data: waiting } = useWaiting();
-  const actions = useFriendActions();
-  const { ask, asking } = useRaceFriend();
   return (
-    <Page title="Friends">
-      <RoomDoor />
-      {waiting ? <Waiting waiting={waiting} actions={actions} /> : null}
-      {friends?.length ? (
-        <Section title={`${friends.filter(({ online }) => online).length} of ${friends.length} online`}>
-          {friends.map((friend) => <PersonRow key={friend.id} name={friend.username} online={friend.online} note={friend.online ? "Online" : null}>{friend.online ? <Button size="sm" disabled={asking} onClick={() => ask(friend.id)}>Race</Button> : null}<RemoveFriend friend={friend} actions={actions} /></PersonRow>)}
-        </Section>
-      ) : null}
-      {isError && !friends ? <div className="mb-8"><PageNote action={<Button onClick={() => refetch()}>Try again</Button>}>We could not load your friends.</PageNote></div> : null}
-      <AddFriend actions={actions} />
-      {waiting?.outgoing.length ? (
-        <Section title="Asked, no answer yet">{waiting.outgoing.map(({ id, username }) => <PersonRow key={id} name={username} />)}</Section>
-      ) : null}
+    <Page title="Friends" side={<RoomDoor />}>
+      <div className={cn("friends flex min-h-0 flex-1 flex-col", alone && "max-lg:pt-[12svh] lg:pt-[18svh]")} data-alone={alone || undefined}>
+        <form onSubmit={addExact} data-hot className="find shrink-0">
+          <input aria-label="Find by username" placeholder="Type a friend’s name" value={name} onChange={(event) => setName(event.target.value)} autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false} maxLength={24} enterKeyHint="search" />
+          <Key k="/" />
+        </form>
+        <p className="mb-5 mt-3 shrink-0 text-pretty text-foreground/80 lg:mb-6 lg:text-lg">
+          {friends?.length ? `${here} of ${friends.length} online` : "Add them by their name here. No account? Open a room and send them the link."}
+        </p>
+        {searching || friends || waiting ? (
+          <Scroll>{searching ? <Found found={found} isError={isError} add={add} pending={actions.pending} /> : <Everyone friends={friends ?? []} waiting={waiting} actions={actions} />}</Scroll>
+        ) : null}
+        {failed && !friends && !searching ? <PageNote action={<Button onClick={() => refetch()}>Try again <Key k="T" /></Button>}>We could not load your friends.</PageNote> : null}
+      </div>
     </Page>
   );
 }
