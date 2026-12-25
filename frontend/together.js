@@ -6,7 +6,6 @@ const NEEDS = {
   "/leaderboard": ["layout/signed-in", "layout/app-shell", "leaderboard/LeaderboardPage"],
   "/profile": ["layout/signed-in", "layout/app-shell", "profile/ProfilePage", "profile/HistoryChart"],
   "/room": ["layout/signed-in", "layout/app-shell", "room/RoomPage"],
-  "/ideas": ["ideas/Ideas"],
   "/join": ["room/JoinPage"],
   "/race/daily": ["layout/signed-in", "daily/DailyRacePage"],
   "/race/solo": ["layout/signed-in", "play/SoloRacePage"],

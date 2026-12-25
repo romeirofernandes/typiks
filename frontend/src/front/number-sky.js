@@ -2,13 +2,13 @@ import { BELT, HEAD, Sky } from "@/sky/sky";
 
 const HITS = 8;
 const FLIP_MS = 170;
-const PAD = 0.5; // room around the digits for their glow, in letters
+const PAD = 0.1; // room around the digits, in letters
 
 const SHADER = `${HEAD}${BELT}
 uniform sampler2D digits;   // red: the number that was, green: the number that is
 uniform vec4 area;          // where that picture is on the page
 uniform float flip, heat, birth, line; // line: the middle of the words, in page heights
-uniform vec3 hits[${HITS}]; // where a letter landed, and how long ago
+uniform vec3 hits[${HITS}]; // where the light was struck, and how long ago
 uniform vec2 pointer;
 
 float number(vec2 uv, vec2 at, float blur) {
@@ -38,20 +38,17 @@ void main() {
 
   float shape = smoothstep(.42, .58, number(uv, at, 0.));
   float rim = shape * (1. - smoothstep(.45, .98, number(uv, at, 3.)));
-  float glow = (number(near, at, 5.) * .55 + number(near, at, 6.5) * .75) * (.16 + .55 * heat + ring * .9 + spark) * lit;
 
-  // the page: the light off the bottom, and what comes off the number
+  // the page: only the light off the bottom. Letters are for the number
   float hush = smoothstep(.0, .25, abs(c.y - line));
-  float l = clamp(light(p) * mix(.35, 1., hush) + glow * .8 * mix(.5, 1., hush), 0., 1.);
-  float k = clamp(light(c) * mix(.35, 1., hush) + glow * 1.05 * mix(.4, 1., hush), 0., 1.) * (.72 + .5 * noise(at * vec2(.35, .9)));
-  vec3 base = tint(l * .72);
-  vec3 page = mix(base, mix(tint(min(1.1, k * .75 + .42)), base * .52, smoothstep(.62, .9, l)), glyph(k, at, f) * smoothstep(.03, .2, k) * .85);
+  float l = clamp(light(p) * mix(.35, 1., hush), 0., 1.);
+  vec3 page = tint(l * .72);
 
   // the number: letters glow where it is dark and cut into it where it is bright
   float grain = burn * (.80 + .34 * noise(at * vec2(.6, 1.3) + floor(time * 1.6)));
   vec3 body = tint(.16 + burn * .72);
   vec3 ink = mix(tint(min(1.1, burn * .7 + .55)), body * .60, smoothstep(.42, .66, burn));
-  body = mix(body, ink, glyph(clamp(grain, .12, .99), at, f) * .9);
+  body = mix(body, ink, letter(clamp(grain, .12, .99), f) * .9);
   body = mix(body, tint(1.02), rim * (.42 + .4 * heat) * lit);
   color = vec4(mix(page, body, shape) + (hash(f) - .5) * .022, 1.);
 }`;
@@ -96,11 +93,13 @@ export class NumberSky extends Sky {
     this.paint();
   }
 
-  /** A letter lands here. */
-  hit(x, y) {
-    if (!this.page) return;
+  /** A ring of light somewhere in the digits. */
+  strike() {
+    if (!this.box) return;
+    const { left, base, size, advance } = this.box;
+    const { height } = this.page;
     this.hits.pop();
-    this.hits.unshift([x / this.page.height, y / this.page.height, 0]);
+    this.hits.unshift([(left + advance * this.now.length * Math.random()) / height, (base - size * 0.7 * Math.random()) / height, 0]);
   }
 
   point(x, y) {
@@ -110,7 +109,7 @@ export class NumberSky extends Sky {
   paint() {
     if (!this.box) return;
     const { gl, picture, box: { left, base, size, advance }, ratio } = this;
-    const area = { x: left - size * PAD, y: base - size * (0.75 + PAD), width: size * (1.95 + 2 * PAD), height: size * (0.75 + 2 * PAD) };
+    const area = { x: left - size * PAD, y: base - size * (0.75 + PAD), width: size * (1.9 + 2 * PAD), height: size * (0.75 + 2 * PAD) };
     // as sharp as the page, up to what is quick to hand over a few times a second
     const scale = Math.min(ratio, 1400 / area.width);
     picture.width = Math.round(area.width * scale);

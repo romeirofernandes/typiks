@@ -1,5 +1,5 @@
 // Light written in letters. One shader over the whole page, drawn by the loop of whatever sits on top of it.
-// On the landing it comes off the belt; inside, off the bottom of the page; in a race, from both sides.
+// It comes off the bottom of the page; in a race, from both sides. front/number-sky.js adds the number on the landing.
 import { ACCENTS } from "@/lib/accents";
 import { getPreferences } from "@/lib/player-preferences";
 
@@ -12,7 +12,7 @@ void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 
 export const HEAD = `#version 300 es
 precision highp float;
 uniform vec2 size, cell;   // of the page and of one letter, in pixels
-uniform vec3 belt;         // where the machine stands (x, y) and its scale, in page heights
+uniform vec3 belt;         // where the light comes from (x, y) and its scale, in page heights
 uniform float time, power, pixel;
 uniform float split;       // where the two lights meet, from the left edge (0) to the right (1)
 uniform vec3 deep, mid, high; // your colour, from its shadow to its brightest
@@ -31,11 +31,13 @@ vec3 tint(float l) {
   c = mix(c, mid, smoothstep(.22, .72, l));
   return mix(c, high, smoothstep(.68, 1.08, l));
 }
-float glyph(float k, vec2 at, vec2 f) {
+// a letter as bright as k, in the cell that f is in. glyph leaves some cells empty
+float letter(float k, vec2 f) {
   float count = float(${RAMP.length});
-  float index = floor(clamp(k, 0., .999) * count) * step(.17, hash(at + 3.));
+  float index = floor(clamp(k, 0., .999) * count);
   return texture(letters, vec2((index + fract(f.x / cell.x)) / count, fract(f.y / cell.y))).a;
-}`;
+}
+float glyph(float k, vec2 at, vec2 f) { return letter(k * step(.17, hash(at + 3.)), f); }`;
 
 export const BELT = `
 // how much light there is at p, measured from the top left in page heights
@@ -62,11 +64,11 @@ void main() {
   float k = clamp(light((at + .5) * cell / size.y), 0., 1.) * hush * lift * smoothstep(.35, 1., link);
   k *= .72 + .5 * noise(at * vec2(.35, .9));
 
-  float letter = glyph(k, at, f);
+  float lit = glyph(k, at, f);
   vec3 base = tint(l * .86 + (hash(floor(f / pixel)) - .5) * .055);
   // letters glow where it is dark and cut into the light where it is bright
   vec3 ink = mix(tint(min(1.1, k * .75 + .42)), base * .52, smoothstep(.62, .9, l));
-  color = vec4(mix(base, ink, letter * smoothstep(.03, .2, k) * .85) + (hash(f) - .5) * .022, 1.);
+  color = vec4(mix(base, ink, lit * smoothstep(.03, .2, k) * .85) + (hash(f) - .5) * .022, 1.);
 }`;
 
 // Two lights pushing against each other. The line between them is where the race is.
@@ -90,10 +92,10 @@ void main() {
   float hush = smoothstep(.07, .30, abs(p.y - belt.y));
   hush *= mix(.3, 1., smoothstep(.10, .24, p.y)) * mix(1., .4, smoothstep(belt.z - .06, belt.z, p.y));
   l *= mix(.10, 1., hush) * (.80 + .25 * power);
-  float letter = glyph(l * (.72 + .5 * noise(at * vec2(.35, .9))), at, f);
+  float lit = glyph(l * (.72 + .5 * noise(at * vec2(.35, .9))), at, f);
   vec3 base = mix(tint(l * .55), ember(l * .55), side);
   vec3 ink = mix(tint(min(1.1, l * .8 + .3)), ember(min(1.1, l * .8 + .3)), side);
-  color = vec4(mix(base, ink, letter * smoothstep(.03, .2, l) * .9) + (hash(f) - .5) * .022, 1.);
+  color = vec4(mix(base, ink, lit * smoothstep(.03, .2, l) * .9) + (hash(f) - .5) * .022, 1.);
 }`;
 const LOOKS = { belt: FRAGMENT, push: PUSH };
 
@@ -127,8 +129,8 @@ export class Sky {
   }
 
   /**
-   * `x`, `y` and `s` are where the machine stands, in css pixels.
-   * The push look has no machine: `y` is the middle of the words and `s` the top of the thumb keyboard.
+   * `x`, `y` and `s` are where the light comes from, in css pixels.
+   * The push look comes from the sides: `y` is the middle of the words and `s` the top of the thumb keyboard.
    */
   resize(width, height, { x, y, s } = { x: 0, y: 0, s: 0 }, sharpness = window.devicePixelRatio || 1) {
     const { canvas, gl, at } = this;

@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-// The lit key off the landing's belt, seen from above: a dark side all the way round, the bright face on top,
+// A lit key, seen from above: a dark side all the way round, the bright face on top,
 // sitting a little high because you look at it from the front.
 export function LogoMark({ className, title }) {
   return (
