@@ -1,17 +1,14 @@
 import { useState } from "react";
-import { EmailAuthProvider, browserPopupRedirectResolver, linkWithCredential, linkWithPopup } from "firebase/auth";
 import GoogleLogo from "@/components/icons/GoogleLogo";
 import { Key } from "@/components/ui/key";
 import { CenterMorphModal, CenterMorphModalContent } from "@/components/motion/center-morph-modal";
 import { Input } from "@/components/motion/input";
 import { toast } from "@/components/motion/animated-toast-stack/toast-store";
-import { googleProvider } from "@/firebase";
-import { useAuth } from "@/hooks/useAuth";
 import { authMessage } from "@/lib/auth-messages";
+import { firebase } from "@/lib/session";
 
 /** A guest is only known to this browser. Adding a way to sign in keeps the same player, with everything they did. */
 export function KeepProgress() {
-  const { state: { currentUser } } = useAuth();
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,7 +19,9 @@ export function KeepProgress() {
     setPending(name);
     setError(null);
     try {
-      await link();
+      const kit = await firebase();
+      const { currentUser } = kit.auth;
+      await link(kit, currentUser);
       await currentUser.getIdToken(true); // the page finds out they are no longer a guest from the new token
       toast.success("Saved. You can sign in anywhere now.");
     } catch (cause) {
@@ -32,7 +31,7 @@ export function KeepProgress() {
   };
   const withEmail = (event) => {
     event.preventDefault();
-    keep("email", () => linkWithCredential(currentUser, EmailAuthProvider.credential(email, password)));
+    keep("email", ({ EmailAuthProvider, linkWithCredential }, user) => linkWithCredential(user, EmailAuthProvider.credential(email, password)));
   };
 
   return (
@@ -45,7 +44,7 @@ export function KeepProgress() {
               <h2 className="pr-10 text-xl font-medium">Keep your progress</h2>
               <p className="mt-1 text-pretty text-foreground/75">You are a guest, so your rating and races are lost when this browser forgets you.</p>
             </div>
-            <button type="button" className="race-btn" data-quiet disabled={Boolean(pending)} onClick={() => keep("google", () => linkWithPopup(currentUser, googleProvider, browserPopupRedirectResolver))}>
+            <button type="button" className="race-btn" data-quiet disabled={Boolean(pending)} onClick={() => keep("google", ({ googleProvider, linkWithPopup, browserPopupRedirectResolver }, user) => linkWithPopup(user, googleProvider, browserPopupRedirectResolver))}>
               <GoogleLogo className="size-5" />{pending === "google" ? "Opening Google" : "Use Google"} <Key k="G" />
             </button>
             <form onSubmit={withEmail} className="grid gap-4">

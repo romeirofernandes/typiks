@@ -25,3 +25,18 @@ export const auth = initializeAuth(app, {
   persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence],
 });
 export const googleProvider = new GoogleAuthProvider();
+
+// everything the app uses of it; lib/session loads this file when it is needed
+export {
+  EmailAuthProvider,
+  browserPopupRedirectResolver,
+  createUserWithEmailAndPassword,
+  linkWithCredential,
+  linkWithPopup,
+  onIdTokenChanged,
+  sendPasswordResetEmail,
+  signInAnonymously,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+} from 'firebase/auth';

@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { signInAnonymously } from "firebase/auth";
 import { Link, Navigate, useParams } from "react-router-dom";
-import { auth } from "@/firebase";
 import { Key } from "@/components/ui/key";
 import { useAuth } from "@/hooks/useAuth";
 import { useDevice } from "@/hooks/useDevice";
 import { apiFetch } from "@/lib/api-client";
 import { cleanRoomCode } from "@/lib/links";
+import { firebase } from "@/lib/session";
 import { roomKeys } from "@/lib/query-keys";
 import { useProvisionUser } from "@/lib/users-api";
 import { RaceMessage } from "@/pages/play/RaceMessage";
@@ -15,7 +14,7 @@ import { RaceMessage } from "@/pages/play/RaceMessage";
 /** Where an invite link lands. With an account you go straight in; without one, one press makes a guest of you. */
 export default function JoinPage() {
   const code = cleanRoomCode(useParams().code);
-  const { state: { currentUser } } = useAuth();
+  const { state: { currentUser, loading } } = useAuth();
   const device = useDevice();
   const provision = useProvisionUser();
   const [joining, setJoining] = useState(false);
@@ -23,7 +22,7 @@ export default function JoinPage() {
   const { data: room, isError, refetch } = useQuery({
     queryKey: roomKeys.status(code),
     queryFn: () => apiFetch(`/api/rooms/${code}/status`).then(({ data }) => data),
-    enabled: code.length === 6 && !currentUser,
+    enabled: code.length === 6 && !currentUser && !loading,
   });
 
   // the room itself says so when it is full or gone
@@ -33,6 +32,7 @@ export default function JoinPage() {
     setJoining(true);
     setFailed(false);
     try {
+      const { auth, signInAnonymously } = await firebase();
       const { user } = await signInAnonymously(auth);
       await provision.mutateAsync({ user });
     } catch (error) {

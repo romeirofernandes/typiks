@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { signOut } from "firebase/auth";
 import { useNavigate } from "react-router-dom";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Button } from "@/components/ui/button";
@@ -8,10 +7,10 @@ import { Key } from "@/components/ui/key";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { Column, Page, Panel } from "@/components/layout/page";
-import { auth } from "@/firebase";
 import { useAuth } from "@/hooks/useAuth";
 import { useDevice } from "@/hooks/useDevice";
 import { useMe } from "@/hooks/useMe";
+import { firebase } from "@/lib/session";
 import { historyQuery } from "@/lib/queries";
 import { tierOf } from "@/lib/tiers";
 import { cn } from "@/lib/utils";
@@ -67,6 +66,7 @@ function SignOut({ guest }) {
   const leave = async () => {
     setLeaving(true);
     navigate("/", { replace: true });
+    const { auth, signOut } = await firebase();
     await signOut(auth);
     queryClient.clear(); // the next person on this computer starts with nothing of yours
   };
