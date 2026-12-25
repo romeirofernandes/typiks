@@ -19,7 +19,7 @@ export function Toaster(props) {
           toast:
             "group toast group-[.toaster]:bg-card group-[.toaster]:text-card-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg",
           title: "font-sans text-sm font-semibold tracking-tight text-card-foreground",
-          description: "font-mono text-xs text-muted-foreground",
+          description: "tabular-nums text-xs text-muted-foreground",
           actionButton:
             "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground group-[.toast]:hover:bg-primary/90",
           cancelButton:

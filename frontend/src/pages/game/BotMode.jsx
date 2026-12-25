@@ -42,7 +42,7 @@ function BotHeader({ modeSeconds, timeLeft, gameState }) {
       description={gameState === "setup" ? "Race a bot at a pace you pick. Nothing here touches your rating." : `${modeSeconds}s mode`}
       actions={
         gameState === "playing" ? (
-          <div className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 font-mono text-lg font-bold tabular-nums text-brand">
+          <div className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-lg font-bold tabular-nums text-brand">
             <Clock01Icon className="h-4 w-4" />
             {timeLeft}
           </div>
@@ -161,25 +161,25 @@ function BotPlayingScreen({
       <div className="grid grid-cols-2 gap-4">
         <Card className="border-primary/30 bg-primary/5">
           <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">
+            <CardTitle className="flex items-center gap-2 tabular-nums text-xs uppercase tracking-[0.1em] text-muted-foreground">
               <UserIcon className="h-3 w-3" /> You
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="font-sans text-3xl font-bold text-brand">{myScore}</div>
-            <div className="font-mono text-xs text-muted-foreground">Word {currentWordIndex + 1} / {words.length}</div>
+            <div className="tabular-nums text-xs text-muted-foreground">Word {currentWordIndex + 1} / {words.length}</div>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">
+            <CardTitle className="flex items-center gap-2 tabular-nums text-xs uppercase tracking-[0.1em] text-muted-foreground">
               <CpuIcon className="h-3 w-3" /> Bot
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="font-sans text-3xl font-bold">{opponentScore}</div>
-            <div className="font-mono text-xs text-muted-foreground">Word {opponentWordIndex + 1} / {words.length}</div>
+            <div className="tabular-nums text-xs text-muted-foreground">Word {opponentWordIndex + 1} / {words.length}</div>
           </CardContent>
         </Card>
       </div>
@@ -187,7 +187,7 @@ function BotPlayingScreen({
       <Card className="h-full">
         <CardContent className="flex h-full flex-col gap-6 py-8">
           <div className="text-center">
-            <p className="mb-4 font-mono text-xs uppercase tracking-[0.15em] text-muted-foreground">Type This Word</p>
+            <p className="mb-4 tabular-nums text-xs uppercase tracking-[0.15em] text-muted-foreground">Type This Word</p>
             <WordDisplay
               key={words[currentWordIndex]}
               word={words[currentWordIndex]}
@@ -219,7 +219,7 @@ function BotPlayingScreen({
           >
             {/* hint and typed text share one cell, so the box keeps the hint's
                 height (2 lines on phones) when typing starts */}
-            <p className="font-mono text-sm text-muted-foreground">
+            <p className="tabular-nums text-sm text-muted-foreground">
               <StableLabel
                 className="w-full"
                 active={input.length > 0 ? 1 : 0}
@@ -244,8 +244,8 @@ function BotPlayingScreen({
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">Your Progress</span>
-            <span className="font-mono text-xs text-brand">{Math.round((currentWordIndex / Math.max(1, words.length)) * 100)}%</span>
+            <span className="tabular-nums text-xs uppercase tracking-[0.1em] text-muted-foreground">Your Progress</span>
+            <span className="tabular-nums text-xs text-brand">{Math.round((currentWordIndex / Math.max(1, words.length)) * 100)}%</span>
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
             <m.div
@@ -258,8 +258,8 @@ function BotPlayingScreen({
         </div>
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">Bot Progress</span>
-            <span className="font-mono text-xs text-destructive">{Math.round((opponentWordIndex / Math.max(1, words.length)) * 100)}%</span>
+            <span className="tabular-nums text-xs uppercase tracking-[0.1em] text-muted-foreground">Bot Progress</span>
+            <span className="tabular-nums text-xs text-destructive">{Math.round((opponentWordIndex / Math.max(1, words.length)) * 100)}%</span>
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
             <m.div

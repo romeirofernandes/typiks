@@ -26,7 +26,7 @@ const WaitingRoom = () => {
             dotClassName="bg-muted-foreground/30 [&.active]:bg-primary"
           />
           <div className="w-full max-w-[200px] space-y-2 text-center">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Entering room</p>
+            <p className="tabular-nums text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Entering room</p>
             {/* constant progress, so linear */}
             <div className="h-1 overflow-hidden rounded-full bg-muted">
               <m.div

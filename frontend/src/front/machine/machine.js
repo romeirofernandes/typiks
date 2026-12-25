@@ -1,11 +1,12 @@
 import { DECK, GAP, HOUSE, KEY, SLAT, SPACE_KEY, drawBelt, drawHouse, drawKey, make } from "./drawing";
 import { X, flat } from "./iso";
+import { Sky } from "./sky";
 
 // Goes round and round. Letters and spaces only, so the thumb keyboard can type it too.
 const TEXT = "type here and every letter comes out as a key keep going and fill the belt then go race someone who thinks they are fast ";
 const ALREADY_OUT = "fast fingers on typiks"; // so the belt is never bare
-const SIZE = 70; // of the words
-const FIRST = HOUSE + 74; // where the letter you type next waits, clear of the arch in front of it
+const SIZE = 78; // of the words
+const FIRST = HOUSE + 104; // where the letter you type next waits, clear of the arch in front of it
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 const letterAt = (i) => TEXT[i % TEXT.length];
 const along = (x) => `translate(${(x * X[0]).toFixed(2)} ${(x * X[1]).toFixed(2)})`;
@@ -14,10 +15,10 @@ const along = (x) => `translate(${(x * X[0]).toFixed(2)} ${(x * X[1]).toFixed(2)
 function layoutFor(w, h, view, thumbs) {
   const tall = w < 900 && w / h < 1.3; // the same line front.css draws
   // the belt climbs to the right, so it has to stand low enough there to pass under the header
-  const under = (s, x, y) => ({ s, x, y: Math.max(y, 64 - ((w - x) * X[1]) / X[0] + 72 * s) });
+  const under = (s, x, y) => ({ s, x, y: Math.max(y, 64 - ((w - x) * X[1]) / X[0] + 96 * s) });
   if (view !== "landing") return tall ? under(0.42, w * 0.5, 0) : { s: Math.min(1.5, w / 1300, h / 760), x: w * 0.31, y: h * 0.52 };
   if (tall) return { s: Math.min(1.1, w / 640), x: w * 0.46, y: thumbs ? h / 2 + 32 : h * 0.6 };
-  return under(Math.min(2, w / 1180, h / 720), w * 0.5, h * 0.62);
+  return under(Math.min(1.9, w / 1370, h / 850), w * 0.54, h * 0.62);
 }
 
 /**
@@ -27,6 +28,11 @@ function layoutFor(w, h, view, thumbs) {
 export class Machine {
   constructor(svg) {
     this.svg = svg;
+    // its own canvas every time: one that has lost its context can never be drawn on again
+    this.canvas = document.createElement("canvas");
+    this.canvas.className = "front-sky";
+    svg.before(this.canvas);
+    this.sky = Sky.on(this.canvas);
     this.index = 0;
     this.keys = [];
     this.length = 0; // of everything that has come out
@@ -37,8 +43,8 @@ export class Machine {
 
     this.scene = make("g", {}, svg);
     this.beltLayer = make("g", {}, this.scene);
-    this.words = make("g", { class: "words", "font-size": SIZE }, make("g", { transform: flat(0, SIZE * 0.34, DECK) }, this.scene));
-    this.caret = make("rect", { class: "caret", y: -SIZE * 0.84, height: SIZE, rx: 9 }, this.words);
+    this.words = make("g", { class: "words", "font-size": SIZE }, make("g", { transform: flat(0, SIZE * 0.27, DECK) }, this.scene));
+    this.caret = make("rect", { class: "caret", y: -SIZE * 0.88, height: SIZE * 1.22, rx: 9 }, this.words);
     Object.assign(this, drawHouse(make("g", {}, this.scene)));
     this.keyLayer = make("g", { "clip-path": "url(#front-sight)" }, this.scene);
     this.letters = new Map();
@@ -56,6 +62,8 @@ export class Machine {
     cancelAnimationFrame(this.frame);
     this.observer.disconnect();
     this.svg.replaceChildren();
+    this.sky?.destroy();
+    this.canvas.remove();
   }
 
   setView(view, thumbs) {
@@ -70,6 +78,7 @@ export class Machine {
     if (!w || !h || !this.view) return;
     const { s, x, y } = layoutFor(w, h, this.view, this.thumbs);
     this.scene.setAttribute("transform", `translate(${x} ${y}) scale(${s})`);
+    this.sky?.resize(w, h, { x, y, s });
     this.from = -x / s / X[0] - 110;
     this.to = (w - x) / s / X[0] + 110;
     this.beltLayer.replaceChildren();
@@ -82,7 +91,7 @@ export class Machine {
   measure() {
     const ctx = document.createElement("canvas").getContext("2d");
     ctx.font = `450 ${SIZE}px "Rubik Variable", sans-serif`;
-    this.starts = Array.from({ length: TEXT.length + 1 }, (_, i) => ctx.measureText(TEXT.slice(0, i)).width + i * SIZE * 0.03);
+    this.starts = Array.from({ length: TEXT.length + 1 }, (_, i) => ctx.measureText(TEXT.slice(0, i)).width + i * SIZE * 0.1);
     this.letters.forEach((node) => node.remove());
     this.letters.clear();
     this.pulled = this.startOf(this.index);
@@ -145,6 +154,7 @@ export class Machine {
     this.pulled += (this.startOf(this.index) - this.pulled) * ease(20);
     this.power += ((now - this.lastKey < 1500 ? 1 : 0) - this.power) * ease(8);
     this.render(now);
+    this.sky?.draw(dt, this.power, calm.matches);
   };
 
   render(now) {
@@ -196,6 +206,6 @@ export class Machine {
       if (node.getAttribute("class") !== state) node.setAttribute("class", state);
     });
     this.caret.setAttribute("x", (this.startOf(this.index) - 4).toFixed(2));
-    this.caret.setAttribute("width", (this.startOf(this.index + 1) - this.startOf(this.index) + 6).toFixed(2));
+    this.caret.setAttribute("width", (this.startOf(this.index + 1) - this.startOf(this.index) + 8 - SIZE * 0.1).toFixed(2));
   }
 }

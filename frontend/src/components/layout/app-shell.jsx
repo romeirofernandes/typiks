@@ -267,8 +267,8 @@ export default function AppShell() {
   };
 
   return (
-    <BackgroundGrid>
-      <div className="min-h-svh text-foreground font-mono antialiased">
+    <BackgroundGrid corner="left">
+      <div className="min-h-svh text-foreground antialiased">
         <div className="h-svh w-full p-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]" style={{ height: visualViewportHeight }}>
           <div className="flex h-full w-full flex-col gap-3 lg:flex-row">
             <DesktopSidebar

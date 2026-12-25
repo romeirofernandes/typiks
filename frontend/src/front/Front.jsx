@@ -4,6 +4,7 @@ import { Logo } from "@/components/brand/logo";
 import { useAuth } from "@/hooks/useAuth";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { AuthPanel } from "./AuthPanel";
+import { GamesPlayed } from "./GamesPlayed";
 import { ThumbBoard } from "./ThumbBoard";
 import { Machine } from "./machine/machine";
 import { useAuthActions } from "./useAuthActions";
@@ -97,6 +98,7 @@ export default function Front() {
           <h1>Type faster than a stranger</h1>
           <p>Live 1v1 typing races. Start typing to run the belt.</p>
           {race}
+          <GamesPlayed />
           {actions.error ? <p role="alert" className="front-error">{actions.error}</p> : null}
           <input
             ref={inputRef}

@@ -1,7 +1,7 @@
 // Shader pieces for <ShaderBackground />. Stops run from the page background (stop 0) to the
 // strongest ink, so each piece sits flush on the surface it's drawn over.
 
-const ASCII_STOPS = ["#0D0D0D", "#1E2016", "#4A5520", "#9DB03C", "#D9E96E"];
+const ASCII_STOPS = ["#08070B", "#1A1430", "#3A2A7A", "#6E45E6", "#A98BFF"];
 const ASCII_RAMP = " .:-=+*#%@";
 
 // Text painted big on a hidden 2D layer, then re-drawn as ASCII cells with an ordered dither between
@@ -31,7 +31,7 @@ const f1 = (n) => n.toFixed(1);
 export function asciiTextPiece(
   { text, cell = 10, fit = 0.86, align = "center", haze = 0.42, weight = 700 } = {}
 ) {
-  const font = (px) => `${weight} ${px}px "Chakra Petch", ui-sans-serif, sans-serif`;
+  const font = (px) => `${weight} ${px}px "Rubik Variable", ui-sans-serif, sans-serif`;
   return {
     glsl: ASCII_GLSL.replace("CELL_W", f1(cell))
       .replace("CELL_H", f1(Math.round(cell * 1.4)))

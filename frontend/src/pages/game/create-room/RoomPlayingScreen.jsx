@@ -18,14 +18,14 @@ function PlayerScoreCards({
     <div className="grid grid-cols-2 gap-4">
       <Card className="border-primary/30 bg-primary/5">
         <CardHeader className="pb-2">
-          <CardTitle className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">
+          <CardTitle className="flex items-center gap-2 tabular-nums text-xs uppercase tracking-[0.1em] text-muted-foreground">
             <UserAvatar username={userInfo.username} size="sm" />
             <span className="min-w-0 wrap-anywhere">{userInfo.username} (You)</span>
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="font-sans text-3xl font-bold text-brand">{myProgress.score}</div>
-          <div className="font-mono text-xs text-muted-foreground">
+          <div className="tabular-nums text-xs text-muted-foreground">
             Word {(switcherTurn ? myTeamTurnState?.currentWordIndex ?? 0 : myProgress.currentWordIndex) + 1} / {wordCount}
           </div>
         </CardContent>
@@ -33,14 +33,14 @@ function PlayerScoreCards({
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">
+          <CardTitle className="flex items-center gap-2 tabular-nums text-xs uppercase tracking-[0.1em] text-muted-foreground">
             <UserAvatar username={rivalProgress.username} size="sm" />
             <span className="min-w-0 wrap-anywhere">{rivalProgress.username}</span>
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="font-sans text-3xl font-bold">{rivalProgress.score}</div>
-          <div className="font-mono text-xs text-muted-foreground">
+          <div className="tabular-nums text-xs text-muted-foreground">
             Word {rivalProgress.currentWordIndex + 1} / {wordCount}
           </div>
         </CardContent>
@@ -54,7 +54,7 @@ function SwitcherTurnBadge({ switcherTurn, activeTeammate, nextTeammateLabel }) 
 
   return (
     <div className="mt-2 flex items-center justify-between">
-      <span className={`inline-flex items-center rounded-full px-2 py-1 text-[11px] font-mono uppercase tracking-[0.08em] ${
+      <span className={`inline-flex items-center rounded-full px-2 py-1 text-[11px] tabular-nums uppercase tracking-[0.08em] ${
         isMyTurn
           ? "bg-primary/15 text-brand"
           : "bg-muted text-muted-foreground"
@@ -83,7 +83,7 @@ function TypingStatus({ liveSwitcherInput, isAutoAdvanceEnabled, activeSubmitLab
       onClick={() => inputRef.current?.focus()}
       className="cursor-text rounded-md border border-border/50 bg-muted/30 p-4 text-center"
     >
-      <p className="font-mono text-sm text-muted-foreground">
+      <p className="tabular-nums text-sm text-muted-foreground">
         {liveSwitcherInput.length > 0 ? (
           <span>
             Typing: <span className="text-foreground">{liveSwitcherInput}</span>
@@ -121,7 +121,7 @@ function TypingCard({
       <CardHeader className="pb-4">
         <div className="flex items-center justify-between">
           <CardTitle className="font-sans">In Match</CardTitle>
-          <div className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 font-mono text-lg font-bold tabular-nums text-brand">
+          <div className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-lg font-bold tabular-nums text-brand">
             <Clock01Icon className="h-4 w-4" />
             {timeLeft}s
           </div>
@@ -136,7 +136,7 @@ function TypingCard({
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="text-center">
-          <p className="mb-2 font-mono text-xs uppercase tracking-[0.15em] text-muted-foreground">
+          <p className="mb-2 tabular-nums text-xs uppercase tracking-[0.15em] text-muted-foreground">
             Type This Word
           </p>
           <WordDisplay word={currentWord} input={liveSwitcherInput} />
@@ -200,10 +200,10 @@ function MatchProgressBar({ label, value, wordCount, tone }) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <span className="font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">
+        <span className="tabular-nums text-xs uppercase tracking-[0.1em] text-muted-foreground">
           {label}
         </span>
-        <span className={`font-mono text-xs ${classes.text}`}>
+        <span className={`tabular-nums text-xs ${classes.text}`}>
           {Math.round(ratio * 100)}%
         </span>
       </div>

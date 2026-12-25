@@ -1,7 +1,6 @@
 import { cn } from "@/lib/utils";
 
-// Top three get a numbered chip: lime fill, ink fill, outline. Reads in both
-// themes, unlike three shades of green trophy.
+// Top three get a numbered chip: violet fill, bone fill, outline.
 const RANK_CHIP = {
   1: "bg-primary text-primary-foreground border-primary",
   2: "bg-foreground text-background border-foreground",
