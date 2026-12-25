@@ -1,5 +1,8 @@
 // Light written in letters. One shader over the whole page, drawn by the loop of whatever sits on top of it.
 // On the landing it comes off the belt; inside, off the bottom of the page; in a race, from both sides.
+import { ACCENTS } from "@/lib/accents";
+import { getPreferences } from "@/lib/player-preferences";
+
 const RAMP = " .-+=xoeasXS08"; // darkest to brightest
 const CELL = [10, 18];
 
@@ -12,6 +15,7 @@ uniform vec2 size, cell;   // of the page and of one letter, in pixels
 uniform vec3 belt;         // where the machine stands (x, y) and its scale, in page heights
 uniform float time, power, pixel;
 uniform float split;       // where the two lights meet, from the left edge (0) to the right (1)
+uniform vec3 deep, mid, high; // your colour, from its shadow to its brightest
 uniform sampler2D letters;
 out vec4 color;
 
@@ -23,9 +27,9 @@ float noise(vec2 p) {
 }
 float cloud(vec2 p) { return noise(p) * .55 + noise(p * 2.1 + 7.) * .28 + noise(p * 4.3 + 3.) * .17; }
 vec3 tint(float l) {
-  vec3 c = mix(vec3(.031, .029, .040), vec3(.13, .075, .32), smoothstep(0., .32, l));
-  c = mix(c, vec3(.43, .27, .90), smoothstep(.22, .72, l));
-  return mix(c, vec3(.73, .62, 1.), smoothstep(.68, 1.08, l));
+  vec3 c = mix(vec3(.031, .029, .040), deep, smoothstep(0., .32, l));
+  c = mix(c, mid, smoothstep(.22, .72, l));
+  return mix(c, high, smoothstep(.68, 1.08, l));
 }
 float glyph(float k, vec2 at, vec2 f) {
   float count = float(${RAMP.length});
@@ -114,7 +118,7 @@ export class Sky {
     this.canvas = canvas;
     this.gl = gl;
     gl.useProgram(program);
-    this.at = Object.fromEntries(["size", "cell", "belt", "time", "power", "pixel", "split"].map((name) => [name, gl.getUniformLocation(program, name)]));
+    this.at = Object.fromEntries(["size", "cell", "belt", "time", "power", "pixel", "split", "deep", "mid", "high"].map((name) => [name, gl.getUniformLocation(program, name)]));
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     for (const [key, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, key, value);
     this.clock = 20;
@@ -125,10 +129,10 @@ export class Sky {
    * `x`, `y` and `s` are where the machine stands, in css pixels.
    * The push look has no machine: `y` is the middle of the words and `s` the top of the thumb keyboard.
    */
-  resize(width, height, { x, y, s } = { x: 0, y: 0, s: 0 }) {
+  resize(width, height, { x, y, s } = { x: 0, y: 0, s: 0 }, sharpness = window.devicePixelRatio || 1) {
     const { canvas, gl, at } = this;
     // sharp on a laptop, and never more pixels than one can fill every frame
-    const ratio = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(6e6 / (width * height)));
+    const ratio = Math.min(2, sharpness, Math.sqrt(6e6 / (width * height)));
     const cell = CELL.map((v) => Math.round(v * ratio));
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
@@ -146,6 +150,7 @@ export class Sky {
 
   /** Runs faster and brighter with `power`. `still` leaves one quiet frame up. */
   draw(dt, power, still) {
+    this.wear(getPreferences().accent);
     if (still && !this.stale) return;
     if (!still) {
       this.power += (power - this.power) * Math.min(1, dt * 4);
@@ -158,6 +163,14 @@ export class Sky {
     this.gl.uniform1f(this.at.time, this.clock);
     this.gl.uniform1f(this.at.power, this.power);
     this.gl.drawArrays(this.gl.TRIANGLES, 0, 3);
+  }
+
+  wear(accent) {
+    if (accent === this.accent) return;
+    this.accent = accent;
+    const { gl, at } = this;
+    ["deep", "mid", "high"].forEach((name, i) => gl.uniform3f(at[name], ...ACCENTS[accent].sky[i]));
+    this.stale = true;
   }
 
   /** Where the two lights meet, 0 to 1. Only the push look has two. */

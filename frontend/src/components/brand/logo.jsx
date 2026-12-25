@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-// The lit key off the landing's belt, seen from above: a dark violet side all the way round, the bright face on top,
+// The lit key off the landing's belt, seen from above: a dark side all the way round, the bright face on top,
 // sitting a little high because you look at it from the front.
 export function LogoMark({ className, title }) {
   return (
@@ -11,8 +11,8 @@ export function LogoMark({ className, title }) {
       aria-hidden={title ? undefined : true}
       aria-label={title}
     >
-      <rect x="1" y="1" width="22" height="22" rx="5.5" fill="#5f45ad" />
-      <rect x="4.25" y="2.75" width="15.5" height="14.5" rx="3.75" fill="#b39aff" />
+      <rect x="1" y="1" width="22" height="22" rx="5.5" fill="color-mix(in oklab, var(--primary) 58%, black)" />
+      <rect x="4.25" y="2.75" width="15.5" height="14.5" rx="3.75" fill="color-mix(in oklab, var(--primary) 88%, white)" />
     </svg>
   );
 }
