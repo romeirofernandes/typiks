@@ -5,9 +5,7 @@ import ProtectedRoute from "@/components/layout/ProtectedRoute";
 import { Toaster } from "@/components/ui/sonner";
 
 const AppShell = lazy(() => import("./components/layout/app-shell"));
-const NewLanding = lazy(() => import("./pages/NewLanding"));
-const SignUp = lazy(() => import("./pages/auth/SignUp"));
-const SignIn = lazy(() => import("./pages/auth/SignIn"));
+const Shove = lazy(() => import("./shove/Shove"));
 const ForgotPassword = lazy(() => import("./pages/auth/ForgotPassword"));
 const Dashboard = lazy(() => import("./pages/social/Dashboard"));
 const Leaderboard = lazy(() => import("./pages/social/Leaderboard"));
@@ -21,10 +19,6 @@ const Friends = lazy(() => import("./pages/social/Friends"));
 const CreateRoom = lazy(() => import("./pages/game/CreateRoom"));
 const TheGlobe = lazy(() => import("./pages/social/TheGlobe"));
 const JoinLink = lazy(() => import("./pages/JoinLink"));
-// Dev-only worst-case data toggle; the branch (and chunk) is dropped in prod.
-const DataFixtureToggle = import.meta.env.DEV
-  ? lazy(() => import("./components/dev/data-fixture-toggle"))
-  : null;
 
 export default function App() {
   return (
@@ -38,10 +32,13 @@ export default function App() {
           }
         >
           <Routes>
-            <Route path="/" element={<NewLanding />} />
+            {/* one element for all three, so the scene carries over between them */}
+            <Route element={<Shove />}>
+              <Route path="/" element={null} />
+              <Route path="/signup" element={null} />
+              <Route path="/signin" element={null} />
+            </Route>
             <Route path="/join/:code" element={<JoinLink />} />
-            <Route path="/signup" element={<SignUp />} />
-            <Route path="/signin" element={<SignIn />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route
               element={
@@ -64,7 +61,6 @@ export default function App() {
             </Route>
           </Routes>
           <Toaster />
-          {DataFixtureToggle ? <DataFixtureToggle /> : null}
         </Suspense>
       </BrowserRouter>
     </AuthProvider>

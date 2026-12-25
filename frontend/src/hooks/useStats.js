@@ -29,11 +29,3 @@ export function useStats({ enabled = true } = {}) {
     refetch: query.refetch,
   };
 }
-/** Public platform totals (races played, players) for the landing page. */
-export function usePlatformStats() {
-  return useQuery({
-    queryKey: ["platform-stats"],
-    queryFn: () => apiFetch("/api/stats").then((res) => res.data),
-    staleTime: 5 * 60 * 1000,
-  });
-}
