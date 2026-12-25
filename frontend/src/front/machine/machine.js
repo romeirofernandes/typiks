@@ -4,8 +4,8 @@ import { X, flat } from "./iso";
 // Goes round and round. Letters and spaces only, so the thumb keyboard can type it too.
 const TEXT = "type here and every letter comes out as a key keep going and fill the belt then go race someone who thinks they are fast ";
 const ALREADY_OUT = "fast fingers on typiks"; // so the belt is never bare
-const SIZE = 66; // of the words
-const FIRST = HOUSE + 26; // where the letter you type next waits
+const SIZE = 70; // of the words
+const FIRST = HOUSE + 74; // where the letter you type next waits, clear of the arch in front of it
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 const letterAt = (i) => TEXT[i % TEXT.length];
 const along = (x) => `translate(${(x * X[0]).toFixed(2)} ${(x * X[1]).toFixed(2)})`;
@@ -13,11 +13,11 @@ const along = (x) => `translate(${(x * X[0]).toFixed(2)} ${(x * X[1]).toFixed(2)
 /** Where the machine stands and how big it is. */
 function layoutFor(w, h, view, thumbs) {
   const tall = w < 900 && w / h < 1.3; // the same line front.css draws
-  // the belt climbs to the left, so it has to stand low enough there to pass under the logo
-  const under = (s, x, y) => ({ s, x, y: Math.max(y, 64 + (x * X[1]) / X[0] + 68 * s) });
-  if (view !== "landing") return tall ? under(0.5, w * 0.5, 0) : under(Math.min(1.5, w / 1300, h / 760), w * 0.33, h * 0.46);
-  if (tall) return { s: Math.min(1.1, w / 620), x: w * 0.4, y: thumbs ? h / 2 + 5 : h * 0.55 };
-  return under(Math.min(2, w / 1180, h / 720), w * 0.44, h * 0.43);
+  // the belt climbs to the right, so it has to stand low enough there to pass under the header
+  const under = (s, x, y) => ({ s, x, y: Math.max(y, 64 - ((w - x) * X[1]) / X[0] + 72 * s) });
+  if (view !== "landing") return tall ? under(0.42, w * 0.5, 0) : { s: Math.min(1.5, w / 1300, h / 760), x: w * 0.31, y: h * 0.52 };
+  if (tall) return { s: Math.min(1.1, w / 640), x: w * 0.46, y: thumbs ? h / 2 + 32 : h * 0.6 };
+  return under(Math.min(2, w / 1180, h / 720), w * 0.5, h * 0.62);
 }
 
 /**
@@ -25,8 +25,10 @@ function layoutFor(w, h, view, thumbs) {
  * pulls left, and that letter comes out of the other side as a key.
  */
 export class Machine {
-  constructor(svg) {
+  /** `onKey(x, y)` hears about every letter, with where on the page the machine is, from 0 to 1 */
+  constructor(svg, onKey) {
     this.svg = svg;
+    this.onKey = onKey;
     this.index = 0;
     this.keys = [];
     this.length = 0; // of everything that has come out
@@ -37,10 +39,10 @@ export class Machine {
 
     this.scene = make("g", {}, svg);
     this.beltLayer = make("g", {}, this.scene);
-    this.keyLayer = make("g", {}, this.scene);
     this.words = make("g", { class: "words", "font-size": SIZE }, make("g", { transform: flat(0, SIZE * 0.34, DECK) }, this.scene));
     this.caret = make("rect", { class: "caret", y: -SIZE * 0.84, height: SIZE, rx: 9 }, this.words);
     Object.assign(this, drawHouse(make("g", {}, this.scene)));
+    this.keyLayer = make("g", { "clip-path": "url(#front-sight)" }, this.scene);
     this.letters = new Map();
     [...ALREADY_OUT].forEach((char) => this.make(char));
     this.out = this.length;
@@ -69,6 +71,7 @@ export class Machine {
     const { clientWidth: w, clientHeight: h } = this.svg;
     if (!w || !h || !this.view) return;
     const { s, x, y } = layoutFor(w, h, this.view, this.thumbs);
+    this.spot = [x / w, (y - 60 * s) / h];
     this.scene.setAttribute("transform", `translate(${x} ${y}) scale(${s})`);
     this.from = -x / s / X[0] - 110;
     this.to = (w - x) / s / X[0] + 110;
@@ -116,6 +119,7 @@ export class Machine {
     this.make(char);
     this.lastKey = now;
     this.times.push(now);
+    if (this.spot) this.onKey?.(...this.spot);
     if (this.times.length > 26) this.times.shift();
   }
 
@@ -123,7 +127,7 @@ export class Machine {
     const width = char === " " ? SPACE_KEY : KEY;
     this.length += width + GAP;
     const node = drawKey(char, width);
-    this.keyLayer.append(node);
+    this.keyLayer.prepend(node); // the newest is furthest away, so it goes behind
     this.keys.push({ node, width, end: this.length });
     // wide enough for any screen, then the oldest go
     if (this.keys.length > 44) this.keys.shift().node.remove();
@@ -151,7 +155,7 @@ export class Machine {
     const moved = `${this.out.toFixed(1)}/${this.pulled.toFixed(1)}`;
     if (moved !== this.shown) {
       this.shown = moved;
-      for (const { node, width, end } of this.keys) node.setAttribute("transform", along(-HOUSE - 34 - (this.out - end) - width));
+      for (const { node, width, end } of this.keys) node.setAttribute("transform", along(-HOUSE - 20 - (this.out - end) - width));
       this.slats[0].setAttribute("transform", along(-(this.out % SLAT)));
       this.slats[1].setAttribute("transform", along(-(this.pulled % SLAT)));
       this.words.setAttribute("transform", `translate(${(FIRST - this.pulled).toFixed(2)})`);

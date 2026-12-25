@@ -1,6 +1,6 @@
-// The camera: a parallel view from above, turned a little so the belt runs across the page.
+// The camera: a parallel view from above, turned so the belt climbs from bottom left to top right.
 // x runs along the belt to the right, y across it toward you, z up.
-const TURN = (27 * Math.PI) / 180;
+const TURN = (-27 * Math.PI) / 180;
 const LIFT = (46 * Math.PI) / 180;
 export const X = [Math.cos(TURN), Math.sin(TURN) * Math.sin(LIFT)];
 export const Y = [-Math.sin(TURN), Math.cos(TURN) * Math.sin(LIFT)];
@@ -43,7 +43,7 @@ export function block({ x, y, w, d, r, z0, z1, taper = 0 }) {
     const [nx, ny] = [(b[1] - a[1]) / length, (a[0] - b[0]) / length];
     if (!faces(nx, ny, 0)) return;
     // 0 faces along the belt, 3 faces you
-    const shade = Math.min(3, Math.max(0, Math.round(((Math.atan2(ny, nx) * 180) / Math.PI / 90) * 3)));
+    const shade = Math.min(3, Math.max(0, Math.round(((Math.atan2(ny, Math.abs(nx)) * 180) / Math.PI / 90) * 3)));
     sides[shade] += face([[...a, z0], [...b, z0], [...high[j], z1], [...high[i], z1]]);
     if (!seen.length) seen.push(i);
     seen.push(j);
