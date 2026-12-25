@@ -12,8 +12,8 @@ import { StatusIcon } from "./status-icon";
  * colour, not the gray card fill, with the border doing the separation.
  */
 export const TOAST_SURFACE = "border border-border-strong bg-background text-foreground";
-/** One line: a 36px pill. A description makes it a small card instead. */
-export const toastShape = (toast) => (toast.description ? "rounded-2xl" : "rounded-full");
+/** The same corners as every other control. */
+export const toastShape = () => "rounded-2xl";
 
 // Rich colors tint the whole surface in the status colour. Mixed into the
 // page colour, not layered on it, so the surface stays opaque over the back
@@ -117,7 +117,7 @@ export function ToastBody({
         type="button"
         onClick={press(kind)}
         className={cn(
-          "relative before:absolute before:-inset-2 before:hidden pointer-coarse:before:block active:scale-[.97] inline-flex h-7 items-center rounded-full px-3 text-[13px] font-medium whitespace-nowrap transition-[color,background-color,scale] focus-visible:outline-2 focus-visible:outline-offset-1",
+          "relative before:absolute before:-inset-2 before:hidden pointer-coarse:before:block active:scale-[.97] inline-flex h-8 items-center gap-2 rounded-sm px-3 text-[13px] font-medium whitespace-nowrap transition-[color,background-color,scale] focus-visible:outline-2 focus-visible:outline-offset-1",
           kind === "action"
             ? "bg-primary/10 text-primary hover:bg-primary/15 focus-visible:outline-primary"
             : "text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground focus-visible:outline-foreground/30",
@@ -206,7 +206,7 @@ export function ToastBody({
     <div
       className={cn(
         surface,
-        "flex h-9 items-center gap-2 rounded-full",
+        "flex h-12 items-center gap-2 rounded-2xl",
         hasIcon ? "pl-2.5" : "pl-3.5",
         trailing ? "pr-1" : "pr-3.5",
         classNames.surface,

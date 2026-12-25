@@ -1,6 +1,7 @@
 import { Suspense, useEffect } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import { toast } from "@/components/motion/animated-toast-stack/toast-store";
+import { Key } from "@/components/ui/key";
 import { useFriendActions, useWaiting } from "@/hooks/useFriends";
 import { useMe } from "@/hooks/useMe";
 import { useWarmUp } from "@/hooks/useWarmUp";
@@ -18,7 +19,7 @@ function useInvites() {
     toast(`${username} wants to race you`, {
       id: `invite-${code}`,
       duration: INVITE_MS,
-      action: { label: "Join", onClick: () => answerInvite(id, true, () => navigate(`/room/${code}`)) },
+      action: { label: <>Join <Key k="0" /></>, onClick: () => answerInvite(id, true, () => navigate(`/room/${code}`)) },
     });
   }), [answerInvite, navigate]);
 }
