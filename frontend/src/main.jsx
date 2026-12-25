@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { LazyMotion, MotionConfig } from 'framer-motion'
+import { LazyMotion, MotionConfig } from 'motion/react'
 import './index.css'
 import App from './App.jsx'
 import { UI_TRANSITION } from './lib/ease.js'
@@ -18,6 +18,15 @@ const queryClient = new QueryClient({
       refetchOnWindowFocus: true,
     },
   },
+})
+
+// After a deploy, a page that was already open asks for files that are gone. Load the new version, but never in a loop.
+window.addEventListener('vite:preloadError', (event) => {
+  const last = Number(sessionStorage.getItem('typiks:reloaded')) || 0
+  if (Date.now() - last < 30_000) return
+  event.preventDefault()
+  sessionStorage.setItem('typiks:reloaded', String(Date.now()))
+  window.location.reload()
 })
 
 createRoot(document.getElementById('root')).render(

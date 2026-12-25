@@ -1,17 +1,18 @@
 import { cn } from "@/lib/utils";
 
-// typiks keycap mark (docs/brand, direction "Keycap"). Uses currentColor so it
-// follows the surrounding text colour in both themes.
+// The lit key off the landing's belt, seen from above: a dark violet side all the way round, the bright face on top,
+// sitting a little high because you look at it from the front.
 export function LogoMark({ className, title }) {
   return (
     <svg
-      viewBox="3 3 42 42"
+      viewBox="0 0 24 24"
       className={cn("size-6 shrink-0", className)}
       role={title ? "img" : undefined}
       aria-hidden={title ? undefined : true}
       aria-label={title}
     >
-      <path fill="currentColor" fillRule="evenodd" d="M12 3H36C40.97 3 45 7.03 45 12V36C45 40.97 40.97 45 36 45H12C7.03 45 3 40.97 3 36V12C3 7.03 7.03 3 12 3ZM15 8C12.24 8 10 10.24 10 13V28C10 30.76 12.24 33 15 33H33C35.76 33 38 30.76 38 28V13C38 10.24 35.76 8 33 8Z" />
+      <rect x="1" y="1" width="22" height="22" rx="5.5" fill="#5f45ad" />
+      <rect x="4.25" y="2.75" width="15.5" height="14.5" rx="3.75" fill="#b39aff" />
     </svg>
   );
 }

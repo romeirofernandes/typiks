@@ -1,112 +1,55 @@
-const PLAYER_PREFERENCES_STORAGE_KEY = "typiks:player-preferences";
+import { DEFAULT_LOOK, isLook } from "@/race/looks";
 
-const NEXT_WORD_CONDITIONS = {
-  manual: "manual",
-  auto: "auto",
-};
+const STORAGE_KEY = "typiks:player-preferences";
+const DEFAULTS = { raceLook: DEFAULT_LOOK, sound: true, volume: 1 };
 
-const SUBMIT_KEY_OPTIONS = [
-  { id: "enter", label: "Enter", key: "Enter" },
-  { id: "tab", label: "Tab", key: "Tab" },
-  { id: "comma", label: "Comma (,)", key: "," },
-  { id: "period", label: "Period (.)", key: "." },
-  { id: "slash", label: "Slash (/)", key: "/" },
-  { id: "semicolon", label: "Semicolon (;)", key: ";" },
-];
-
-const DEFAULT_PLAYER_PREFERENCES = {
-  country: "",
-  nextWordCondition: NEXT_WORD_CONDITIONS.auto,
-  submitKeyIds: ["enter", "tab"],
-};
-
-function normalizeTextValue(value, maxLength = 64) {
-  if (typeof value !== "string") return "";
-  return value.trim().slice(0, maxLength);
-}
-
-export function getSubmitKeyOptionById(id) {
-  return SUBMIT_KEY_OPTIONS.find((option) => option.id === id) || SUBMIT_KEY_OPTIONS[0];
-}
-
-function normalizeSubmitKeyIds(rawSubmitKeyIds, rawSingleSubmitKeyId) {
-  const source = Array.isArray(rawSubmitKeyIds)
-    ? rawSubmitKeyIds
-    : rawSingleSubmitKeyId
-    ? [rawSingleSubmitKeyId]
-    : DEFAULT_PLAYER_PREFERENCES.submitKeyIds;
-
-  const normalized = [];
-  const seen = new Set();
-
-  for (const candidate of source) {
-    const option = SUBMIT_KEY_OPTIONS.find((entry) => entry.id === candidate);
-    if (!option) continue;
-    if (seen.has(option.id)) continue;
-    seen.add(option.id);
-    normalized.push(option.id);
-    if (normalized.length === 2) break;
-  }
-
-  if (normalized.length === 0) {
-    normalized.push(DEFAULT_PLAYER_PREFERENCES.submitKeyIds[0]);
-  }
-
-  return normalized;
-}
-
-export function normalizePlayerPreferences(rawValue) {
-  const raw = rawValue && typeof rawValue === "object" ? rawValue : {};
-  const nextWordCondition =
-    raw.nextWordCondition === NEXT_WORD_CONDITIONS.auto
-      ? NEXT_WORD_CONDITIONS.auto
-      : NEXT_WORD_CONDITIONS.manual;
-
-  const submitKeyIds = normalizeSubmitKeyIds(raw.submitKeyIds, raw.submitKeyId);
-
+/** Whatever was stored, by whichever version of the site, made into something we can use. */
+function clean(stored) {
+  const { raceLook, sound, volume } = stored ?? {};
   return {
-    country: normalizeTextValue(raw.country),
-    nextWordCondition,
-    submitKeyIds,
-    // Keep legacy field for any untouched old consumers.
-    submitKeyId: submitKeyIds[0],
+    raceLook: isLook(raceLook) ? raceLook : DEFAULTS.raceLook,
+    sound: typeof sound === "boolean" ? sound : DEFAULTS.sound,
+    volume: volume >= 0 && volume <= 1 ? volume : DEFAULTS.volume,
   };
 }
 
-export function loadPlayerPreferences() {
-  if (typeof window === "undefined") {
-    return { ...DEFAULT_PLAYER_PREFERENCES };
-  }
+const listeners = new Set();
+let current = null;
 
-  try {
-    const stored = window.localStorage.getItem(PLAYER_PREFERENCES_STORAGE_KEY);
-    if (!stored) {
-      return { ...DEFAULT_PLAYER_PREFERENCES };
+/** What you chose on this device: { raceLook, sound, volume }. */
+export function getPreferences() {
+  if (!current) {
+    try {
+      current = clean(JSON.parse(localStorage.getItem(STORAGE_KEY)));
+    } catch {
+      current = DEFAULTS;
     }
+  }
+  return current;
+}
 
-    const parsed = JSON.parse(stored);
-    return normalizePlayerPreferences(parsed);
+export function setPreferences(change) {
+  current = clean({ ...getPreferences(), ...change });
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
   } catch {
-    return { ...DEFAULT_PLAYER_PREFERENCES };
+    // private windows can refuse; then it holds until the page is closed
   }
+  listeners.forEach((listener) => listener());
 }
 
-export function savePlayerPreferences(preferences) {
-  const normalized = normalizePlayerPreferences(preferences);
-
-  if (typeof window !== "undefined") {
-    window.localStorage.setItem(
-      PLAYER_PREFERENCES_STORAGE_KEY,
-      JSON.stringify(normalized)
-    );
-  }
-
-  return normalized;
+// another tab changed something
+function onStorage({ key }) {
+  if (key !== STORAGE_KEY && key !== null) return;
+  current = null;
+  listeners.forEach((listener) => listener());
 }
 
-export {
-  DEFAULT_PLAYER_PREFERENCES,
-  NEXT_WORD_CONDITIONS,
-  PLAYER_PREFERENCES_STORAGE_KEY,
-  SUBMIT_KEY_OPTIONS,
-};
+export function subscribeToPreferences(listener) {
+  if (!listeners.size) window.addEventListener("storage", onStorage);
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+    if (!listeners.size) window.removeEventListener("storage", onStorage);
+  };
+}

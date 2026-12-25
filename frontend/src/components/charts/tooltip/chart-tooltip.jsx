@@ -1,5 +1,5 @@
 import { createPortal } from "react-dom";
-import { m, useSpring } from "framer-motion";
+import { m, useSpring } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import { chartCssVars } from "../chart-context";
 import { useChart } from "../use-chart";

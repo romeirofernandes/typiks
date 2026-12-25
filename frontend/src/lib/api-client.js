@@ -7,9 +7,9 @@ export function getServerBaseUrl() {
  * Perform an (optionally authenticated) fetch against the Typiks game server.
  *
  * Usage:
- *   apiFetch("/api/users/leaderboard/top")                       // public
- *   apiFetch(idToken, "/api/users/leaderboard/top")              // raw token
- *   apiFetch(currentUser, "/api/users/me/friends")               // Firebase user
+ *   apiFetch("/api/leaderboard")                       // public
+ *   apiFetch(idToken, "/api/leaderboard")              // raw token
+ *   apiFetch(currentUser, "/api/friends")               // Firebase user
  *   apiFetch(currentUser, { path, method, body, headers })       // options bag
  *
  * Resolves a fresh Firebase ID token for `user` if a user object is passed.
@@ -68,13 +68,5 @@ export async function apiFetch(
     throw error;
   }
 
-  const payload = await response.json().catch(() => ({}));
-
-  // Dev-only `?data=worst|empty|one` fixtures; stripped from prod builds.
-  if (import.meta.env.DEV) {
-    const { applyDataFixture } = await import("./dev/data-fixtures.js");
-    return { data: applyDataFixture(path, options.method || "GET", payload) };
-  }
-
-  return { data: payload };
+  return { data: await response.json().catch(() => ({})) };
 }

@@ -3,27 +3,15 @@ import { useLocation, useNavigate } from "react-router-dom";
 import {
   browserPopupRedirectResolver,
   createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
   signInAnonymously,
   signInWithEmailAndPassword,
   signInWithPopup,
 } from "firebase/auth";
 import { auth, googleProvider } from "@/firebase";
+import { siteUrl } from "@/lib/links";
+import { authMessage } from "@/lib/auth-messages";
 import { useProvisionUser } from "@/lib/users-api";
-
-const MESSAGES = {
-  "auth/invalid-credential": "That email and password don’t match. Try again or reset your password.",
-  "auth/wrong-password": "That email and password don’t match. Try again or reset your password.",
-  "auth/user-not-found": "That email and password don’t match. Try again or reset your password.",
-  "auth/invalid-email": "That doesn’t look like an email address.",
-  "auth/email-already-in-use": "There’s already an account with this email. Sign in instead.",
-  "auth/weak-password": "Use at least 6 characters for your password.",
-  "auth/too-many-requests": "Too many tries. Wait a minute, then try again.",
-  "auth/network-request-failed": "Couldn’t reach the server. Check your connection and try again.",
-  "auth/popup-blocked": "Your browser blocked the Google window. Allow pop-ups and try again.",
-  "auth/operation-not-allowed": "This sign-in method isn’t switched on yet. Try another one.",
-};
-// Closing the Google window is a choice, not an error.
-const SILENT = new Set(["auth/popup-closed-by-user", "auth/cancelled-popup-request"]);
 
 /** Every way into the game. One pending action at a time, errors as inline copy. */
 export function useAuthActions() {
@@ -41,11 +29,15 @@ export function useAuthActions() {
     setError("");
     try {
       await action();
-      navigate(from || to);
+      if (to) navigate(from || to);
+      return true;
     } catch (cause) {
-      if (SILENT.has(cause?.code)) return;
-      console.error(`${name} failed:`, cause);
-      setError((cause?.status === 409 && "That username is taken. Try another.") || MESSAGES[cause?.code] || "Something went wrong on our side. Try again.");
+      const message = authMessage(cause);
+      if (message) {
+        console.error(`${name} failed:`, cause);
+        setError(message);
+      }
+      return false;
     } finally {
       setPending(null);
     }
@@ -56,7 +48,7 @@ export function useAuthActions() {
     error,
     clearError,
     signIn: ({ email, password }) =>
-      attempt("signin", () => signInWithEmailAndPassword(auth, email, password), "/dashboard"),
+      attempt("signin", () => signInWithEmailAndPassword(auth, email, password), "/play"),
     signUp: ({ email, password, username }) =>
       attempt(
         "signup",
@@ -68,27 +60,29 @@ export function useAuthActions() {
             current?.email === email.toLowerCase()
               ? current
               : (await createUserWithEmailAndPassword(auth, email, password)).user;
-          await provisionUser.mutateAsync({ user, body: { username } });
+          await provisionUser.mutateAsync({ user, username });
         },
-        "/dashboard"
+        "/play"
       ),
     google: () =>
       attempt(
         "google",
         async () => {
           const { user } = await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
-          const username = user.displayName || user.email.split("@")[0];
-          try {
-            await provisionUser.mutateAsync({ user, body: { username } });
-          } catch (cause) {
-            if (cause?.status !== 409) throw cause;
-            // Two people share a name: keep it, add digits. Renaming lives in the profile.
-            const digits = String(crypto.getRandomValues(new Uint16Array(1))[0] % 10000).padStart(4, "0");
-            await provisionUser.mutateAsync({ user, body: { username: `${username.slice(0, 19)}-${digits}` } });
-          }
+          // everyone sees a username, so it is made up and never the name on their Google account
+          await provisionUser.mutateAsync({ user });
         },
-        "/dashboard"
+        "/play"
       ),
+    /** Resolves to whether it went out. An address nobody uses is not told apart from one that is. */
+    forgot: ({ email }) =>
+      attempt("forgot", async () => {
+        try {
+          await sendPasswordResetEmail(auth, email, { url: `${siteUrl()}/signin` });
+        } catch (cause) {
+          if (cause?.code !== "auth/user-not-found") throw cause;
+        }
+      }),
     guest: () =>
       attempt(
         "guest",
@@ -96,7 +90,7 @@ export function useAuthActions() {
           const { user } = await signInAnonymously(auth);
           await provisionUser.mutateAsync({ user });
         },
-        "/start-game"
+        "/play"
       ),
   };
 }

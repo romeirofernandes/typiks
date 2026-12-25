@@ -1,4 +1,4 @@
-import { useMotionTemplate, useSpring } from "framer-motion";
+import { useMotionTemplate, useSpring } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 const SPRING_CONFIG = { stiffness: 180, damping: 28 };

@@ -2,7 +2,7 @@
 // shared `layoutId` element that framer-motion glides between items, instead
 // of measuring DOM rects by hand. Added `activeKey` so the pill rests on the
 // current route and only follows the pointer while hovering.
-import { m, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "motion/react";
 import { Children, isValidElement, useId, useRef, useState } from "react";
 import { SPRING_LAYOUT } from "@/lib/ease";
 import { cn } from "@/lib/utils";

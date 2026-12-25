@@ -164,7 +164,6 @@ export function useChartInteraction(
 
   const handleTouchStart = useCallback((event) => {
     if (event.touches.length === 1) {
-      event.preventDefault();
       const chartX = getChartX(event, 0);
       if (chartX === null) {
         return;
@@ -174,7 +173,6 @@ export function useChartInteraction(
         setTooltipData(tooltip);
       }
     } else if (event.touches.length === 2) {
-      event.preventDefault();
       setTooltipData(null);
       const x0 = getChartX(event, 0);
       const x1 = getChartX(event, 1);
@@ -195,7 +193,6 @@ export function useChartInteraction(
 
   const handleTouchMove = useCallback((event) => {
     if (event.touches.length === 1) {
-      event.preventDefault();
       const chartX = getChartX(event, 0);
       if (chartX === null) {
         return;
@@ -205,7 +202,6 @@ export function useChartInteraction(
         setTooltipData(tooltip);
       }
     } else if (event.touches.length === 2) {
-      event.preventDefault();
       const x0 = getChartX(event, 0);
       const x1 = getChartX(event, 1);
       if (x0 === null || x1 === null) {
@@ -246,7 +242,7 @@ export function useChartInteraction(
 
   const interactionStyle = {
     cursor: canInteract ? "crosshair" : "default",
-    touchAction: "none",
+    touchAction: "pan-y",
   };
 
   return {

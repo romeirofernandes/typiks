@@ -1,0 +1,26 @@
+/* The race's own buttons, also used by the pages on either side of it. */
+.race-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.7rem; min-height: 50px; padding: 0 1.5rem;
+  border-radius: 12px; background: #f4f3ee; color: #08070b; font-weight: 500; white-space: nowrap;
+  transition: background-color 150ms ease, scale 150ms var(--ease-out);
+}
+.race-btn:active { scale: 0.97; }
+.race-btn:focus-visible { outline: 2px solid #a98bff; outline-offset: 3px; }
+.race-btn[data-quiet] { background: rgb(244 243 238 / 0.12); color: #f4f3ee; }
+.race-btn[data-wanted] { background: #ffab5e; color: #08070b; }
+.race-btn:disabled { opacity: 0.7; }
+.race-quiet { min-height: 44px; margin-top: 0.75rem; padding: 0 1rem; border-radius: 10px; color: rgb(244 243 238 / 0.72); font-weight: 500; transition: color 150ms ease; }
+.race-quiet:focus-visible { outline: 2px solid #a98bff; }
+.race-btn kbd { padding: 0.1rem 0.45rem; border-radius: 6px; background: rgb(8 7 11 / 0.1); font: inherit; font-size: 0.85rem; }
+@media (hover: hover) {
+  .race-btn:not([data-quiet], [data-wanted], :disabled):hover { background: white; }
+  .race-btn[data-quiet]:not(:disabled):hover { background: rgb(244 243 238 / 0.2); }
+  .race-quiet:hover { color: #f4f3ee; }
+}
+@media (pointer: coarse) { .race-btn kbd { display: none; } }
+.race-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+
+/* instead of a race: waiting for someone, or something that stops it */
+.race-message { position: fixed; inset: 0; z-index: 40; display: grid; place-content: center; justify-items: center; gap: 1.25rem; padding: 1.5rem; text-align: center; background: var(--background); }
+.race-message h1 { font-size: clamp(1.5rem, 0.75rem + 2.1vw, 2.25rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; text-wrap: balance; }
+.race-message p { max-width: 30rem; color: rgb(244 243 238 / 0.8); text-wrap: pretty; }

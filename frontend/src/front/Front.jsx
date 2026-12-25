@@ -4,17 +4,18 @@ import { Logo } from "@/components/brand/logo";
 import { useAuth } from "@/hooks/useAuth";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { AuthPanel } from "./AuthPanel";
+import { ForgotPanel } from "./ForgotPanel";
 import { GamesPlayed } from "./GamesPlayed";
-import { ThumbBoard } from "./ThumbBoard";
-import { codeOf, keyDown, keyUp, loadKeySounds, restKeySounds } from "./keySounds";
+import { ThumbBoard } from "@/race/ThumbBoard";
+import { codeOf, keyDown, keyUp, loadKeySounds } from "@/sound/keys";
 import { Machine } from "./machine/machine";
 import { useAuthActions } from "./useAuthActions";
 import "./front.css";
 
-const VIEWS = { "/signin": "signin", "/signup": "signup" };
+const VIEWS = { "/signin": "signin", "/signup": "signup", "/forgot-password": "forgot" };
 const THUMBS = "(pointer: coarse) and (max-width: 899px) and (min-height: 540px)";
 
-/** The front door: landing, sign in and sign up share one machine, so moving between them never reloads it. */
+/** The front door: landing, sign in, sign up and a lost password share one machine, so moving between them never reloads it. */
 export default function Front() {
   const { pathname } = useLocation();
   const view = VIEWS[pathname] ?? "landing";
@@ -50,7 +51,7 @@ export default function Front() {
   useEffect(() => {
     if (!landing) return undefined;
     const onKeyDown = (event) => {
-      if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+      if (event.metaKey || event.ctrlKey || event.altKey || event.repeat || event.isComposing) return;
       if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select")) return;
       if (event.key === " ") {
         // someone tabbing through the page still gets to press a focused button with space
@@ -77,7 +78,6 @@ export default function Front() {
     return () => {
       window.removeEventListener("keydown", onDown);
       window.removeEventListener("keyup", onUp);
-      restKeySounds();
     };
   }, [landing]);
 
@@ -88,7 +88,7 @@ export default function Front() {
   };
 
   const race = signedIn ? (
-    <Link className="front-btn front-btn-main" to="/start-game">Race a person</Link>
+    <Link className="front-btn front-btn-main" to="/play">Race a person</Link>
   ) : (
     <button type="button" className="front-btn front-btn-main" onClick={actions.guest} disabled={Boolean(actions.pending)}>
       {actions.pending === "guest" ? "Finding someone" : "Race a person"}
@@ -108,8 +108,8 @@ export default function Front() {
 
       <header className="front-top">
         <Link to="/" aria-label="typiks home"><Logo markClassName="size-5" /></Link>
-        <Link to={landing ? (signedIn ? "/dashboard" : "/signin") : "/"}>
-          {landing ? (signedIn ? "Dashboard" : "Sign in") : "Back"}
+        <Link to={landing ? (signedIn ? "/play" : "/signin") : "/"}>
+          {landing ? (signedIn ? "Play" : "Sign in") : "Back"}
         </Link>
       </header>
 
@@ -140,7 +140,7 @@ export default function Front() {
         </main>
       ) : (
         <main className="front-side" onInput={onFormInput} onFocus={(event) => event.target.name && machineRef.current?.feed(" ")}>
-          <AuthPanel key={view} mode={view} actions={actions} username={username} onUsername={setUsername} />
+          {view === "forgot" ? <ForgotPanel actions={actions} /> : <AuthPanel key={view} mode={view} actions={actions} username={username} onUsername={setUsername} />}
         </main>
       )}
       {landing && thumbs ? <ThumbBoard onPress={press} hint={waiting} /> : null}

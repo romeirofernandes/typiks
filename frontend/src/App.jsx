@@ -1,68 +1,71 @@
 import { Suspense, lazy } from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { usePreferences } from "@/hooks/usePreferences";
+import { SoundProvider } from "@/lib/sound";
 import { AuthProvider } from "@/context/AuthContext";
-import ProtectedRoute from "@/components/layout/ProtectedRoute";
-import { Toaster } from "@/components/ui/sonner";
+import { pages } from "@/pages/pages";
 
-const AppShell = lazy(() => import("./components/layout/app-shell"));
+// toasts wait in their store until this is here, so the first page needn't
+const Toaster = lazy(() => import("@/components/motion/animated-toast-stack").then((mod) => ({ default: mod.Toaster })));
 const Front = lazy(() => import("./front/Front"));
-const ForgotPassword = lazy(() => import("./pages/auth/ForgotPassword"));
-const Dashboard = lazy(() => import("./pages/social/Dashboard"));
-const Leaderboard = lazy(() => import("./pages/social/Leaderboard"));
-const WaitingRoom = lazy(() => import("./pages/game/WaitingRoom"));
-const Game = lazy(() => import("./pages/game/Game"));
-const Profile = lazy(() => import("./pages/social/Profile"));
-const StartGame = lazy(() => import("./pages/game/StartGame"));
-const BotMode = lazy(() => import("./pages/game/BotMode"));
-const FreePlay = lazy(() => import("./pages/game/FreePlay"));
-const Friends = lazy(() => import("./pages/social/Friends"));
-const CreateRoom = lazy(() => import("./pages/game/CreateRoom"));
-const TheGlobe = lazy(() => import("./pages/social/TheGlobe"));
-const JoinLink = lazy(() => import("./pages/JoinLink"));
+const JoinLink = lazy(() => import("./pages/room/JoinPage"));
+const SignedIn = lazy(() => import("./components/layout/signed-in"));
+const AppShell = lazy(() => import("./components/layout/app-shell"));
+const PlayPage = lazy(pages.play);
+const LiveRacePage = lazy(() => import("./pages/play/LiveRacePage"));
+const SoloRacePage = lazy(() => import("./pages/play/SoloRacePage"));
+const PracticePage = lazy(() => import("./pages/play/SoloRacePage").then(({ PracticePage: Page }) => ({ default: Page })));
+const ChallengePage = lazy(() => import("./pages/play/ChallengePage"));
+const DailyPage = lazy(pages.daily);
+const DailyRacePage = lazy(pages.dailyRace);
+const Friends = lazy(pages.friends);
+const RoomPage = lazy(pages.room);
+const Leaderboard = lazy(pages.leaderboard);
+const Profile = lazy(pages.profile);
+
+/** Pages that are gone, for bookmarks and old links. */
+const MOVED = ["/dashboard", "/start-game", "/bot-mode", "/freeplay", "/the-globe", "/game", "/game/waiting", "/create-room"];
 
 export default function App() {
+  const { sound, volume } = usePreferences();
   return (
+    <SoundProvider enabled={sound} volume={volume}>
     <AuthProvider>
       <BrowserRouter>
-        <Suspense
-          fallback={
-            <div className="flex min-h-dvh items-center justify-center bg-background text-muted-foreground">
-              Loading…
-            </div>
-          }
-        >
+        <Suspense fallback={null}>
           <Routes>
-            {/* one element for all three, so the machine carries over between them */}
+            {/* one element for all four, so the machine carries over between them */}
             <Route element={<Front />}>
               <Route path="/" element={null} />
               <Route path="/signup" element={null} />
               <Route path="/signin" element={null} />
+              <Route path="/forgot-password" element={null} />
             </Route>
+            <Route path="/c/:runId" element={<ChallengePage />} />
             <Route path="/join/:code" element={<JoinLink />} />
-            <Route path="/forgot-password" element={<ForgotPassword />} />
-            <Route
-              element={
-                <ProtectedRoute>
-                  <AppShell />
-                </ProtectedRoute>
-              }
-            >
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/leaderboard" element={<Leaderboard />} />
-              <Route path="/profile" element={<Profile />} />
-              <Route path="/start-game" element={<StartGame />} />
-              <Route path="/bot-mode" element={<BotMode />} />
-              <Route path="/freeplay" element={<FreePlay />} />
-              <Route path="/friends" element={<Friends />} />
-              <Route path="/the-globe" element={<TheGlobe />} />
-              <Route path="/create-room" element={<CreateRoom />} />
-              <Route path="/game/waiting" element={<WaitingRoom />} />
-              <Route path="/game" element={<Game />} />
+            <Route element={<SignedIn />}>
+              <Route path="/race/solo" element={<SoloRacePage />} />
+              <Route path="/race/daily" element={<DailyRacePage />} />
+              <Route path="/race/:gameId" element={<LiveRacePage />} />
+              <Route path="/practice" element={<PracticePage />} />
+              <Route element={<AppShell />}>
+                <Route path="/play" element={<PlayPage />} />
+                <Route path="/daily" element={<DailyPage />} />
+                <Route path="/friends" element={<Friends />} />
+                <Route path="/room/:code" element={<RoomPage />} />
+                <Route path="/leaderboard" element={<Leaderboard />} />
+                <Route path="/profile" element={<Profile />} />
+              </Route>
             </Route>
+            {MOVED.map((path) => <Route key={path} path={path} element={<Navigate to="/play" replace />} />)}
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-          <Toaster />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Toaster offset={{ bottom: "var(--toast-lift)" }} mobileOffset={{ bottom: "var(--toast-lift)" }} />
         </Suspense>
       </BrowserRouter>
     </AuthProvider>
+    </SoundProvider>
   );
 }

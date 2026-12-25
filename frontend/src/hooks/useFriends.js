@@ -1,317 +1,79 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
+import { toast } from "@/components/motion/animated-toast-stack/toast-store";
+import { useAuth } from "@/hooks/useAuth";
+import { useDevice } from "@/hooks/useDevice";
 import { apiFetch } from "@/lib/api-client";
-import {
-  getPresenceOnline,
-  subscribeToPresence,
-  subscribeToPresenceSnapshots,
-  subscribeToPresenceUpdates,
-} from "@/hooks/usePresenceSocket";
-import { meKeys, userKeys } from "@/lib/query-keys";
+import { openRoom } from "@/lib/links";
+import { useOnline } from "@/lib/presence";
+import { meKeys } from "@/lib/query-keys";
 
-const ACTION_DEBOUNCE_MS = 300;
-const FRIENDS_REFRESH_MS = 8000;
+// a poke over the presence socket says when something changed; asking again is only for when that was down
+const refetchInterval = 5 * 60_000;
 
-export function useFriends(currentUser, { onAcceptInvite } = {}) {
+/** Your friends: [{ id, username, online }], whoever is here first. `online` is live. */
+export function useFriends() {
+  const { state: { currentUser } } = useAuth();
+  const online = useOnline();
+  const query = useQuery({
+    queryKey: meKeys.friends(currentUser?.uid),
+    queryFn: () => apiFetch(currentUser, "/api/friends").then(({ data }) => data.friends),
+    enabled: Boolean(currentUser),
+    refetchInterval,
+  });
+  const friends = useMemo(
+    () => query.data
+      ?.map((friend) => ({ ...friend, online: online.has(friend.id) }))
+      .sort((a, b) => b.online - a.online || a.username.localeCompare(b.username)),
+    [query.data, online],
+  );
+  return { ...query, data: friends };
+}
+
+/** What is waiting for an answer: { incoming, outgoing } friend requests and { invites } to rooms. */
+export function useWaiting() {
+  const { state: { currentUser } } = useAuth();
+  return useQuery({
+    queryKey: meKeys.waiting(currentUser?.uid),
+    queryFn: () => apiFetch(currentUser, "/api/friends/waiting").then(({ data }) => data),
+    enabled: Boolean(currentUser),
+    refetchInterval,
+  });
+}
+
+/** Everything you can do about friends. A failure is said out loud; success shows by itself. */
+export function useFriendActions() {
+  const { state: { currentUser } } = useAuth();
   const queryClient = useQueryClient();
-  const [username, setUsername] = useState("");
-  const [feedback, setFeedback] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const sendRequestDebounceRef = useRef(null);
-  const searchInputRef = useRef(null);
-
-  useEffect(() => {
-    searchInputRef.current = username.trim().toLowerCase();
-    if (searchInputRef.current.length < 2) {
-      setDebouncedSearch("");
-      return;
-    }
-    const timerId = setTimeout(() => {
-      setDebouncedSearch(searchInputRef.current);
-    }, ACTION_DEBOUNCE_MS);
-    return () => clearTimeout(timerId);
-  }, [username]);
-
-  const friendsQuery = useQuery({
-    queryKey: meKeys.friends(),
-    queryFn: () =>
-      apiFetch(currentUser, "/api/users/me/friends").then(
-        ({ data }) => (Array.isArray(data.friends) ? data.friends : [])
-      ),
-    enabled: Boolean(currentUser),
-    staleTime: 30 * 1000,
-    refetchInterval: FRIENDS_REFRESH_MS,
-    refetchOnWindowFocus: true,
-    placeholderData: (prev) => prev,
+  const { mutate, isPending, variables } = useMutation({
+    mutationFn: ({ path, method, body }) => apiFetch(currentUser, { path: `/api/friends/${path}`, method, body }),
+    onError: (error) => toast.error(error.status ? error.message : "No connection. Try again."),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: meKeys.social() }),
   });
-
-  const requestsQuery = useQuery({
-    queryKey: meKeys.friendRequests(),
-    queryFn: async () => {
-      const { data } = await apiFetch(currentUser, "/api/users/me/friend-requests");
-      return {
-        incoming: Array.isArray(data.incoming) ? data.incoming : [],
-        outgoing: Array.isArray(data.outgoing) ? data.outgoing : [],
-      };
-    },
-    enabled: Boolean(currentUser),
-    staleTime: 30 * 1000,
-    refetchInterval: FRIENDS_REFRESH_MS,
-    refetchOnWindowFocus: true,
-    placeholderData: (prev) => prev,
-  });
-
-  const roomInvitesQuery = useQuery({
-    queryKey: meKeys.roomInvites(),
-    queryFn: () =>
-      apiFetch(currentUser, "/api/users/me/room-invites").then(
-        ({ data }) =>
-          Array.isArray(data.invites)
-            ? data.invites.filter((invite) => invite.status === "pending")
-            : []
-      ),
-    enabled: Boolean(currentUser),
-    staleTime: 30 * 1000,
-    refetchInterval: FRIENDS_REFRESH_MS,
-    refetchOnWindowFocus: true,
-    placeholderData: (prev) => prev,
-  });
-
-  const friends = useMemo(() => friendsQuery.data ?? [], [friendsQuery.data]);
-  const incomingRequests = useMemo(
-    () => requestsQuery.data?.incoming ?? [],
-    [requestsQuery.data]
-  );
-  const outgoingRequests = useMemo(
-    () => requestsQuery.data?.outgoing ?? [],
-    [requestsQuery.data]
-  );
-  const roomInvites = useMemo(
-    () => roomInvitesQuery.data ?? [],
-    [roomInvitesQuery.data]
-  );
-
-  const loading =
-    friendsQuery.isPending || requestsQuery.isPending || roomInvitesQuery.isPending;
-
-  const fetchFriendsData = useCallback(async () => {
-    if (!currentUser) return;
-    await Promise.all([
-      queryClient.refetchQueries({ queryKey: meKeys.friends() }),
-      queryClient.refetchQueries({ queryKey: meKeys.friendRequests() }),
-      queryClient.refetchQueries({ queryKey: meKeys.roomInvites() }),
-    ]);
-  }, [currentUser, queryClient]);
-
-  const applyPresence = useCallback(
-    (userId, online) => {
-      queryClient.setQueryData(meKeys.friends(), (old = []) =>
-        old.map((friend) => (friend.id === userId ? { ...friend, online } : friend))
-      );
-      queryClient.setQueryData(meKeys.friendRequests(), (old = {}) => ({
-        incoming: (old?.incoming ?? []).map((request) =>
-          request.senderId === userId ? { ...request, senderOnline: online } : request
-        ),
-        outgoing: (old?.outgoing ?? []).map((request) =>
-          request.receiverId === userId ? { ...request, receiverOnline: online } : request
-        ),
-      }));
-      queryClient.setQueryData(meKeys.roomInvites(), (old = []) =>
-        old.map((invite) =>
-          invite.inviterId === userId ? { ...invite, inviterOnline: online } : invite
-        )
-      );
-    },
-    [queryClient]
-  );
-
-  useEffect(() => {
-    if (!currentUser) return;
-
-    const knownIds = [
-      ...friends.map((friend) => friend.id),
-      ...incomingRequests.map((request) => request.senderId),
-      ...outgoingRequests.map((request) => request.receiverId),
-      ...roomInvites.map((invite) => invite.inviterId),
-    ].filter(Boolean);
-
-    if (knownIds.length > 0) {
-      subscribeToPresence(knownIds);
-    }
-
-    const onlineMap = getPresenceOnline();
-    friends.forEach((friend) => {
-      if (onlineMap.has(friend.id)) applyPresence(friend.id, onlineMap.get(friend.id));
-    });
-  }, [currentUser, friends, incomingRequests, outgoingRequests, roomInvites, applyPresence]);
-
-  useEffect(() => {
-    if (!currentUser) return;
-
-    const handlePresenceUpdate = (userId, online) => {
-      if (!userId) return;
-      applyPresence(userId, online);
-    };
-
-    const handlePresenceSnapshot = (onlineMap) => {
-      if (!onlineMap || typeof onlineMap !== "object") return;
-      for (const [userId, online] of Object.entries(onlineMap)) {
-        applyPresence(userId, Boolean(online));
-      }
-    };
-
-    const unsubscribeUpdate = subscribeToPresenceUpdates(handlePresenceUpdate);
-    const unsubscribeSnapshot = subscribeToPresenceSnapshots(handlePresenceSnapshot);
-
-    return () => {
-      unsubscribeUpdate();
-      unsubscribeSnapshot();
-    };
-  }, [currentUser, applyPresence]);
-
-  const sendFriendRequestMutation = useMutation({
-    mutationFn: (targetUsername) =>
-      apiFetch(currentUser, "/api/users/me/friend-requests", {
-        method: "POST",
-        body: { username: targetUsername.replace(/\s+/g, " ").trim() },
-      }).then(({ data }) => data),
-    onSuccess: (data) => {
-      setUsername("");
-      setFeedback(data.message || "Friend request sent.");
-      queryClient.invalidateQueries({ queryKey: meKeys.friendRequests() });
-      queryClient.invalidateQueries({ queryKey: userKeys.search("") });
-    },
-    onError: (error) => {
-      setFeedback(error.message || "Failed to send friend request.");
-    },
-  });
-
-  const sendFriendRequest = useCallback(
-    async (targetUsername = username) => {
-      const normalizedUsername = targetUsername.trim();
-      if (!currentUser || !normalizedUsername) return;
-      setFeedback("");
-      try {
-        await sendFriendRequestMutation.mutateAsync(normalizedUsername);
-      } catch {
-        // onError in the mutation already sets feedback
-      }
-    },
-    [username, currentUser, sendFriendRequestMutation]
-  );
-
-  const debouncedSendFriendRequest = useCallback(() => {
-    if (sendFriendRequestMutation.isPending) return;
-
-    if (sendRequestDebounceRef.current) {
-      clearTimeout(sendRequestDebounceRef.current);
-    }
-
-    sendRequestDebounceRef.current = setTimeout(() => {
-      sendFriendRequest();
-    }, ACTION_DEBOUNCE_MS);
-  }, [sendFriendRequestMutation.isPending, sendFriendRequest]);
-
-  const searchQuery = useQuery({
-    queryKey: userKeys.search(debouncedSearch),
-    queryFn: () =>
-      apiFetch(
-        currentUser,
-        `/api/users/me/search?query=${encodeURIComponent(debouncedSearch)}`
-      ).then(({ data }) => (Array.isArray(data.users) ? data.users : [])),
-    enabled: Boolean(currentUser) && debouncedSearch.length >= 2,
-    staleTime: 60 * 1000,
-  });
-
-  const searchResults = debouncedSearch.length >= 2 ? (searchQuery.data ?? []) : [];
-  const searchingUsers = debouncedSearch.length >= 2 && searchQuery.isFetching;
-
-  const respondToRoomInviteMutation = useMutation({
-    mutationFn: ({ inviteId, action }) =>
-      apiFetch(currentUser, `/api/users/me/room-invites/${inviteId}`, {
-        method: "PATCH",
-        body: { action },
-      }).then(({ data }) => data),
-    onSuccess: (data, { action }) => {
-      setFeedback(data.message || "Invite updated.");
-      queryClient.invalidateQueries({ queryKey: meKeys.roomInvites() });
-      if (action === "accept" && data?.invite?.roomCode) {
-        onAcceptInvite?.(data.invite.roomCode);
-      }
-    },
-    onError: (error) => {
-      setFeedback(error.message || "Failed to respond to room invite.");
-    },
-  });
-
-  const respondToRequestMutation = useMutation({
-    mutationFn: ({ requestId, action }) =>
-      apiFetch(currentUser, `/api/users/me/friend-requests/${requestId}`, {
-        method: "PATCH",
-        body: { action },
-      }).then(({ data }) => data),
-    onSuccess: (data, { action }) => {
-      setFeedback(data.message || "Request updated.");
-      queryClient.invalidateQueries({ queryKey: meKeys.friendRequests() });
-      if (action === "accept") {
-        queryClient.invalidateQueries({ queryKey: meKeys.friends() });
-      }
-    },
-    onError: (error) => {
-      setFeedback(error.message || "Failed to update request.");
-    },
-  });
-
-  const removeFriendMutation = useMutation({
-    mutationFn: (friendId) =>
-      apiFetch(currentUser, `/api/users/me/friends/${friendId}`, {
-        method: "DELETE",
-      }).then(({ data }) => data),
-    onSuccess: (data) => {
-      setFeedback(data.message || "Friend removed.");
-      queryClient.invalidateQueries({ queryKey: meKeys.friends() });
-      queryClient.invalidateQueries({ queryKey: meKeys.friendRequests() });
-    },
-    onError: (error) => {
-      setFeedback(error.message || "Failed to remove friend.");
-    },
-  });
-
-  const respondToRoomInvite = async (inviteId, action) => {
-    if (!currentUser || !inviteId) return;
-    setFeedback("");
-    await respondToRoomInviteMutation.mutateAsync({ inviteId, action });
-  };
-
-  const respondToRequest = async (requestId, action) => {
-    if (!currentUser || !requestId) return;
-    setFeedback("");
-    await respondToRequestMutation.mutateAsync({ requestId, action });
-  };
-
-  const removeFriend = async (friendId) => {
-    if (!currentUser || !friendId) return;
-    setFeedback("");
-    await removeFriendMutation.mutateAsync(friendId);
-  };
-
   return {
-    loading,
-    friends,
-    incomingRequests,
-    outgoingRequests,
-    roomInvites,
-    username,
-    setUsername,
-    searchResults,
-    searchingUsers,
-    feedback,
-    submitting: sendFriendRequestMutation.isPending,
-    fetchFriendsData,
-    sendFriendRequest,
-    debouncedSendFriendRequest,
-    respondToRoomInvite,
-    respondToRequest,
-    removeFriend,
+    pending: isPending ? variables.key : null,
+    add: (username, onSuccess) => mutate({ key: username, path: "requests", method: "POST", body: { username } }, { onSuccess }),
+    answer: (id, accept) => mutate({ key: id, path: `requests/${id}`, method: "PATCH", body: { accept } }),
+    answerInvite: (id, accept, onSuccess) => mutate({ key: id, path: `invites/${id}`, method: "PATCH", body: { accept } }, { onSuccess }),
+    remove: (id) => mutate({ key: id, path: id, method: "DELETE" }),
+    invite: (friendId, code, onSuccess) => mutate({ key: friendId, path: "invites", method: "POST", body: { friendId, code } }, { onSuccess }),
   };
+}
+
+/** Opens a room, asks one friend into it and takes you there. */
+export function useRaceFriend() {
+  const { state: { currentUser } } = useAuth();
+  const device = useDevice();
+  const navigate = useNavigate();
+  const { invite } = useFriendActions();
+  const { mutate, isPending } = useMutation({
+    mutationFn: async (friendId) => {
+      const code = await openRoom(currentUser, device);
+      if (!code) return;
+      invite(friendId, code);
+      navigate(`/room/${code}`, { state: { asked: friendId } });
+    },
+  });
+  return { ask: mutate, asking: isPending };
 }

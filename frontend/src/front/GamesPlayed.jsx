@@ -7,7 +7,7 @@ export function GamesPlayed() {
   const { data: games } = useQuery({
     queryKey: ["platform-stats"],
     queryFn: () => apiFetch("/api/stats").then(({ data }) => Number(data?.totalGames) || 0),
-    staleTime: 5 * 60 * 1000, // the server holds on to it that long too
+    staleTime: Infinity, // the server only counts once an hour
   });
   if (!games) return null;
   return (

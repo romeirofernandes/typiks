@@ -1,0 +1,109 @@
+@import "./button.css";
+
+/* The race. Nothing in here moves by itself while you type: the loop in RaceScreen does it, with transforms only. */
+.race {
+  --mine: #a98bff;
+  --theirs: #ffab5e;
+  --bone: #f4f3ee;
+  --ink: #08070b;
+  --dim: rgb(244 243 238 / 0.72);
+  --board: 0px;
+  position: fixed; inset: 0; z-index: 40; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-rows: auto 1fr;
+  background: var(--ink); color: var(--bone); font-family: "Rubik Variable", var(--font-sans);
+  user-select: none; -webkit-user-select: none;
+}
+.race[data-thumbs] { --board: calc(4 * clamp(50px, 7.2svh, 60px) + max(0.75rem, env(safe-area-inset-bottom))); padding-bottom: var(--board); }
+.race-sky, .race-sky canvas { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+
+/* ---------- who, and how long ---------- */
+.race-top {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem;
+  padding: max(1.25rem, env(safe-area-inset-top)) clamp(1rem, 3vw, 2.5rem) 0;
+}
+.race-player { display: flex; align-items: center; gap: 0.75rem; min-width: 0; line-height: 1.25; }
+.race-player > div { min-width: 0; }
+.race-player[data-who="rival"] { flex-direction: row-reverse; text-align: right; }
+.race-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.race-speed { font-size: 0.9rem; color: var(--dim); font-variant-numeric: tabular-nums; }
+.race-speed b { font-weight: 600; color: var(--mine); }
+.race-player[data-who="rival"] b { color: var(--theirs); }
+.race-speed em { margin-left: 0.5rem; font-style: normal; }
+.race-clock { display: grid; justify-items: center; line-height: 1; }
+.race-clock strong { font-size: clamp(2.5rem, 1rem + 3.4vw, 3.75rem); font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.race-clock span { min-width: 6.5rem; margin-top: 0.4rem; text-align: center; font-size: 0.9rem; color: var(--dim); font-variant-numeric: tabular-nums; }
+.race[data-front="me"] .race-clock span { color: var(--mine); }
+.race[data-front="rival"] .race-clock span { color: var(--theirs); }
+.race[data-last] .race-clock strong { color: var(--theirs); }
+
+/* ---------- the text ---------- */
+.race-stage { position: relative; min-height: 0; opacity: 0; transition: opacity 200ms ease; }
+.race-stage[data-ready] { opacity: 1; }
+.race[data-phase="finished"] .race-stage { opacity: 0; }
+.race-tape { position: absolute; inset: 0; overflow: hidden; mask-image: linear-gradient(90deg, transparent, black 9%, black 84%, transparent); }
+.race-letters { position: absolute; top: 0; left: 0; will-change: transform; font-weight: 450; font-kerning: none; font-variant-ligatures: none; letter-spacing: 0; }
+.race-word { position: absolute; top: 0; left: 0; white-space: pre; }
+.race-letters .done { opacity: 0.3; }
+.race-lane { color: rgb(244 243 238 / 0.34); }
+.race-lane .done { opacity: 1; color: var(--theirs); }
+
+/* carets are drawn inside a box as tall as the line, so placing one never asks how tall the font is */
+.race-caret { position: absolute; top: 0; left: 0; width: 0; will-change: transform; }
+.race-caret::before {
+  content: ""; position: absolute; left: -2px; top: 14%; bottom: 14%; width: 4px; border-radius: 2px;
+  background: var(--mine); box-shadow: 0 0 18px rgb(169 139 255 / 0.65);
+}
+.race-caret-rival::before { background: var(--theirs); box-shadow: 0 0 16px rgb(255 171 94 / 0.5); }
+.race[data-wrong] .race-caret:not(.race-caret-rival)::before { background: #ff5a43; box-shadow: 0 0 18px rgb(255 90 67 / 0.7); }
+
+.race-band { position: absolute; top: 0; left: 0; width: 1px; transform-origin: left; will-change: transform; }
+.race-band::before { content: ""; position: absolute; inset: 14% 0; background: rgb(255 171 94 / 0.2); }
+.race-band[data-lead="me"]::before { background: rgb(169 139 255 / 0.24); }
+
+.race-flag { position: absolute; top: 0; left: 0; width: 0; will-change: transform; }
+.race-flag > * { position: absolute; left: -14px; bottom: 0; box-shadow: 0 0 0 2px var(--theirs); }
+.race[data-look="lanes"] .race-flag > * { bottom: auto; top: 4px; }
+
+/* ---------- before and after ---------- */
+.race-count { position: absolute; inset: 0 0 58%; display: grid; place-items: end center; pointer-events: none; }
+.race-count span { font-size: clamp(5rem, 2rem + 10.5vw, 10rem); line-height: 1; font-weight: 500; letter-spacing: -0.04em; }
+.race[data-thumbs] .race-count { inset: 5rem 0 auto; }
+.race-note { position: absolute; left: 50%; bottom: calc(var(--board) + 2.5rem); translate: -50%; padding: 0.7rem 1.1rem; border-radius: 12px; background: var(--bone); color: var(--ink); font-weight: 500; text-align: center; }
+.race-note[data-late] { animation: race-in 200ms ease 600ms both; } /* usually over before anyone could read it */
+
+.race-result { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; padding: 1.5rem; text-align: center; background: rgb(8 7 11 / 0.6); animation: race-in 260ms var(--ease-out) both; }
+.race-result h1 { font-size: clamp(1.75rem, 1rem + 2.5vw, 2.75rem); font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; text-wrap: balance; }
+.race-score { display: flex; align-items: baseline; gap: 0.6rem; margin: 1rem 0 0.5rem; font-size: clamp(5.5rem, 2rem + 12vw, 9.5rem); font-weight: 500; line-height: 1; letter-spacing: -0.045em; color: var(--mine); }
+.race-score > span:last-child { font-size: 1.5rem; letter-spacing: 0; color: var(--dim); }
+.race-result dl { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 2.25rem; margin: 0.75rem 0 0; }
+.race-result dt { font-size: 0.9rem; color: var(--dim); }
+.race-result dd { font-size: 1.25rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.race-line { min-height: 1.5em; margin: 1rem 0 1.25rem; color: var(--dim); font-variant-numeric: tabular-nums; }
+.race-line b { font-weight: 500; color: var(--bone); }
+.race-confetti { position: fixed !important; }
+@keyframes race-in { from { opacity: 0; } }
+
+.race .thumb-board { z-index: 1; }
+@media (max-width: 639px) {
+  .race-player { gap: 0.5rem; }
+  .race-name, .race-speed { font-size: 0.875rem; }
+  .race-speed em { display: block; margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .race-stage { transition: none; } }
+
+/* these two also show in a room, outside the race */
+.race-last { --mine: #a98bff; --dim: rgb(244 243 238 / 0.72); }
+
+/* everyone at once, when there are more than two of you */
+.race-standings { position: absolute; z-index: 1; top: calc(max(1.25rem, env(safe-area-inset-top)) + 6.75rem); left: 50%; width: min(30rem, 70vw); translate: -50%; border-top: 2px solid rgb(244 243 238 / 0.2); container-type: inline-size; }
+.race-standings > span { position: absolute; display: grid; top: -15px; left: 0; transform: translateX(calc(var(--at, 100) * 1cqw - 50%)); border-radius: 50%; transition: transform 200ms linear; box-shadow: 0 0 0 2px var(--team, transparent); }
+.race-standings > [data-me] { z-index: 1; box-shadow: 0 0 0 2px var(--team, var(--mine)); }
+.race[data-phase="finished"] .race-standings { display: none; }
+.race-order { display: grid; gap: 0.25rem; width: min(22rem, 85vw); margin-top: 1rem; text-align: left; }
+.race-order li { display: flex; align-items: center; gap: 0.75rem; min-height: 40px; padding: 0 0.75rem; border-radius: 12px; }
+.race-order li[data-me] { background: rgb(169 139 255 / 0.18); }
+.race-order b { width: 1.25rem; font-weight: 500; color: var(--dim); font-variant-numeric: tabular-nums; }
+.race-order span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.race-order em { margin-left: auto; font-style: normal; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.race-order i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--team); }
+@media (prefers-reduced-motion: reduce) { .race-standings > span { transition: none; } }
