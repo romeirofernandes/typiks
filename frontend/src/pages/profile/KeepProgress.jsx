@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { EmailAuthProvider, browserPopupRedirectResolver, linkWithCredential, linkWithPopup } from "firebase/auth";
 import GoogleLogo from "@/components/icons/GoogleLogo";
+import { Key } from "@/components/ui/key";
 import { CenterMorphModal, CenterMorphModalContent } from "@/components/motion/center-morph-modal";
 import { Input } from "@/components/motion/input";
 import { toast } from "@/components/motion/animated-toast-stack/toast-store";
@@ -35,28 +36,27 @@ export function KeepProgress() {
   };
 
   return (
-    <section className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-card/95 p-6">
-      <div>
-        <h2 className="text-lg font-medium">You are playing as a guest</h2>
-        <p className="mt-1 text-pretty text-foreground/75">Your rating and races are lost when this browser forgets you.</p>
-      </div>
-      <button type="button" className="race-btn" onClick={() => setOpen(true)}>Keep them</button>
+    <>
+      <button type="button" className="race-btn" onClick={() => setOpen(true)}>Keep your progress <Key k="K" /></button>
       <CenterMorphModal open={open} onOpenChange={setOpen}>
         <CenterMorphModalContent ariaLabel="Keep your progress">
           <div className="grid gap-5 p-6">
-            <h2 className="pr-10 text-xl font-medium">Keep your progress</h2>
+            <div>
+              <h2 className="pr-10 text-xl font-medium">Keep your progress</h2>
+              <p className="mt-1 text-pretty text-foreground/75">You are a guest, so your rating and races are lost when this browser forgets you.</p>
+            </div>
             <button type="button" className="race-btn" data-quiet disabled={Boolean(pending)} onClick={() => keep("google", () => linkWithPopup(currentUser, googleProvider, browserPopupRedirectResolver))}>
-              <GoogleLogo className="size-5" />{pending === "google" ? "Opening Google" : "Use Google"}
+              <GoogleLogo className="size-5" />{pending === "google" ? "Opening Google" : "Use Google"} <Key k="G" />
             </button>
             <form onSubmit={withEmail} className="grid gap-4">
               <Input label="Or use your email" type="email" name="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={email} onChange={setEmail} required />
               <Input label="Choose a password" type="password" name="password" autoComplete="new-password" minLength={6} value={password} onChange={setPassword} required />
               <p role="alert" className="min-h-6 text-pretty text-destructive">{error}</p>
-              <button type="submit" className="race-btn" disabled={Boolean(pending)}>{pending === "email" ? "Saving" : "Save"}</button>
+              <button type="submit" className="race-btn" disabled={Boolean(pending)}>{pending === "email" ? "Saving" : "Save"} <Key k="Enter" /></button>
             </form>
           </div>
         </CenterMorphModalContent>
       </CenterMorphModal>
-    </section>
+    </>
   );
 }
