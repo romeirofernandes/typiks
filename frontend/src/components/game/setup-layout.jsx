@@ -26,7 +26,7 @@ export function SetupLayout({ artText, artSpeed = 1, caption, children, footer }
       <div className="relative order-first h-32 min-w-0 overflow-hidden rounded-md border border-border bg-card sm:h-44 lg:order-last lg:h-auto lg:min-h-96">
         <ShaderBackground piece={piece} speed={artSpeed} />
         {caption ? (
-          <p className="absolute bottom-3 left-3 hidden rounded-sm border border-border bg-background/90 px-2 py-1 font-mono text-xs text-muted-foreground sm:block">
+          <p className="absolute bottom-3 left-3 hidden rounded-sm border border-border bg-background/90 px-2 py-1 tabular-nums text-xs text-muted-foreground sm:block">
             {caption}
           </p>
         ) : null}

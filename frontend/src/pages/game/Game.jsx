@@ -778,7 +778,7 @@ function GameHeader({ modeSeconds, gameState, timeLeft }) {
       description={`${modeSeconds}s mode`}
       actions={
         gameState === "playing" ? (
-          <div className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 font-mono text-lg font-bold tabular-nums text-brand">
+          <div className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-lg font-bold tabular-nums text-brand">
             <Clock01Icon className="h-4 w-4" />
             {formatTime(timeLeft)}
           </div>
@@ -839,7 +839,7 @@ function GameWaitingState({ queueRating, onCancel }) {
         <CardContent className="space-y-6 py-8 text-center">
           <DotLoader duration={100} className="mx-auto scale-150" />
           <div className="space-y-2">
-            <p className="font-mono text-xs uppercase tracking-[0.15em] text-muted-foreground">
+            <p className="tabular-nums text-xs uppercase tracking-[0.15em] text-muted-foreground">
               Searching for players...
             </p>
             <div className="flex items-center justify-center gap-2">
@@ -883,7 +883,7 @@ function GameCountdownState({ userStats, opponent, countdown }) {
                 <UserAvatar username={userStats.username} size="sm" />
                 <span className="min-w-0 wrap-anywhere">{userStats.username}</span>
               </p>
-              <p className={`font-mono text-sm ${getRatingColor(userStats.rating)}`}>
+              <p className={`tabular-nums text-sm ${getRatingColor(userStats.rating)}`}>
                 {userStats.rating}
               </p>
             </div>
@@ -895,7 +895,7 @@ function GameCountdownState({ userStats, opponent, countdown }) {
                 <UserAvatar username={opponent?.username || "Opponent"} size="sm" />
                 <span className="min-w-0 wrap-anywhere">{opponent?.username}</span>
               </p>
-              <p className={`font-mono text-sm ${getRatingColor(opponent?.rating)}`}>
+              <p className={`tabular-nums text-sm ${getRatingColor(opponent?.rating)}`}>
                 {opponent?.rating}
               </p>
             </div>
@@ -941,14 +941,14 @@ function GamePlayingState({
       <div className="grid grid-cols-2 gap-4">
         <Card className="border-primary/30 bg-primary/5">
           <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">
+            <CardTitle className="flex items-center gap-2 tabular-nums text-xs uppercase tracking-[0.1em] text-muted-foreground">
               <UserAvatar username={userStats.username} size="sm" />
               <span className="min-w-0 wrap-anywhere">{userStats.username} (You)</span>
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="font-sans text-3xl font-bold text-brand">{myScore}</div>
-            <div className="font-mono text-xs text-muted-foreground">
+            <div className="tabular-nums text-xs text-muted-foreground">
               Word {currentWordIndex + 1} / {words.length}
             </div>
           </CardContent>
@@ -956,14 +956,14 @@ function GamePlayingState({
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">
+            <CardTitle className="flex items-center gap-2 tabular-nums text-xs uppercase tracking-[0.1em] text-muted-foreground">
               <UserAvatar username={opponent?.username || "Opponent"} size="sm" />
               <span className="min-w-0 wrap-anywhere">{opponent?.username}</span>
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="font-sans text-3xl font-bold">{opponentScore}</div>
-            <div className="font-mono text-xs text-muted-foreground">
+            <div className="tabular-nums text-xs text-muted-foreground">
               Word {opponentWordIndex + 1} / {words.length}
             </div>
           </CardContent>
@@ -974,7 +974,7 @@ function GamePlayingState({
       <Card className="h-full">
         <CardContent className="flex h-full flex-col gap-6 py-8">
           <div className="text-center">
-            <p className="mb-4 font-mono text-xs uppercase tracking-[0.15em] text-muted-foreground">
+            <p className="mb-4 tabular-nums text-xs uppercase tracking-[0.15em] text-muted-foreground">
               Type This Word
             </p>
             <WordDisplay word={words[currentWordIndex]} input={input} />
@@ -1001,7 +1001,7 @@ function GamePlayingState({
             onClick={() => inputRef.current?.focus()}
             className="cursor-text rounded-md border border-border/50 bg-muted/30 p-4 text-center"
           >
-            <p className="font-mono text-sm text-muted-foreground">
+            <p className="tabular-nums text-sm text-muted-foreground">
               {input.length > 0 ? (
                 <span>Typing: <span className="text-foreground">{input}</span></span>
               ) : (
@@ -1028,10 +1028,10 @@ function GamePlayingState({
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">
+            <span className="tabular-nums text-xs uppercase tracking-[0.1em] text-muted-foreground">
               Your Progress
             </span>
-            <span className="font-mono text-xs text-brand">
+            <span className="tabular-nums text-xs text-brand">
               {Math.round((currentWordIndex / words.length) * 100)}%
             </span>
           </div>
@@ -1046,10 +1046,10 @@ function GamePlayingState({
         </div>
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">
+            <span className="tabular-nums text-xs uppercase tracking-[0.1em] text-muted-foreground">
               Opponent Progress
             </span>
-            <span className="font-mono text-xs text-destructive">
+            <span className="tabular-nums text-xs text-destructive">
               {Math.round((opponentWordIndex / words.length) * 100)}%
             </span>
           </div>

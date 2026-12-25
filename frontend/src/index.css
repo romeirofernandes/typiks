@@ -1,43 +1,43 @@
 @import "tailwindcss";
+@import "@fontsource-variable/rubik";
 
-/* Metric-matched fallbacks: while the Google fonts load, Arial / Courier New
-   are scaled to Chakra Petch / IBM Plex Mono's widths and line metrics, so the
-   swap changes letterforms but doesn't reflow text. Generated from the font
-   files (avg advance width + hhea metrics), not guessed. */
+/* Metric-matched fallbacks: while the web fonts load, Arial / Courier New are
+   scaled to Rubik / IBM Plex Mono's widths and line metrics, so the swap
+   changes letterforms but doesn't reflow text. Measured, not guessed. */
 @font-face {
-    font-family: 'Chakra Petch Fallback';
+    font-family: 'Rubik Fallback';
     src: local('Arial'), local('ArialMT');
     font-weight: 400;
-    size-adjust: 100.2%;
-    ascent-override: 99%;
-    descent-override: 30.74%;
+    size-adjust: 104.42%;
+    ascent-override: 89.54%;
+    descent-override: 23.94%;
     line-gap-override: 0%;
 }
 @font-face {
-    font-family: 'Chakra Petch Fallback';
+    font-family: 'Rubik Fallback';
     src: local('Arial'), local('ArialMT');
     font-weight: 500;
-    size-adjust: 101.84%;
-    ascent-override: 97.4%;
-    descent-override: 30.24%;
+    size-adjust: 107.95%;
+    ascent-override: 86.61%;
+    descent-override: 23.16%;
     line-gap-override: 0%;
 }
 @font-face {
-    font-family: 'Chakra Petch Fallback';
+    font-family: 'Rubik Fallback';
     src: local('Arial Bold'), local('Arial-BoldMT');
     font-weight: 600;
-    size-adjust: 97.87%;
-    ascent-override: 101.36%;
-    descent-override: 31.47%;
+    size-adjust: 101.98%;
+    ascent-override: 91.68%;
+    descent-override: 24.51%;
     line-gap-override: 0%;
 }
 @font-face {
-    font-family: 'Chakra Petch Fallback';
+    font-family: 'Rubik Fallback';
     src: local('Arial Bold'), local('Arial-BoldMT');
     font-weight: 700;
-    size-adjust: 99.42%;
-    ascent-override: 99.77%;
-    descent-override: 30.98%;
+    size-adjust: 103.67%;
+    ascent-override: 90.19%;
+    descent-override: 24.11%;
     line-gap-override: 0%;
 }
 @font-face {
@@ -60,7 +60,7 @@
 }
 
 body {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
 }
 @import "tw-animate-css";
 
@@ -167,7 +167,7 @@ button, [role="button"], [role="tab"], [role="switch"] {
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
-    --font-sans: 'Chakra Petch', 'Chakra Petch Fallback', 'Bricolage Grotesque', 'DM Sans', 'Inter', 'Segoe UI', 'Helvetica Neue', Arial, ui-sans-serif, sans-serif, system-ui;
+    --font-sans: 'Rubik Variable', 'Rubik Fallback', 'Segoe UI', 'Helvetica Neue', Arial, ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'IBM Plex Mono', 'IBM Plex Mono Fallback', ui-monospace, monospace;
     --font-serif: 'Georgia', serif;
     --radius: 0.2rem;
@@ -215,44 +215,43 @@ button, [role="button"], [role="tab"], [role="switch"] {
 }
 
 :root {
-    --radius: 0.2rem;
-    --background: oklch(0.1591 0 0);
-    --foreground: oklch(0.9674 0.0013 286.3752);
-    --card: oklch(0.2002 0 0);
-    --card-foreground: oklch(0.9851 0 0);
-    --popover: oklch(0.1591 0 0);
-    --popover-foreground: oklch(0.9851 0 0);
-    --primary: oklch(0.8974 0.1487 115.6236);
-    --primary-foreground: oklch(0.2069 0.0098 285.5081);
-    --secondary: oklch(0.3092 0 0);
-    --secondary-foreground: oklch(0.9851 0 0);
-    --muted: oklch(0.2178 0 0);
-    --muted-foreground: oklch(0.7118 0.0129 286.0665);
-    --accent: oklch(0.2488 0.0015 17.2584);
-    --accent-foreground: oklch(0.9851 0 0);
+    --radius: 0.625rem;
+    --background: oklch(0.1323 0.0096 297.64);
+    --foreground: oklch(0.9635 0.0067 97.35);
+    --card: oklch(0.1862 0.0122 292.82);
+    --card-foreground: oklch(0.9635 0.0067 97.35);
+    --popover: oklch(0.1862 0.0122 292.82);
+    --popover-foreground: oklch(0.9635 0.0067 97.35);
+    --primary: oklch(0.7134 0.1658 293.68);
+    --primary-foreground: oklch(0.1761 0.0554 294.88);
+    --secondary: oklch(0.2900 0.0220 292.74);
+    --secondary-foreground: oklch(0.9635 0.0067 97.35);
+    --muted: oklch(0.2264 0.0135 291.83);
+    --muted-foreground: oklch(0.7200 0.0220 293);
+    --accent: oklch(0.2550 0.0200 292.5);
+    --accent-foreground: oklch(0.9635 0.0067 97.35);
     --destructive: oklch(0.6200 0.1900 25.3313);
-    --brand: oklch(0.8974 0.1487 115.6236);
+    --brand: oklch(0.7134 0.1658 293.68);
     --success: oklch(0.7800 0.1500 150);
     --warning: oklch(0.8200 0.1300 75);
-    --border: oklch(0.2739 0.0055 286.0326);
-    --input: oklch(0.2488 0.0015 17.2584);
-    --ring: oklch(0.8974 0.1487 115.6236);
-    --grid-line: var(--border);
-    --chart-1: oklch(0.8974 0.1487 115.6236);
-    --chart-2: oklch(0.7600 0.1300 120);
-    --chart-3: oklch(0.6300 0.1100 124);
-    --chart-4: oklch(0.5200 0.0900 128);
-    --chart-5: oklch(0.4200 0.0700 130);
-    --sidebar: oklch(0.1591 0 0);
-    --sidebar-foreground: oklch(0.9851 0 0);
-    --sidebar-primary: oklch(0.8974 0.1487 115.6236);
-    --sidebar-primary-foreground: oklch(0.2069 0.0098 285.5081);
-    --sidebar-accent: oklch(0.2178 0 0);
-    --sidebar-accent-foreground: oklch(0.9851 0 0);
-    --sidebar-border: oklch(0.2739 0.0055 286.0326);
-    --sidebar-ring: oklch(0.8974 0.1487 115.6236);
+    --border: oklch(0.2850 0.0200 292.74);
+    --input: oklch(0.2850 0.0200 292.74);
+    --ring: oklch(0.7134 0.1658 293.68);
+    --chart-1: oklch(0.7134 0.1658 293.68);
+    --chart-2: oklch(0.6200 0.1900 290);
+    --chart-3: oklch(0.5347 0.2279 287.75);
+    --chart-4: oklch(0.4129 0.1755 286.61);
+    --chart-5: oklch(0.3200 0.1200 286);
+    --sidebar: oklch(0.1323 0.0096 297.64);
+    --sidebar-foreground: oklch(0.9635 0.0067 97.35);
+    --sidebar-primary: oklch(0.7134 0.1658 293.68);
+    --sidebar-primary-foreground: oklch(0.1761 0.0554 294.88);
+    --sidebar-accent: oklch(0.2264 0.0135 291.83);
+    --sidebar-accent-foreground: oklch(0.9635 0.0067 97.35);
+    --sidebar-border: oklch(0.2850 0.0200 292.74);
+    --sidebar-ring: oklch(0.7134 0.1658 293.68);
     --destructive-foreground: oklch(0.9851 0 0);
-    --font-sans: 'Chakra Petch', 'Chakra Petch Fallback', 'Bricolage Grotesque', 'DM Sans', 'Inter', 'Segoe UI', 'Helvetica Neue', Arial, ui-sans-serif, sans-serif, system-ui;
+    --font-sans: 'Rubik Variable', 'Rubik Fallback', 'Segoe UI', 'Helvetica Neue', Arial, ui-sans-serif, system-ui, sans-serif;
     --font-serif: 'Georgia', serif;
     --font-mono: 'IBM Plex Mono', 'IBM Plex Mono Fallback', ui-monospace, monospace;
     --shadow-color: #000000;
@@ -261,7 +260,7 @@ button, [role="button"], [role="tab"], [role="switch"] {
     --shadow-spread: 0px;
     --shadow-offset-x: 0;
     --shadow-offset-y: 1px;
-    --letter-spacing: 0.04em;
+    --letter-spacing: 0em;
     --spacing: 0.25rem;
     --shadow-2xs: 0 1px 5px 0px hsl(0 0% 0% / 0.03);
     --shadow-xs: 0 1px 5px 0px hsl(0 0% 0% / 0.03);
@@ -271,22 +270,22 @@ button, [role="button"], [role="tab"], [role="switch"] {
     --shadow-lg: 0 1px 5px 0px hsl(0 0% 0% / 0.05), 0 4px 6px -1px hsl(0 0% 0% / 0.05);
     --shadow-xl: 0 1px 5px 0px hsl(0 0% 0% / 0.05), 0 8px 10px -1px hsl(0 0% 0% / 0.05);
     --shadow-2xl: 0 1px 5px 0px hsl(0 0% 0% / 0.13);
-    --tracking-normal: 0.04em;
-    --chart-background: oklch(0.145 0 0);
-    --chart-foreground: oklch(0.45 0 0);
-    --chart-foreground-muted: oklch(0.65 0.01 260);
+    --tracking-normal: 0em;
+    --chart-background: oklch(0.1323 0.0096 297.64);
+    --chart-foreground: oklch(0.4724 0.0354 293.33);
+    --chart-foreground-muted: oklch(0.6700 0.0250 293);
     --chart-line-primary: var(--chart-1);
     --chart-line-secondary: var(--chart-2);
-    --chart-crosshair: oklch(0.45 0 0);
-    --chart-grid: oklch(0.25 0 0);
-    --chart-tooltip-background: oklch(0.21 0.006 285 / 0.8);
+    --chart-crosshair: oklch(0.4724 0.0354 293.33);
+    --chart-grid: oklch(0.2550 0.0200 292.5);
+    --chart-tooltip-background: oklch(0.2264 0.0135 291.83 / 0.85);
     --chart-tooltip-foreground: oklch(0.985 0 0);
-    --chart-tooltip-muted: oklch(0.65 0.01 260);
-    --chart-marker-background: oklch(0.25 0.01 260);
-    --chart-marker-border: oklch(0.4 0.01 260);
+    --chart-tooltip-muted: oklch(0.6700 0.0250 293);
+    --chart-marker-background: oklch(0.2550 0.0200 292.5);
+    --chart-marker-border: oklch(0.4200 0.0300 293);
     --chart-marker-foreground: oklch(0.9 0 0);
-    --chart-ring-background: oklch(0.35 0.01 260 / 0.25);
-    --chart-label: oklch(0.75 0.01 260);
+    --chart-ring-background: oklch(0.3600 0.0300 293 / 0.25);
+    --chart-label: oklch(0.7600 0.0200 293);
 }
 
 /* Cursor blink animation for typing game */

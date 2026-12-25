@@ -57,7 +57,7 @@ function Stepper({ label, value, min, max, step, onChange, suffix = "" }) {
         >
           <MinusSignIcon className="h-4 w-4" />
         </Button>
-        <div className="min-w-16 text-center font-mono text-lg font-semibold tabular-nums">
+        <div className="min-w-16 text-center text-lg font-semibold tabular-nums">
           {value}
           {suffix ? ` ${suffix}` : ""}
         </div>
@@ -154,7 +154,7 @@ const Word = memo(function Word({ text, state, typed }) {
 });
 
 function FreePlayHeader({ configLabel, gameState, sessionConfig, remaining, run }) {
-  const pill = "flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 font-mono text-lg font-bold tabular-nums text-brand";
+  const pill = "flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2  text-lg font-bold tabular-nums text-brand";
   return (
     <PageHeader
       eyebrow="Free Play"
@@ -264,7 +264,7 @@ function FreePlayCountdownScreen({ countdown, configLabel }) {
           <CardTitle className="font-sans">Get Ready</CardTitle>
         </CardHeader>
         <CardContent className="space-y-6 py-8 text-center">
-          <p className="font-mono text-sm uppercase tracking-[0.15em] text-muted-foreground">
+          <p className="tabular-nums text-sm uppercase tracking-[0.15em] text-muted-foreground">
             {configLabel}
           </p>
           <m.div
@@ -373,7 +373,7 @@ function FreePlayPlayingScreen({
 
       <div className="space-y-2">
         <div className="flex items-center gap-4">
-          <div className="flex shrink-0 items-center gap-3 font-mono text-xs uppercase tracking-[0.15em] text-muted-foreground">
+          <div className="flex shrink-0 items-center gap-3 tabular-nums text-xs uppercase tracking-[0.15em] text-muted-foreground">
             {/* numbers get a fixed 3-digit slot (3.75ch: ch ignores the 0.15em tracking) so the progress bar doesn't resize as they tick */}
             <span>WPM <span className="inline-block min-w-[3.75ch] text-right tabular-nums">{Math.round(liveWpm)}</span></span>
             <span className="hidden sm:inline">·</span>
@@ -388,15 +388,15 @@ function FreePlayPlayingScreen({
             />
           </div>
         </div>
-        <p className="text-center font-mono text-xs text-muted-foreground pointer-coarse:hidden">
+        <p className="text-center tabular-nums text-xs text-muted-foreground pointer-coarse:hidden">
           Tab + Enter restart · Double Esc back to setup
         </p>
         {/* touch screens have no tab/esc, so the shortcuts become buttons */}
         <div className="hidden justify-center gap-2 pointer-coarse:flex">
-          <Button type="button" variant="ghost" size="sm" onClick={onRestart} className="font-mono text-xs text-muted-foreground">
+          <Button type="button" variant="ghost" size="sm" onClick={onRestart} className="tabular-nums text-xs text-muted-foreground">
             Restart
           </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={onGoToSetup} className="font-mono text-xs text-muted-foreground">
+          <Button type="button" variant="ghost" size="sm" onClick={onGoToSetup} className="tabular-nums text-xs text-muted-foreground">
             Back to setup
           </Button>
         </div>
@@ -422,7 +422,7 @@ function FreePlayResultsScreen({ configLabel, results, samples, onPlayAgain, onG
               <span className="text-6xl font-semibold leading-none">
                 <NumberRoll value={results ? Math.round(results.wpm) : 0} />
               </span>
-              <span className="font-mono text-sm text-muted-foreground">wpm</span>
+              <span className="tabular-nums text-sm text-muted-foreground">wpm</span>
             </p>
           </div>
         </div>

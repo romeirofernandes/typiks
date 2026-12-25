@@ -9,7 +9,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // disabled lime at half opacity reads as mud on ink; go neutral instead
+        // disabled violet at half opacity reads as mud on ink; go neutral instead
         default:
           "bg-primary text-primary-foreground shadow-xs disabled:bg-secondary disabled:text-muted-foreground disabled:opacity-100 disabled:shadow-none",
         destructive:

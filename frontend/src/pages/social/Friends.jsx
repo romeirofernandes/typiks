@@ -29,7 +29,7 @@ function RailPanel({ title, count, children }) {
     <section className="rounded-md border border-border bg-card">
       <h2 className="flex items-center justify-between border-b border-border px-4 py-3 font-sans text-sm font-semibold">
         {title}
-        {count !== undefined ? <span className="font-mono text-xs font-normal text-muted-foreground tabular-nums">{count}</span> : null}
+        {count !== undefined ? <span className="text-xs font-normal text-muted-foreground tabular-nums">{count}</span> : null}
       </h2>
       <div className="p-4">{children}</div>
     </section>
@@ -242,7 +242,7 @@ function FriendsList({ loading, friends, removeFriend, onFindFriends }) {
       <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
         <h2 className="font-sans text-sm font-semibold">
           Your friends{" "}
-          <span className="font-mono text-xs font-normal text-muted-foreground tabular-nums">
+          <span className="text-xs font-normal text-muted-foreground tabular-nums">
             {loading ? <TextSkeleton className="w-3" /> : friends.length}
           </span>
         </h2>

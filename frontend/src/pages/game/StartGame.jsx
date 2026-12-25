@@ -128,7 +128,7 @@ function ModeCard({ mode, index, stats, loading, reduceMotion, onStart }) {
         <div className="min-w-0">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-xl font-semibold [font-family:var(--font-sans)]">{mode.name}</h2>
-            <span className="shrink-0 font-mono text-xs text-muted-foreground transition-colors group-hover:text-foreground">
+            <span className="shrink-0 tabular-nums text-xs text-muted-foreground transition-colors group-hover:text-foreground">
               Queue <span aria-hidden="true">↵</span>
             </span>
           </div>
@@ -149,7 +149,7 @@ function ModeCard({ mode, index, stats, loading, reduceMotion, onStart }) {
 function Stat({ label, value, loading }) {
   return (
     <div className="min-w-0 px-3 py-2">
-      <dt className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{label}</dt>
+      <dt className="tabular-nums text-[10px] uppercase tracking-wider text-muted-foreground">{label}</dt>
       <dd className="mt-1 h-5 text-base font-semibold leading-5 tabular-nums">
         {loading ? <Skeleton className="mt-0.5 h-4 w-10" /> : value}
       </dd>

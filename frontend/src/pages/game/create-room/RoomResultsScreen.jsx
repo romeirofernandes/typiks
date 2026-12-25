@@ -59,9 +59,9 @@ export function RoomResultsScreen({
                     <div className="flex items-center justify-between gap-3 border-b border-border/50 px-3 py-2">
                       <p className="min-w-0 font-semibold wrap-anywhere">{team.name}</p>
                       <div className="shrink-0 text-right">
-                        <p className="font-mono text-sm font-bold">{team.score} pts</p>
-                        <p className="font-mono text-[11px] text-muted-foreground">{team.correctChars} chars</p>
-                        <p className="font-mono text-[11px] text-muted-foreground">
+                        <p className="tabular-nums text-sm font-bold">{team.score} pts</p>
+                        <p className="tabular-nums text-[11px] text-muted-foreground">{team.correctChars} chars</p>
+                        <p className="tabular-nums text-[11px] text-muted-foreground">
                           {Math.min(
                             Math.max(
                               ...(team.members || []).map((member) => Number(member.progress || 0)),
@@ -82,13 +82,13 @@ export function RoomResultsScreen({
                             <UserAvatar username={member.username} size="sm" />
                             <span className="truncate" title={member.username}>{member.username}</span>
                           </span>
-                          <span className="text-right font-mono text-xs text-muted-foreground">
+                          <span className="text-right tabular-nums text-xs text-muted-foreground">
                             {member.score} pts
                           </span>
-                          <span className="text-right font-mono text-xs text-muted-foreground">
+                          <span className="text-right tabular-nums text-xs text-muted-foreground">
                             {member.correctChars} ch
                           </span>
-                          <span className="text-right font-mono text-xs text-muted-foreground">
+                          <span className="text-right tabular-nums text-xs text-muted-foreground">
                             {Math.min(Number(member.progress || 0), wordCount)} w
                           </span>
                         </div>

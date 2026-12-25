@@ -37,7 +37,7 @@ export function RoomCodeCard({
       <CardHeader className="pb-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.15em] text-muted-foreground">
+            <p className="tabular-nums text-xs uppercase tracking-[0.15em] text-muted-foreground">
               Room Code
             </p>
             <div className="flex items-center gap-3">
@@ -206,7 +206,7 @@ export function FfaMembersCard({ roomState, me, gameMode, myTeamId, sendSocketMe
             <UserMultiple02Icon className="h-4 w-4" />
             Players
           </span>
-          <span className="font-mono text-sm text-muted-foreground">
+          <span className="tabular-nums text-sm text-muted-foreground">
             {roomState?.memberCount || 0}/{roomState?.settings?.maxPlayers || 0}
           </span>
         </CardTitle>
@@ -231,17 +231,17 @@ export function FfaMembersCard({ roomState, me, gameMode, myTeamId, sendSocketMe
                 <p className="font-semibold wrap-anywhere">
                   {member.username}
                   {member.isLeader && (
-                    <span className="ml-2 whitespace-nowrap font-mono text-xs text-brand">LEADER</span>
+                    <span className="ml-2 whitespace-nowrap tabular-nums text-xs text-brand">LEADER</span>
                   )}
                 </p>
-                <p className="font-mono text-xs text-muted-foreground">
+                <p className="tabular-nums text-xs text-muted-foreground">
                   {member.rating} rating
                 </p>
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <span
-                className={`whitespace-nowrap rounded-full px-3 py-1 font-mono text-xs ${
+                className={`whitespace-nowrap rounded-full px-3 py-1 tabular-nums text-xs ${
                   member.ready || member.isLeader
                     ? "bg-primary/20 text-brand"
                     : "bg-muted text-muted-foreground"
@@ -292,7 +292,7 @@ export function CoopTeamsCard({
             <UserMultiple02Icon className="h-4 w-4" />
             Teams
           </span>
-          <span className="font-mono text-sm text-muted-foreground">
+          <span className="tabular-nums text-sm text-muted-foreground">
             {roomState?.memberCount || 0} players
           </span>
         </CardTitle>
@@ -321,7 +321,7 @@ export function CoopTeamsCard({
             return (
               <div key={team.id} className="space-y-2 rounded-md border border-border/60 bg-card/60 p-3">
                 <div className="space-y-2">
-                  <p className="font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">
+                  <p className="tabular-nums text-xs uppercase tracking-[0.1em] text-muted-foreground">
                     {team.id}
                   </p>
                   {isLeader ? (
@@ -338,7 +338,7 @@ export function CoopTeamsCard({
                         placeholder="Team name"
                         maxLength={24}
                         enterKeyHint="done"
-                        className="h-8 flex-1 font-mono text-base pointer-fine:text-sm"
+                        className="h-8 flex-1 tabular-nums text-base pointer-fine:text-sm"
                       />
                       <Button
                         type="button"
@@ -386,11 +386,11 @@ export function CoopTeamsCard({
                             <span className="truncate" title={member.username}>{member.username}</span>
                           </span>
                           {member.isLeader && (
-                            <span className="font-mono text-xs text-brand">LEADER</span>
+                            <span className="tabular-nums text-xs text-brand">LEADER</span>
                           )}
                         </div>
                         {!member.isLeader && (
-                          <span className={`font-mono text-xs ${member.ready ? "text-brand" : "text-muted-foreground"}`}>
+                          <span className={`tabular-nums text-xs ${member.ready ? "text-brand" : "text-muted-foreground"}`}>
                             {member.ready ? "Ready" : "Waiting"}
                           </span>
                         )}
@@ -434,7 +434,7 @@ export function RoomSettingsCard({
         <CardTitle className="flex items-center gap-2 font-sans text-lg">
           <Settings01Icon className="h-4 w-4" />
           Room Settings
-          {isLeader && <span className="font-mono text-xs text-brand">(Leader)</span>}
+          {isLeader && <span className="tabular-nums text-xs text-brand">(Leader)</span>}
         </CardTitle>
       </CardHeader>
       <CardContent className={`space-y-4 ${settingsLocked ? "opacity-60" : ""}`}>
@@ -445,7 +445,7 @@ export function RoomSettingsCard({
         )}
         <div className="grid gap-4 sm:grid-cols-3">
           <label className="space-y-2">
-            <span className="font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">
+            <span className="tabular-nums text-xs uppercase tracking-[0.1em] text-muted-foreground">
               Max Players
             </span>
             <Input
@@ -459,7 +459,7 @@ export function RoomSettingsCard({
             />
           </label>
           <label className="space-y-2">
-            <span className="font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">
+            <span className="tabular-nums text-xs uppercase tracking-[0.1em] text-muted-foreground">
               Round Time (s)
             </span>
             <Input
@@ -473,7 +473,7 @@ export function RoomSettingsCard({
             />
           </label>
           <label className="space-y-2">
-            <span className="font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">
+            <span className="tabular-nums text-xs uppercase tracking-[0.1em] text-muted-foreground">
               Word Count
             </span>
             <Input
@@ -489,7 +489,7 @@ export function RoomSettingsCard({
 
           {settingsForm.gameMode === "coop" ? (
             <label className="space-y-2">
-              <span className="font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">
+              <span className="tabular-nums text-xs uppercase tracking-[0.1em] text-muted-foreground">
                 Coop Mode
               </span>
               <select
@@ -530,7 +530,7 @@ export function RoomCountdownCard({ countdown }) {
           <div className="mb-4 flex justify-center">
             <Spinner className="size-6 text-brand" />
           </div>
-          <p className="mb-4 font-mono text-sm uppercase tracking-[0.2em] text-muted-foreground">
+          <p className="mb-4 tabular-nums text-sm uppercase tracking-[0.2em] text-muted-foreground">
             Game Starting In
           </p>
           <m.div
