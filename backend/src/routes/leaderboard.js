@@ -7,11 +7,11 @@ import { cachedJson } from '../services/edge-cache.js';
 
 const leaderboardRouter = new Hono();
 
-/** The hundred best rated people on one kind of keyboard. The same for everyone, so it is only worked out once a minute. */
+/** The hundred best rated people on one kind of keyboard. The same for everyone, so it is only worked out once a minute, and never while someone waits if it was asked for lately. */
 leaderboardRouter.get('/', async (c) => {
 	const device = c.req.query('device');
 	if (!isDevice(device)) return c.json({ error: 'Bad request' }, 400);
-	return cachedJson(c, { seconds: 60, variant: device }, async () => ({
+	return cachedJson(c, { seconds: 60, grace: 600, variant: device }, async () => ({
 		players: await drizzle(c.env.DB)
 			.select({ username: users.username, rating: playerStats.rating, races: playerStats.races, wins: playerStats.wins, bestWpm: playerStats.bestWpm })
 			.from(playerStats)

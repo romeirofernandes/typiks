@@ -1,11 +1,14 @@
-import { createRemoteJWKSet, jwtVerify } from 'jose';
+import { createRemoteJWKSet, customFetch, jwtVerify } from 'jose';
 import { logger } from '../services/logger.js';
 
 const FIREBASE_JWKS_URL = new URL(
 	'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'
 );
 
-const jwks = createRemoteJWKSet(FIREBASE_JWKS_URL);
+// A worker that just started has no keys yet. Cloudflare keeps them close by for a while, so it need not go to Google.
+const jwks = createRemoteJWKSet(FIREBASE_JWKS_URL, {
+	[customFetch]: (url, options) => fetch(url, { ...options, cf: { cacheEverything: true, cacheTtl: 600 } }),
+});
 
 export async function verifyFirebaseIdToken(idToken, { projectId }) {
 	if (!projectId) {
