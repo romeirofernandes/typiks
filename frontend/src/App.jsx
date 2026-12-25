@@ -5,7 +5,7 @@ import ProtectedRoute from "@/components/layout/ProtectedRoute";
 import { Toaster } from "@/components/ui/sonner";
 
 const AppShell = lazy(() => import("./components/layout/app-shell"));
-const Shove = lazy(() => import("./shove/Shove"));
+const Front = lazy(() => import("./front/Front"));
 const ForgotPassword = lazy(() => import("./pages/auth/ForgotPassword"));
 const Dashboard = lazy(() => import("./pages/social/Dashboard"));
 const Leaderboard = lazy(() => import("./pages/social/Leaderboard"));
@@ -32,8 +32,8 @@ export default function App() {
           }
         >
           <Routes>
-            {/* one element for all three, so the scene carries over between them */}
-            <Route element={<Shove />}>
+            {/* one element for all three, so the machine carries over between them */}
+            <Route element={<Front />}>
               <Route path="/" element={null} />
               <Route path="/signup" element={null} />
               <Route path="/signin" element={null} />

@@ -1,0 +1,123 @@
+@import "@fontsource-variable/rubik";
+@import "./typography-details.css";
+/* The front door: landing, sign in, sign up. */
+
+.front {
+  --lime: #d9e96e;
+  --bone: #f2efe6;
+  --ink: #101114;
+  --dim: rgb(242 239 230 / 0.66);
+  --hairline: rgb(242 239 230 / 0.24);
+  --pad: clamp(1rem, 3vw, 2.5rem);
+  position: relative;
+  isolation: isolate;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--bone);
+  font-family: "Rubik Variable", sans-serif;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+.front :is(h1, p, button, input, label) { font-family: inherit; letter-spacing: inherit; }
+.front :is(a, button, input):focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+
+.front-machine { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; opacity: 0; transition: opacity 400ms ease; }
+.front-machine[data-ready] { opacity: 1; }
+
+.front-top {
+  position: absolute; inset: 0 0 auto; z-index: 5;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: max(1.25rem, env(safe-area-inset-top)) var(--pad) 0;
+  font-weight: 500;
+}
+.front-top a { display: inline-flex; align-items: center; min-height: 44px; }
+.front-top a:first-child { font-size: 1.25rem; }
+
+.front-hero { position: absolute; left: var(--pad); bottom: clamp(1.5rem, 5svh, 3rem); width: 36vw; }
+.front-hero h1 { font-size: min(4.6vw, 8.4svh); line-height: 1.04; font-weight: 500; letter-spacing: -0.03em; text-wrap: balance; }
+.front-hero p { margin: 1rem 0 1.5rem; max-width: 24rem; color: var(--dim); text-wrap: pretty; }
+/* on screen but invisible, so a tap opens the keyboard without scrolling or zooming */
+.front-ghost-input { position: absolute; bottom: 30%; left: 50%; width: 1px; height: 1px; opacity: 0; font-size: 16px; }
+
+.front-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+  min-height: 48px; padding: 0 1.4rem; border-radius: 12px;
+  font-weight: 500; font-size: 1rem; line-height: 1.2; white-space: nowrap;
+  transition: background-color 150ms ease, scale 150ms var(--ease-out);
+}
+.front-btn:active { scale: 0.97; }
+.front-btn:disabled { opacity: 0.6; cursor: default; }
+.front-btn-main { background: var(--lime); color: var(--ink); }
+.front-btn-soft { background: rgb(242 239 230 / 0.1); }
+@media (hover: hover) {
+  .front-btn-main:not(:disabled):hover { background: color-mix(in oklab, var(--lime) 86%, white); }
+  .front-btn-soft:not(:disabled):hover { background: rgb(242 239 230 / 0.16); }
+  .front :is(.front-field-row, .front-swap) a:hover { text-decoration-thickness: 2px; }
+}
+
+.front-side { position: absolute; inset: 0 0 0 54%; display: grid; place-items: center; padding: 5rem 1.5rem 2rem; overflow-y: auto; background: linear-gradient(90deg, transparent, var(--ink) 16%); }
+.front-auth { width: 100%; max-width: 23rem; }
+.front-auth-title { font-size: 2rem; line-height: 1.15; font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; }
+.front-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 1.75rem; }
+.front-quick .front-btn { padding: 0 0.75rem; }
+.front-quick svg { width: 20px; height: 20px; flex: none; }
+.front-form { display: grid; gap: 1rem; margin-top: 2rem; }
+.front-field { display: grid; gap: 0.5rem; font-size: 0.9rem; font-weight: 500; line-height: 1.4; }
+.front-field-row { display: flex; justify-content: space-between; }
+.front :is(.front-field-row, .front-swap) a { position: relative; text-decoration: underline; text-underline-offset: 3px; }
+.front :is(.front-field-row, .front-swap) a::after { content: ""; position: absolute; inset: -12px -8px; }
+.front-field-row a { font-weight: 400; color: var(--dim); }
+.front-field input {
+  width: 100%; height: 48px; padding: 0 0.9rem; border-radius: 12px;
+  border: 1px solid var(--hairline); background: rgb(242 239 230 / 0.05); color: var(--bone);
+  font-size: 1rem; font-weight: 400; outline-offset: 0 !important;
+}
+.front-field input:-webkit-autofill { -webkit-text-fill-color: var(--bone); box-shadow: 0 0 0 48px var(--ink) inset; }
+.front-password { position: relative; }
+.front-password input { padding-right: 4.2rem; }
+.front-password button { position: absolute; inset: 0 0 0 auto; padding: 0 0.9rem; font-size: 0.875rem; color: var(--dim); }
+.front .front-error { min-height: 1.5em; font-size: 0.9rem; color: #ffb4a1; text-wrap: pretty; }
+.front-swap { margin-top: 0.4rem; font-size: 0.95rem; color: var(--dim); }
+.front-swap a { color: var(--bone); font-weight: 500; }
+@media (max-height: 760px) {
+  .front-auth-title { font-size: 1.6rem; }
+  .front-quick { margin-top: 1rem; }
+  .front-form { gap: 0.7rem; margin-top: 1.25rem; }
+}
+
+/* ---------- the thumb keyboard ---------- */
+.thumb-board {
+  position: absolute; inset: auto 0 0; padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  display: grid; grid-template-columns: repeat(20, 1fr); padding-inline: 3px; container-type: inline-size;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+.thumb-board button { display: flex; justify-content: center; height: clamp(50px, 7.2svh, 60px); padding: 3px 0 6px; }
+.thumb-board span {
+  display: grid; place-items: center; width: calc(10cqw - 5px); height: 100%; border-radius: 9px;
+  background: linear-gradient(#3a3d47, #2d2f38); box-shadow: 0 4px 0 #191a20, 0 5px 0 rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.12);
+  font-size: 1.35rem; font-weight: 500; color: var(--bone); transition: translate 90ms ease, background-color 160ms ease;
+}
+.thumb-board [data-key=" "] span { width: 62cqw; }
+.thumb-board [data-hint] span { animation: thumb-hint 1.5s ease-in-out infinite; }
+@keyframes thumb-hint { 50% { background: var(--lime); color: var(--ink); translate: 0 -3px; } }
+.thumb-board [data-down] span { translate: 0 3px; background: var(--lime); color: var(--ink); box-shadow: 0 1px 0 #7d8a26; animation: none; }
+.thumb-board [data-down="wrong"] span { background: #e5341d; color: white; box-shadow: 0 1px 0 #7d1a0d; }
+
+@media (max-width: 899px) and (max-aspect-ratio: 13/10) {
+  .front-hero { inset: 4.75rem var(--pad) auto; width: auto; }
+  .front-hero h1 { font-size: clamp(2.1rem, 7vw, 3.5rem); }
+  .front-hero p { margin: 0.4rem 0 1rem; }
+  .front-side { inset: 27% 0 0; background: linear-gradient(transparent, var(--ink) 1.25rem); place-items: start center; padding-top: 1rem; }
+}
+/* a phone on its side */
+@media (max-height: 499px) and (orientation: landscape) {
+  .front[data-view="landing"] { min-height: 0; }
+  .front-hero p { margin: 0.4rem 0 0.7rem; font-size: 0.8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .front-machine { transition: none; }
+  .thumb-board [data-hint] span { animation: none; background: var(--lime); color: var(--ink); }
+}
