@@ -47,6 +47,8 @@ Terms used across the codebase and docs. Maintained alongside ADRs.
   **PrivateRoom** (friends) are built on it.
 - **PresenceHub**: Durable Object, one per person: which of their friends are
   online, and friend requests and invites the moment they happen.
+- **GameCounter**: Durable Object, only one: how many games have been
+  finished, told to every open front page as it changes.
 - **Session replacement**: When a second websocket authenticates as the same
   player identity, the first connection is closed with
   "replaced by newer session". Correct for a repeated identity (two tabs);

@@ -3,6 +3,7 @@ import { drizzle } from 'drizzle-orm/d1';
 import { COUNTDOWN_MS, MAX_TEAMS, ROOM_SIZE, compareRuns, isSeconds, newSeed } from '../../../shared/race.js';
 import { WORDS_VERSION } from '../../../shared/race-words.js';
 import { users } from '../db/schema.js';
+import { countGame } from '../services/game-count.js';
 import { saveRoomRace } from '../services/match-results.js';
 import { COUNTDOWN, RaceRoom, TIMING } from './RaceRoom.js';
 
@@ -233,7 +234,8 @@ export class PrivateRoom extends RaceRoom {
 		race.phase = OPEN;
 		race.deadline = race.members.length ? null : this.now() + EMPTY_MS;
 		race.result = { at: race.startAt, seconds: race.seconds, ...result };
-		if (result.order.some(({ letters }) => letters)) {
+		const typed = result.order.some(({ letters }) => letters);
+		if (typed) {
 			race.unsaved.push({
 				retryAt: this.now(),
 				tries: 0,
@@ -241,6 +243,7 @@ export class PrivateRoom extends RaceRoom {
 			});
 		}
 		await this.changed();
+		if (typed) countGame(this.env);
 		await this.save();
 		await this.persist();
 	}

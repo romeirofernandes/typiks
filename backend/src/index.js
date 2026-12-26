@@ -1,8 +1,5 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
-import { drizzle } from 'drizzle-orm/d1';
-import { sql } from 'drizzle-orm';
-import { users } from './db/schema.js';
 import usersRouter from './routes/users.js';
 import friendsRouter from './routes/friends.js';
 import roomsRouter from './routes/rooms.js';
@@ -13,6 +10,7 @@ import runsRouter from './routes/runs.js';
 import { isDevice } from '../../shared/race.js';
 import { verifyFirebaseIdToken } from './middleware/firebaseAuth.js';
 import { cachedJson } from './services/edge-cache.js';
+import { gameCounter } from './services/game-count.js';
 import { logger } from './services/logger.js';
 import { personOf } from './services/presence.js';
 import { normalizeRoomCode } from './services/validation.js';
@@ -43,13 +41,8 @@ app.onError((error, c) => {
 	return c.json({ error: 'Something went wrong on our side. Try again.' }, 500);
 });
 
-/** How many races there have been, for the front page. It reads every player, so not often. */
-app.get('/api/stats', (c) =>
-	cachedJson(c, { seconds: 3600, grace: 86400 }, async () => {
-		const [{ games }] = await drizzle(c.env.DB).select({ games: sql`coalesce(sum(${users.gamesPlayed}), 0)` }).from(users);
-		return { totalGames: Math.round(games / 2) }; // every race counts for both players
-	})
-);
+/** How many games there have been, for the front page to start with. /ws/games keeps it up to date. */
+app.get('/api/stats', (c) => cachedJson(c, { seconds: 60, grace: 86400 }, async () => ({ totalGames: await gameCounter(c.env).count() })));
 
 // API routes
 app.route('/api/users', usersRouter);
@@ -83,6 +76,8 @@ app.get('/ws/room/:roomCode', (c) => {
 	return c.env.PRIVATE_ROOM.get(c.env.PRIVATE_ROOM.idFromName(`room-${code}`)).fetch(c.req.raw);
 });
 
+app.get('/ws/games', (c) => gameCounter(c.env).fetch(c.req.raw));
+
 // A browser can send no headers with a socket, so the sign-in token comes as the second protocol: ["typiks", token].
 app.get('/ws/presence', async (c) => {
 	const [, token] = (c.req.header('sec-websocket-protocol') ?? '').split(',').map((part) => part.trim());
@@ -97,6 +92,7 @@ app.get('/ws/presence', async (c) => {
 
 export default app;
 
+export { GameCounter } from './durable-objects/GameCounter.js';
 export { GameRoom } from './durable-objects/GameRoom.js';
 export { MatchmakingRoom } from './durable-objects/MatchmakingRoom.js';
 export { PrivateRoom } from './durable-objects/PrivateRoom.js';

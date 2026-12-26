@@ -4,6 +4,7 @@ import { RANKED_SECONDS, canFollow, isDevice, textFor } from '../../../shared/ra
 import { WORDS_VERSION } from '../../../shared/race-words.js';
 import { requireFirebaseAuth } from '../middleware/firebaseAuth.js';
 import { judge, lastRaces, readStanding, strike } from '../services/fair-play.js';
+import { countGame } from '../services/game-count.js';
 import { dailyBoard, finishDaily, startDaily } from '../services/daily.js';
 
 const dailyRouter = new Hono();
@@ -43,6 +44,7 @@ dailyRouter.post('/finish', async (c) => {
 	const reason = judge(keys, { device, seconds: RANKED_SECONDS, known: await lastRaces(db, { userId, device }) });
 	const outcome = await finishDaily(db, { userId, device, day, keys, misses, caught: Boolean(reason) });
 	if (outcome === 'caught') await strike(db, { id: `daily-${day}-${device}-${userId}`, userId, device, reason, keys });
+	if (outcome === 'saved') c.executionCtx.waitUntil(countGame(c.env));
 	return c.json({ outcome }, outcome === 'late' ? 410 : 200);
 });
 

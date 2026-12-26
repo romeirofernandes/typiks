@@ -2,6 +2,7 @@ import { drizzle } from 'drizzle-orm/d1';
 import { COUNTDOWN_MS, RANKED_SECONDS, compareRuns, newSeed } from '../../../shared/race.js';
 import { WORDS_VERSION } from '../../../shared/race-words.js';
 import { isCopy, judge, lastRaces, strike } from '../services/fair-play.js';
+import { countGame } from '../services/game-count.js';
 import { saveRankedRace } from '../services/race-results.js';
 import { COUNTDOWN, RaceRoom, TIMING } from './RaceRoom.js';
 
@@ -238,6 +239,7 @@ export class GameRoom extends RaceRoom {
 		});
 		race.deadline = now + TIMING.rematch;
 		await this.persist();
+		countGame(this.env);
 		// the players do not wait for the database
 		race.players.forEach(({ id }) => {
 			const rival = this.rivalOf(id);
