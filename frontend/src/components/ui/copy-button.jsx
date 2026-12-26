@@ -14,8 +14,9 @@ const SAY_MS = 2000;
 /**
  * Copies or shares something, and says how that went on the button itself. `run` resolves to
  * "copied", "shared" or null. `what` is "image" or "the link", or put a label of your own in it.
+ * `quiet` is for a row of small ones.
  */
-export function CopyButton({ run, k, main, what, icon = <Copy01Icon size={18} />, className, children }) {
+export function CopyButton({ run, k, main, quiet, what, icon = <Copy01Icon size={18} />, className, children }) {
   const verb = useDevice() === "thumbs" ? "Send" : "Copy"; // a phone opens its share sheet
   const [state, setState] = useState("idle");
   const good = useSound(successSound);
@@ -38,7 +39,7 @@ export function CopyButton({ run, k, main, what, icon = <Copy01Icon size={18} />
   };
   const said = SAYS[state];
   return (
-    <button type="button" className={cn("race-btn copy-btn", className)} data-quiet={main ? undefined : true} data-state={state} onClick={press}>
+    <button type="button" className={cn(quiet ? "race-quiet" : "race-btn", "copy-btn", className)} data-quiet={main || quiet ? undefined : true} data-state={state} onClick={press}>
       {/* both labels are always there, so the button never changes size */}
       <span className="copy-label" aria-hidden={said ? true : undefined}>{icon}{children ?? `${verb} ${what}`}{k ? <Key k={k} /> : null}</span>
       <span className="copy-said" role="status">{said ? <>{state === "failed" ? null : <Tick02Icon size={18} />}{said}</> : null}</span>

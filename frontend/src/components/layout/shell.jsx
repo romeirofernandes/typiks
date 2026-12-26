@@ -41,7 +41,7 @@ export function Shell({ username, waiting = 0, here, children }) {
           <Logo className="text-xl font-medium" markClassName="size-6" />
         </Link>
         <nav aria-label="Main">
-          <SharedLayoutBg activeKey={current} inset={0} className="gap-1" pillClassName="rounded-xl" pillContainerClassName="bg-foreground/10">
+          <SharedLayoutBg activeKey={current} className="gap-1">
             {PAGES.map(({ to, label, icon }, i) => (
               <Link
                 key={to}
