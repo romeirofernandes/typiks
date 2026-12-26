@@ -19,6 +19,8 @@
 /* a first tap on a phone, see useAfterRace. The words change, the size does not */
 :is(.race-btn, .race-quiet)[data-armed] { position: relative; color: transparent; background: var(--primary); }
 :is(.race-btn, .race-quiet)[data-armed]::after { content: "Tap again"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--primary-foreground); }
+.race-less { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 0.5rem; }
+.race-less .race-quiet { margin: 0; }
 .race-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
 
 /* says "Copied" on itself; both labels share one cell, so it never changes size */

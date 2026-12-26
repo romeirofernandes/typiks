@@ -2,20 +2,17 @@ import { useId, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Panel } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
-import { Choices } from "@/components/ui/choices";
 import { ColorPicker } from "@/components/ui/color-picker";
 import { Key } from "@/components/ui/key";
 import { Input } from "@/components/motion/input";
 import { RangeSlider } from "@/components/motion/range-slider";
 import { Switch } from "@/components/motion/switch";
 import { useAuth } from "@/hooks/useAuth";
-import { useDevice } from "@/hooks/useDevice";
 import { usePreferences } from "@/hooks/usePreferences";
 import { apiFetch } from "@/lib/api-client";
 import { setPreferences } from "@/lib/player-preferences";
 import { leaderboardKeys, meKeys } from "@/lib/query-keys";
-import { LookPreview } from "@/race/LookPreview";
-import { LOOKS } from "@/race/looks";
+import { LookChoices } from "@/race/LookChoices";
 
 /** One thing you can change. `k` is the key for it, when it has one. */
 function Row({ label, about, htmlFor, k, children }) {
@@ -74,32 +71,10 @@ function Username({ username }) {
   );
 }
 
-/** The three ways a race can look. The one under the pointer runs; on a phone, the one you picked. */
 function Looks() {
-  const { raceLook } = usePreferences();
-  const thumbs = useDevice() === "thumbs";
-  const [over, setOver] = useState(null);
   return (
     <Panel title={<span className="flex items-center gap-2.5">Race look <Key k="R" /></span>} about="How a race looks to you. The person you race can have another one." className="flex flex-col lg:min-h-0 lg:flex-1" hot>
-      <Choices label="Race look" options={Object.keys(LOOKS)} value={raceLook} onChange={(look) => setPreferences({ raceLook: look })} className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-4 lg:min-h-0 lg:flex-1 lg:grid-rows-[minmax(0,1fr)]">
-        {(look, props) => (
-          <button
-            key={look}
-            {...props}
-            onPointerEnter={() => setOver(look)}
-            onPointerLeave={() => setOver(null)}
-            onFocus={() => setOver(look)}
-            onBlur={() => setOver(null)}
-            className="group flex min-w-0 items-center rounded-xl sm:flex-col sm:items-stretch bg-foreground/8 p-2 text-left outline-none transition-[background-color,scale] duration-150 ease-out hover:bg-foreground/12 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring active:scale-[0.99] aria-checked:bg-primary aria-checked:text-primary-foreground"
-          >
-            <LookPreview look={look} rival="typiks" playing={thumbs ? look === raceLook : look === over} className="max-sm:w-2/5 lg:aspect-auto lg:min-h-0 lg:flex-1" />
-            <span className="block px-2 max-sm:flex-1 max-sm:pl-3 sm:pb-1.5 sm:pt-3">
-              <span className="block text-lg font-medium leading-tight">{LOOKS[look].name}</span>
-              <span className="block text-pretty opacity-75">{LOOKS[look].about}</span>
-            </span>
-          </button>
-        )}
-      </Choices>
+      <LookChoices className="lg:min-h-0 lg:flex-1 lg:grid-rows-[minmax(0,1fr)]" />
     </Panel>
   );
 }

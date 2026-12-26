@@ -6,7 +6,7 @@ import { Sky } from "@/sky/sky";
 import { countSound, goSound, lastSecondsSound, loseSound, missSound, passSound, passedSound, streakNote, winSound } from "@/sound/race";
 import { LOOKS } from "./looks";
 import { isCalm } from "./motion";
-import { Tape } from "./tape";
+import { stageFor } from "./stage";
 import { ThumbBoard } from "./ThumbBoard";
 import { useRaceKeys } from "./useRaceKeys";
 import "./race.css";
@@ -36,9 +36,8 @@ export function RaceScreen({ race, me, rival, result, notice, children }) {
 
   useEffect(() => {
     const { root, stage: host, sky: canvas, flag, clock, count, myWpm, rivalWpm, lead: leadNode } = parts.current;
-    const kind = LOOKS[look];
-    const pushing = kind.sky === "push" && Boolean(race.rival); // nobody to push against when you race alone
-    const stage = new Tape(host, race.text, { lane: kind.lane && Boolean(race.rival), band: kind.band, flag });
+    const pushing = LOOKS[look].sky === "push" && Boolean(race.rival); // nobody to push against when you race alone
+    const stage = stageFor(look, host, race.text, flag);
     const lights = canvas.appendChild(document.createElement("canvas"));
     const sky = Sky.on(lights, pushing ? "push" : "belt");
     let frame = 0;

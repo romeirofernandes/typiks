@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { textFor } from "@shared/race.js";
 import { LOOKS } from "./looks";
 import { isCalm } from "./motion";
-import { Tape } from "./tape";
+import { stageFor } from "./stage";
 import { Replay, pacerKeys } from "./typist";
 import "./tape.css";
 
@@ -40,7 +40,7 @@ export function LookPreview({ look, rival, playing, className }) {
     const canvas = lights.current.appendChild(document.createElement("canvas"));
     canvas.className = "absolute inset-0 size-full";
     const sky = Sky.on(canvas, kind.sky);
-    const tape = new Tape(host, text, { lane: kind.lane, band: kind.band, flag: flag.current });
+    const words = stageFor(look, host, text, flag.current);
     let me = new Replay(MINE);
     let them = new Replay(THEIRS);
     let frame = 0;
@@ -52,9 +52,9 @@ export function LookPreview({ look, rival, playing, className }) {
     const show = (at, dt) => {
       me.goTo(at);
       them.goTo(at);
-      tape.setMine(me.count);
-      tape.setTheirs(them.count);
-      tape.frame(dt);
+      words.setMine(me.count);
+      words.setTheirs(them.count);
+      words.frame(dt);
       if (pushing) {
         const to = 0.5 + 0.44 * Math.tanh((me.count - them.count) / 8);
         split += (to - split) * (dt >= 1 ? 1 : 1 - Math.exp(-4 * dt));
@@ -75,7 +75,7 @@ export function LookPreview({ look, rival, playing, className }) {
     const resize = () => {
       const { width, height } = host.getBoundingClientRect();
       if (!width) return;
-      tape.resize(width, height, { size: Math.max(14, Math.min(width * 0.075, height * 0.17)) });
+      words.resize(width, height, { size: Math.max(14, Math.min(width * 0.075, height * 0.17)) });
       sky?.resize(width, height, pushing ? { x: 0, y: height / 2, s: height * 2 } : { x: width * 0.5, y: height * 1.12, s: 1 }, 1.5);
       sized = true;
       if (!frame) still();
@@ -111,7 +111,7 @@ export function LookPreview({ look, rival, playing, className }) {
       run.current = null;
       cancelAnimationFrame(frame);
       observer.disconnect();
-      tape.destroy();
+      words.destroy();
       sky?.destroy();
       canvas.remove();
     };

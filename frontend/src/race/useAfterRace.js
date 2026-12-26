@@ -42,7 +42,7 @@ export function useAfterRace() {
 
   const onClickCapture = (event) => {
     const button = event.target.closest("a, button");
-    if (!thumbs || !button) return;
+    if (!thumbs || !button || !event.currentTarget.contains(button)) return; // a dialog opened from here is somewhere else on the page
     const stop = () => {
       event.preventDefault();
       event.stopPropagation();

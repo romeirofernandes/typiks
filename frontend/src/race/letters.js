@@ -8,7 +8,8 @@ export class Letters {
     this.done = 0;
   }
 
-  setLayout(layout) {
+  setLayout(layout, lineHeight = 0) {
+    this.lineHeight = lineHeight;
     this.layout = layout;
     this.root.replaceChildren();
     this.words.clear();
@@ -29,7 +30,7 @@ export class Letters {
       const word = this.layout.words[i];
       const node = document.createElement("span");
       node.className = "race-word";
-      node.style.transform = `translateX(${word.x}px)`;
+      node.style.transform = `translate(${word.x}px, ${word.line * this.lineHeight}px)`;
       for (let at = word.start; at < word.end; at++) {
         const letter = node.appendChild(document.createElement("span"));
         letter.textContent = this.text[at];

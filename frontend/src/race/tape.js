@@ -1,14 +1,9 @@
+import { box } from "./box";
 import { Letters, wordAt } from "./letters";
 import { TAPE, THEIRS, toward } from "./motion";
 import { between, layOut } from "./text-layout";
 
 const LINE = 1.5; // line height, in letters
-
-const box = (parent, className) => {
-  const node = parent.appendChild(document.createElement("div"));
-  node.className = className;
-  return node;
-};
 
 /**
  * One line of text. Your caret never moves; the text slides under it.

@@ -1,5 +1,6 @@
 /* The line of words and the caret on it. Needs --mine, and --theirs when somebody else is on it. */
 .race-tape { position: absolute; inset: 0; overflow: hidden; mask-image: linear-gradient(90deg, transparent, black 9%, black 84%, transparent); }
+.race-page { position: absolute; overflow: hidden; }
 .race-letters { position: absolute; top: 0; left: 0; will-change: transform; font-weight: 450; font-kerning: none; font-variant-ligatures: none; letter-spacing: 0; }
 .race-word { position: absolute; top: 0; left: 0; white-space: pre; }
 .race-letters .done { opacity: 0.3; }
@@ -21,4 +22,6 @@
 
 .race-flag { position: absolute; top: 0; left: 0; width: 0; will-change: transform; }
 .race-flag > * { position: absolute; left: -14px; bottom: 0; box-shadow: 0 0 0 2px var(--theirs); }
+.race-flag > * { transition: opacity 120ms ease; }
+.race-flag[data-away] > * { opacity: 0; }
 [data-look="lanes"] .race-flag > * { bottom: auto; top: 4px; }
