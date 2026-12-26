@@ -16,10 +16,6 @@
 .race-caret-rival::before { background: var(--theirs); box-shadow: 0 0 16px rgb(255 171 94 / 0.5); }
 [data-wrong] .race-caret:not(.race-caret-rival)::before { background: #ff5a43; box-shadow: 0 0 18px rgb(255 90 67 / 0.7); }
 
-.race-band { position: absolute; top: 0; left: 0; width: 1px; transform-origin: left; will-change: transform; }
-.race-band::before { content: ""; position: absolute; inset: 14% 0; background: rgb(255 171 94 / 0.2); }
-.race-band[data-lead="me"]::before { background: color-mix(in oklab, var(--mine) 24%, transparent); }
-
 .race-flag { position: absolute; top: 0; left: 0; width: 0; will-change: transform; }
 .race-flag > * { position: absolute; left: -14px; bottom: 0; box-shadow: 0 0 0 2px var(--theirs); }
 .race-flag > * { transition: opacity 120ms ease; }

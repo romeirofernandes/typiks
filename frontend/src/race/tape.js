@@ -7,16 +7,15 @@ const LINE = 1.5; // line height, in letters
 
 /**
  * One line of text. Your caret never moves; the text slides under it.
- * Theirs is on the same line, or on a line of its own below yours (`lane`). `band` fills the distance between you.
+ * Theirs is on the same line, or on a line of its own below yours (`lane`).
  */
 export class Tape {
-  constructor(root, text, { lane, band, flag }) {
+  constructor(root, text, { lane, flag }) {
     this.root = root;
     this.text = text;
     this.flag = flag;
     this.mine = this.theirs = this.count = 0;
     this.view = box(root, "race-tape");
-    this.band = band && flag ? box(this.view, "race-band") : null; // first, so it is behind the letters
     this.letters = new Letters(this.view, text);
     this.lane = lane ? new Letters(this.view, text, "race-letters race-lane") : null;
     this.rivalCaret = flag ? box(this.view, "race-caret race-caret-rival") : null;
@@ -42,7 +41,6 @@ export class Tape {
     this.caret.style.height = `${this.line}px`;
     this.caretAt = null; // the line may have moved up or down
     if (this.rivalCaret) this.rivalCaret.style.height = `${this.line}px`;
-    if (this.band) this.band.style.height = `${this.line}px`;
     this.place();
   }
 
@@ -87,9 +85,6 @@ export class Tape {
     const y = this.lane ? this.laneTop : this.top;
     this.rivalCaret.style.transform = `translate3d(${at}px, ${y}px, 0)`;
     this.flag.style.transform = `translate3d(${seen}px, ${this.lane ? y + this.line : y}px, 0)`;
-    if (!this.band) return;
-    this.band.dataset.lead = seen < this.anchor ? "me" : "rival";
-    this.band.style.transform = `translate3d(${Math.min(seen, this.anchor)}px, ${this.top}px, 0) scaleX(${Math.abs(seen - this.anchor)})`;
   }
 
   destroy() {
