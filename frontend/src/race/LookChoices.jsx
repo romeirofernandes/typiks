@@ -27,7 +27,6 @@ export function LookChoices({ className }) {
           <LookPreview look={look} rival="typiks" playing={thumbs ? look === raceLook : look === over} className="max-sm:w-2/5 lg:aspect-auto lg:min-h-0 lg:flex-1" />
           <span className="block px-2 max-sm:flex-1 max-sm:pl-3 sm:pb-1.5 sm:pt-3">
             <span className="block text-lg font-medium leading-tight">{LOOKS[look].name}</span>
-            <span className="block text-pretty opacity-75">{LOOKS[look].about}</span>
           </span>
         </button>
       )}

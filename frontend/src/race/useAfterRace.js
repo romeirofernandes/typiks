@@ -8,7 +8,7 @@ const ARMED_MS = 2500;
 
 /**
  * For whatever holds the buttons that show up after a race. On a phone they are where the keyboard just was, so there a
- * button takes two taps: the first one only says "Tap again". Copying or sending something is harmless and takes one.
+ * button takes two taps: the first one only says "Tap again". Copying or sending something is harmless and takes one, and so does the cross, which is nowhere near.
  */
 export function useAfterRace() {
   const thumbs = useDevice() === "thumbs";
@@ -48,7 +48,7 @@ export function useAfterRace() {
       event.stopPropagation();
     };
     if (settling) return stop();
-    if (button.matches(".copy-btn")) return;
+    if (button.matches(".copy-btn, .race-close")) return;
     const second = armed.current?.button === button;
     disarm();
     if (second) return;

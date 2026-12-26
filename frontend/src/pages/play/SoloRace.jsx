@@ -18,8 +18,8 @@ import { WORDS_VERSION } from "@shared/race-words.js";
 
 const NOTES = { recorded: "Recorded earlier", challenge: "Recorded earlier", pacer: "Computer", standin: "Computer" };
 const LINES = {
-  recorded: "Nobody was online, so this was a race they ran earlier. Your rating stays the same.",
-  pacer: "Nobody was online, so this was the computer. Your rating stays the same.",
+  recorded: "They raced this earlier, so your rating stays.",
+  pacer: "That was the computer, so your rating stays.",
 };
 
 function newRace(rival) {
@@ -81,10 +81,13 @@ export function SoloRace({ rival }) {
       me={{ name: me?.username ?? "You" }}
       rival={them}
       result={(
-        <RaceResult race={race} rival={them} line={LINES[rival.kind]} next={next} onLeave={leave}>
+        <RaceResult race={race} rival={them} line={LINES[rival.kind]} next={next} onLeave={leave} share={(
+          <>
+            {runId ? <CopyButton quiet k="L" icon={<Link01Icon size={18} />} run={() => shareChallenge(runId, race.me.wpm(race.durationMs))}>Challenge</CopyButton> : null}
+            <CopyButton quiet k="C" icon={<Image01Icon size={18} />} run={() => sharePoster(racePoster({ race, name: me?.username ?? "You", rival: rival.name }))}>Share</CopyButton>
+          </>
+        )}>
           <button type="button" className="race-btn" data-quiet onClick={again}>Try again <Key k="T" /></button>
-          {runId ? <CopyButton k="L" icon={<Link01Icon size={18} />} run={() => shareChallenge(runId, race.me.wpm(race.durationMs))}>Challenge a friend</CopyButton> : null}
-          <CopyButton what="image" k="C" icon={<Image01Icon size={18} />} run={() => sharePoster(racePoster({ race, name: me?.username ?? "You", rival: rival.name }))} />
         </RaceResult>
       )}
     />

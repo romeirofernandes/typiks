@@ -1,4 +1,5 @@
 import { Suspense, lazy } from "react";
+import { Cancel01Icon } from "hugeicons-react";
 import { NumberTicker } from "@/components/motion/number-ticker";
 import { Key } from "@/components/ui/key";
 import { ACCENTS } from "@/lib/accents";
@@ -22,11 +23,11 @@ function headline(race, name, left) {
 }
 
 /**
- * How it went, and what next. Other choices go in as children.
+ * How it went, and what next. Other races go in as children, ways to share it in `share`.
  * `board` is for races with more than two people, who need more than a headline.
  * `line` is one sentence under the numbers, about the rating for example.
  */
-export function RaceResult({ race, rival, title, board, line, next, onLeave, children }) {
+export function RaceResult({ race, rival, title, board, line, next, share, onLeave, children }) {
   const { me, outcome } = race;
   const afterRace = useAfterRace();
 
@@ -44,7 +45,6 @@ export function RaceResult({ race, rival, title, board, line, next, onLeave, chi
       </p>
       <dl>
         <div><dt>Accuracy</dt><dd>{Math.round(me.accuracy)}%</dd></div>
-        <div><dt>Clean words in a row</dt><dd>{me.bestStreak}</dd></div>
         {race.rival && !board ? <div><dt>{rival.name}</dt><dd>{Math.round(race.rival.wpm(race.durationMs))} wpm</dd></div> : null}
       </dl>
       {board}
@@ -54,9 +54,10 @@ export function RaceResult({ race, rival, title, board, line, next, onLeave, chi
         {children}
       </div>
       <div className="race-less">
+        {share}
         <TryLooks />
-        <button type="button" className="race-quiet" onClick={onLeave}>Done <Key k="Escape" /></button>
       </div>
+      <button type="button" className="race-close" aria-label="Done" onClick={onLeave}><Key k="Escape" /><Cancel01Icon size={20} aria-hidden="true" /></button>
     </section>
   );
 }

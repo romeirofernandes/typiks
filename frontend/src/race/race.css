@@ -41,6 +41,8 @@
 .race-stage { position: relative; min-height: 0; opacity: 0; transition: opacity 200ms ease; }
 .race-stage[data-ready] { opacity: 1; }
 .race[data-phase="finished"] .race-stage { opacity: 0; }
+/* the result says all of it again */
+.race[data-phase="finished"] .race-top { visibility: hidden; }
 /* ---------- before and after ---------- */
 .race-count { position: absolute; inset: 0 0 58%; display: grid; place-items: end center; pointer-events: none; }
 .race-count span { font-size: clamp(5rem, 2rem + 10.5vw, 10rem); line-height: 1; font-weight: 500; letter-spacing: -0.04em; }
@@ -57,6 +59,9 @@
 .race-result dd { font-size: 1.25rem; font-weight: 500; font-variant-numeric: tabular-nums; }
 .race-line { min-height: 1.5em; margin: 1rem 0 1.25rem; color: var(--dim); font-variant-numeric: tabular-nums; }
 .race-line b { font-weight: 500; color: var(--bone); }
+.race-close { position: absolute; top: max(1rem, env(safe-area-inset-top)); right: clamp(0.75rem, 3vw, 2.5rem); display: flex; align-items: center; justify-content: center; gap: 0.625rem; min-width: 48px; height: 48px; border-radius: 12px; color: var(--dim); transition: color 150ms ease; }
+.race-close:hover { color: var(--bone); }
+.race-close:focus-visible { outline: 2px solid var(--primary); }
 .race-confetti { position: fixed !important; }
 @keyframes race-in { from { opacity: 0; } }
 

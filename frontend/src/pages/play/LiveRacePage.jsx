@@ -38,10 +38,10 @@ function ratingLine({ ratings, me, race }) {
   if (race.missed) return `You were offline when time ran out, so your last ${race.missed === 1 ? "letter" : `${race.missed} letters`} did not count.`;
   const mine = ratings?.[me.id];
   if (!mine) return null;
-  if (mine.often) return "You two have raced a lot today, so this one does not change your rating.";
+  if (mine.often) return "You two raced a lot today, so your rating stays.";
   const change = mine.after - mine.before;
-  if (!change) return <>Your rating stays at <b>{mine.after}</b></>;
-  return <>Your rating went {change > 0 ? "up" : "down"} {Math.abs(change)} to <b>{mine.after}</b></>;
+  if (!change) return <>Rating <b>{mine.after}</b></>;
+  return <>Rating <b>{mine.after}</b>, {change > 0 ? "up" : "down"} {Math.abs(change)}</>;
 }
 
 function Rematch({ me, rival, rematch, onAsk }) {
@@ -104,10 +104,13 @@ function LiveRace({ gameId }) {
       rival={them}
       notice={notice}
       result={(
-        <RaceResult race={race} rival={them} title={title} line={foul ?? ratingLine(state)} next={{ label: "Next race", onClick: next }} onLeave={leave}>
+        <RaceResult race={race} rival={them} title={title} line={foul ?? ratingLine(state)} next={{ label: "Next race", onClick: next }} onLeave={leave} share={foul ? null : (
+          <>
+            {runId ? <CopyButton quiet k="L" icon={<Link01Icon size={18} />} run={() => shareChallenge(runId, race.me.wpm(race.durationMs))}>Challenge</CopyButton> : null}
+            <CopyButton quiet k="C" icon={<Image01Icon size={18} />} run={() => sharePoster(racePoster({ race, name: me.username, rival: rival.username }))}>Share</CopyButton>
+          </>
+        )}>
           {online && !foul ? <Rematch {...state} onAsk={() => link.rematch()} /> : null}
-          {runId && !foul ? <CopyButton k="L" icon={<Link01Icon size={18} />} run={() => shareChallenge(runId, race.me.wpm(race.durationMs))}>Challenge a friend</CopyButton> : null}
-          {foul ? null : <CopyButton what="image" k="C" icon={<Image01Icon size={18} />} run={() => sharePoster(racePoster({ race, name: me.username, rival: rival.username }))} />}
         </RaceResult>
       )}
     />

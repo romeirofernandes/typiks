@@ -68,9 +68,8 @@ function RoomRace({ race, link, online, room, result }) {
           line={host ? problem : "The host can start the next one"}
           next={host && !problem ? { label: "Race again", onClick: () => link.start() } : { label: "Back to the room", onClick: back }}
           onLeave={back}
-        >
-          <CopyButton what="image" k="C" icon={<Image01Icon size={18} />} run={() => sharePoster({ ...racePoster({ race, name: nameOf(me), rival: racers.length === 2 ? rival.name : null }), ...(racers.length > 2 ? { headline: titleFor(result, race.outcome, me) } : null) })} />
-        </RaceResult>
+          share={<CopyButton quiet k="C" icon={<Image01Icon size={18} />} run={() => sharePoster({ ...racePoster({ race, name: nameOf(me), rival: racers.length === 2 ? rival.name : null }), ...(racers.length > 2 ? { headline: titleFor(result, race.outcome, me) } : null) })}>Share</CopyButton>}
+        />
       ) : null}
     >
       {racers.length > 2 ? <Standings race={race} racers={racers} me={me} /> : null}

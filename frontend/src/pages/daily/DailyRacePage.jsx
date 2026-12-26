@@ -33,9 +33,12 @@ function Outcome({ race, name, onLeave }) {
   const wpm = race.me.wpm(race.durationMs);
   const picture = () => sharePoster({ ...racePoster({ race, name }), headline: `Number ${mine.place} of ${board.total} today` });
   return (
-    <RaceResult race={race} title={caught ? "You were disqualified" : undefined} line={line} next={{ label: "See today’s board", onClick: onLeave }} onLeave={onLeave}>
-      {mine ? <CopyButton what="the link" k="L" icon={<Link01Icon size={18} />} run={() => shareDaily({ ...board, wpm, place: mine.place })} /> : null}
-      {mine ? <CopyButton what="image" k="C" icon={<Image01Icon size={18} />} run={picture} /> : null}
+    <RaceResult race={race} title={caught ? "You were disqualified" : undefined} line={line} next={{ label: "See today’s board", onClick: onLeave }} onLeave={onLeave} share={mine ? (
+      <>
+        <CopyButton quiet k="L" icon={<Link01Icon size={18} />} run={() => shareDaily({ ...board, wpm, place: mine.place })}>Link</CopyButton>
+        <CopyButton quiet k="C" icon={<Image01Icon size={18} />} run={picture}>Image</CopyButton>
+      </>
+    ) : null}>
       {isError ? <button type="button" className="race-btn" data-quiet disabled={isFetching} onClick={() => refetch()}>Try again <Key k="T" /></button> : null}
     </RaceResult>
   );
