@@ -2,9 +2,9 @@ const canvas = typeof document === "undefined" ? null : document.createElement("
 
 /**
  * Where every letter goes, worked out once from the font instead of asked of the page on every key.
- * `x[i]` is the left edge of the letter at i; there is one more entry for the caret after the last one.
+ * `x[i]` and `line[i]` belong to the letter at i; there is one more entry for the caret after the last one.
  */
-export function layOut(text, { size, family, weight }) {
+export function layOut(text, { size, family, weight, width = Infinity }) {
   canvas.font = `${weight} ${size}px ${family}`;
   canvas.fontKerning = "none"; // every letter keeps its own width, on the canvas and on the page
   const widths = new Map();
@@ -13,15 +13,28 @@ export function layOut(text, { size, family, weight }) {
     return widths.get(char);
   };
   const x = new Float64Array(text.length + 1);
-  for (let i = 0; i < text.length; i++) x[i + 1] = x[i] + widthOf(text[i]);
+  const line = new Uint16Array(text.length + 1);
   const words = [];
+  let at = 0;
+  let row = 0;
   for (let start = 0; start < text.length; ) {
     const space = text.indexOf(" ", start);
     const end = space === -1 ? text.length : space;
-    words.push({ start, end, x: x[start] });
+    let wide = 0;
+    for (let i = start; i < end; i++) wide += widthOf(text[i]);
+    if (at > 0 && at + wide > width) {
+      at = 0;
+      row += 1;
+    }
+    words.push({ start, end, line: row, x: at });
+    for (let i = start; i <= end; i++) {
+      x[i] = at;
+      line[i] = row;
+      at += i < end ? widthOf(text[i]) : widthOf(" ");
+    }
     start = end + 1;
   }
-  return { x, words };
+  return { x, line, words, lines: row + 1 };
 }
 
 /** The place between two letters, for a caret on its way from one to the next. */

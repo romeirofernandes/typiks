@@ -4,6 +4,7 @@ import { Key } from "@/components/ui/key";
 import { ACCENTS } from "@/lib/accents";
 import { getPreferences } from "@/lib/player-preferences";
 import { isCalm } from "./motion";
+import { TryLooks } from "./TryLooks";
 import { useAfterRace } from "./useAfterRace";
 
 const Confetti = lazy(() => import("react-confetti"));
@@ -52,7 +53,10 @@ export function RaceResult({ race, rival, title, board, line, next, onLeave, chi
         <button type="button" className="race-btn" onClick={next.onClick}>{next.label} <Key k="Enter" /></button>
         {children}
       </div>
-      <button type="button" className="race-quiet" onClick={onLeave}>Done <Key k="Escape" /></button>
+      <div className="race-less">
+        <TryLooks />
+        <button type="button" className="race-quiet" onClick={onLeave}>Done <Key k="Escape" /></button>
+      </div>
     </section>
   );
 }
