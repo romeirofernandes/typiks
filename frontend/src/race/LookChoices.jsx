@@ -13,7 +13,7 @@ export function LookChoices({ className }) {
   const thumbs = useDevice() === "thumbs";
   const [over, setOver] = useState(null);
   return (
-    <Choices label="Race look" options={Object.keys(LOOKS)} value={raceLook} onChange={(look) => setPreferences({ raceLook: look })} className={cn("grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4", className)}>
+    <Choices label="Race look" options={Object.keys(LOOKS)} value={raceLook} onChange={(look) => setPreferences({ raceLook: look })} className={cn("grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-4", className)}>
       {(look, props) => (
         <button
           key={look}
