@@ -1,0 +1,11 @@
+/* the same 400ms as the number in sky/number-sky.js */
+.roll { display: inline-block; white-space: pre; font-variant-numeric: tabular-nums; }
+.roll-place { position: relative; display: inline-block; clip-path: inset(-0.12em 0); }
+.roll-now, .roll-before { display: inline-block; }
+.roll-now[data-rolls] { animation: roll-in 400ms cubic-bezier(0.16, 1, 0.3, 1), roll-show 100ms linear; }
+.roll-before { position: absolute; inset: 0; opacity: 0; animation: roll-out 400ms cubic-bezier(0.16, 1, 0.3, 1), roll-hide 180ms linear; }
+@keyframes roll-in { from { transform: translateY(-0.85em); } }
+@keyframes roll-out { to { transform: translateY(0.85em); } }
+@keyframes roll-show { from { opacity: 0; } }
+@keyframes roll-hide { from { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .roll-now[data-rolls], .roll-before { animation: none; } }

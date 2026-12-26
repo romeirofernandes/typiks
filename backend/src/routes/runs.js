@@ -6,6 +6,7 @@ import { WORDS_VERSION } from '../../../shared/race-words.js';
 import { runs, users } from '../db/schema.js';
 import { requireFirebaseAuth } from '../middleware/firebaseAuth.js';
 import { notBanned } from '../services/fair-play.js';
+import { countGame } from '../services/game-count.js';
 import { runRow, worthKeeping } from '../services/race-results.js';
 import { countRace } from '../services/usage.js';
 
@@ -59,6 +60,7 @@ runsRouter.post('/', requireAuth, async (c) => {
 	const db = drizzle(c.env.DB);
 	const { uid: userId } = c.get('auth');
 	const counted = countRace(db, { userId, device, kind: 'solo' });
+	if (keys.length) c.executionCtx.waitUntil(countGame(c.env));
 	if (words !== WORDS_VERSION || !worthKeeping(keys)) {
 		if (keys.length) await counted;
 		return c.json({ id: null }); // fine to have done, not worth keeping

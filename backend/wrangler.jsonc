@@ -80,6 +80,10 @@
 			{
 				"name": "PRESENCE_HUB",
 				"class_name": "PresenceHub"
+			},
+			{
+				"name": "GAME_COUNTER",
+				"class_name": "GameCounter"
 			}
 		]
 	},
@@ -99,6 +103,10 @@
 		{
 			"tag": "v4",
 			"new_sqlite_classes": ["MatchmakingRoom"]
+		},
+		{
+			"tag": "v5",
+			"new_sqlite_classes": ["GameCounter"]
 		}
 	]
 }
