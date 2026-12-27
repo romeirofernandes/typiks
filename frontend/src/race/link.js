@@ -7,6 +7,7 @@ import { OnlineRace } from "./online-race";
 const FLUSH_MS = 40; // a few keys a message instead of one each, and still quicker than anyone can see
 const PING_MS = 1000;
 const FIRST_PINGS = [0, 60, 120, 200, 300]; // a good idea of the server's clock before the race needs it
+const QUIET_PING_MS = 5000; // between races, when all we want to know is whether we are still connected
 const SILENT_MS = 3500; // a ping unanswered for this long: the connection is gone, whatever the browser thinks
 const RETRY_MS = [250, 500, 1000, 1000, 1000, 1000, 1500]; // stays quick: a race is only 15 seconds
 const SIGN_IN_TRIES = 3;
@@ -27,6 +28,7 @@ export class Link extends Emitter {
   #flushTimer = 0;
   #retryTimer = 0;
   #pingTimers = [];
+  #pingedAt = 0;
   #unanswered = null; // when the oldest ping still without an answer went out
   #tries = 0;
   #signInTries = 0;
@@ -83,8 +85,9 @@ export class Link extends Emitter {
     this.#socket = socket;
     const mine = (listener) => (event) => { if (this.#socket === socket) listener(event); };
     socket.onopen = mine(() => {
-      this.#pingTimers = FIRST_PINGS.map((wait) => setTimeout(this.#ping, wait));
-      this.#pingTimers.push(setInterval(this.#ping, PING_MS));
+      this.#pingTimers = [];
+      this.#setClockSoon();
+      this.#pingTimers.push(setInterval(this.#check, PING_MS));
       this.getToken(this.#signInTries > 0).then(
         mine((idToken) => this.send({ type: "HELLO", idToken, ...this.hello })),
         mine(() => this.#lost())
@@ -92,7 +95,7 @@ export class Link extends Emitter {
     });
     socket.onmessage = mine((event) => {
       this.#unanswered = null;
-      this.#receive(JSON.parse(event.data));
+      if (event.data !== "pong") this.#receive(JSON.parse(event.data));
     });
     socket.onclose = mine((event) => {
       if (event.reason === REPLACED) this.#stop("elsewhere");
@@ -100,7 +103,7 @@ export class Link extends Emitter {
     });
     // a socket that never opens can take minutes to say so
     this.#unanswered = performance.now();
-    this.#pingTimers = [setTimeout(this.#ping, SILENT_MS + 1000)];
+    this.#pingTimers = [setTimeout(this.#check, SILENT_MS + 1000)];
   }
 
   #drop() {
@@ -130,12 +133,33 @@ export class Link extends Emitter {
     this.set({ online: false, stopped });
   }
 
+  #setClockSoon() {
+    this.#pingTimers.push(...FIRST_PINGS.map((wait) => setTimeout(this.#ping, wait)));
+  }
+
+  /** Asks for the server's clock as well, for the race. */
   #ping = () => {
     const now = performance.now();
+    if (this.send({ type: "PING", c: now })) this.#pinged(now);
+  };
+
+  #pinged(now) {
+    this.#pingedAt = now;
+    this.#unanswered ??= now;
+  }
+
+  #check = () => {
+    const now = performance.now();
+    const { race } = this.state;
     // also ends the race on time in a tab nobody is looking at, where frames stand still
-    this.state.race?.tick(now);
+    race?.tick(now);
     if (this.#unanswered !== null && now - this.#unanswered > SILENT_MS) return this.#lost();
-    if (this.send({ type: "PING", c: now })) this.#unanswered ??= now;
+    if (race && race.phase !== "finished") return this.#ping();
+    // the room sleeps between races, and this does not wake it: a tab left open on a result costs nothing
+    if (now - this.#pingedAt >= QUIET_PING_MS && this.#socket?.readyState === WebSocket.OPEN) {
+      this.#socket.send("ping");
+      this.#pinged(now);
+    }
     return undefined;
   };
 
@@ -187,7 +211,10 @@ export class Link extends Emitter {
     if (!race) return null;
     const { startAt, keys, misses } = race;
     let mine = this.state.race;
-    if (mine?.id !== startAt || keys.length > mine.me.count) mine = this.#newRace(race);
+    if (mine?.id !== startAt || keys.length > mine.me.count) {
+      mine = this.#newRace(race);
+      this.#setClockSoon(); // it may be a while since the last race
+    }
     this.#sent = keys.length;
     this.#sentMisses = misses;
     return mine;
