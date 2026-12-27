@@ -21,7 +21,7 @@ const EMPTY_MS = 10 * 60_000; // long enough to send someone the link from anoth
 export class PrivateRoom extends RaceRoom {
 	async fetch(request) {
 		await this.ready;
-		if (request.headers.get('upgrade') === 'websocket') return this.openSocket(request);
+		if (request.headers.get('upgrade') === 'websocket') return this.openSocket();
 		const { pathname } = new URL(request.url);
 		if (pathname === '/create') {
 			if (this.race) return this.jsonResponse({ error: 'Taken' }, 409);

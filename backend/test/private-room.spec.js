@@ -4,7 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { matchParticipants, matches, users } from '../src/db/schema.js';
 import { PrivateRoom, resultOf } from '../src/durable-objects/PrivateRoom.js';
 import { TIMING } from '../src/durable-objects/RaceRoom.js';
-import { Browser, humanKeys, memoryStorage } from './race-harness.js';
+import { Browser, humanKeys, memoryStorage, roomState } from './race-harness.js';
 import { ensureSchema } from './schema.js';
 
 const db = drizzle(env.DB);
@@ -13,8 +13,8 @@ const PEOPLE = ['ann', 'bob', 'cat', 'dan', 'eve', 'fay', 'gus', 'hal', 'ivy'];
 let clock;
 let storage;
 
-function wake() {
-	const room = new PrivateRoom({ storage }, { DB: env.DB });
+function wake(asleep = false) {
+	const room = new PrivateRoom(roomState(storage, asleep), { DB: env.DB });
 	room.now = () => clock;
 	room.authenticateAndGetPlayerId = async ({ idToken }) => idToken;
 	return room;
@@ -212,6 +212,30 @@ describe('a race', () => {
 		await race(room, { ann: 40 }, [ann]);
 		await pass(room, 500 + TIMING.away);
 		expect(ann.last('ROOM').result.order[0].id).toBe('ann');
+	});
+
+	it('sleeps between races, and is the same room when it wakes up', async () => {
+		const first = await open();
+		const people = [await join(first, 'ann'), await join(first, 'bob'), await join(first, 'cat')];
+		const [ann, bob, cat] = people;
+		const sleep = () => {
+			const room = wake(true);
+			people.forEach((browser) => { browser.room = room; });
+			return room;
+		};
+		sleep();
+		await cat.drop();
+		await settle();
+		expect(ann.last('ROOM').members[2]).toMatchObject({ id: 'cat', away: true });
+		sleep();
+		await bob.say({ type: 'LEAVE' });
+		expect(names(ann)).toEqual(['ann', 'cat']);
+		const room = sleep();
+		expect([room.isHere('ann'), room.isHere('bob')]).toEqual([true, false]);
+		await bob.connect();
+		await ann.say({ type: 'START' });
+		await race(room, { ann: 40, bob: 20 }, [ann, bob]);
+		expect(bob.last('ROOM').result.order[0].id).toBe('ann');
 	});
 
 	it('carries on after the server restarts', async () => {

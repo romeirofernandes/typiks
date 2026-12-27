@@ -1,6 +1,6 @@
 import { canFollow, isBurst } from '../../../shared/race.js';
 import { logger } from '../services/logger.js';
-import { WSCoordinator } from './WSCoordinator.js';
+import { GREETING_MS, WSCoordinator } from './WSCoordinator.js';
 
 const STATE_KEY = 'race';
 
@@ -28,8 +28,11 @@ export const COUNTDOWN = 'countdown'; // also covers the race itself: from start
  * keeps its own and sends everything again when it reconnects, so losing this object in the middle of a race loses
  * nothing. Every deadline is one alarm that calls `advance`, so there are no timers to lose either.
  *
- * In:  HELLO {idToken}, KEYS {at, from, t, misses}, DONE {at, count, misses}, LEAVE, PING {c}
- * Out: KEYS {at, id, from, t}, RESEND {from}, PONG {c, s}, ERROR {error}
+ * Between races it sleeps, since people can look at a result for a long time. The connections stay open meanwhile, and
+ * each one carries who it belongs to. Nobody typing means nobody sends PING but "ping", which is answered without waking us.
+ *
+ * In:  "ping", HELLO {idToken}, KEYS {at, from, t, misses}, DONE {at, count, misses}, LEAVE, PING {c}
+ * Out: "pong", KEYS {at, id, from, t}, RESEND {from}, PONG {c, s}, ERROR {error}
  * `at` is the startAt of the race a message is about, so one that arrives late can never land in the next race.
  *
  * A room fills in: everyone(), durationMs(), dueTimes(race), hello(), receive(playerId, message), advance(), write(entry).
@@ -41,6 +44,9 @@ export class RaceRoom extends WSCoordinator {
 		this.typing = new Map(); // playerId -> { keys, misses, done, burst, refused, first }
 		this.heardAt = new Map(); // playerId -> when
 		this.saving = null;
+		this.greetings = new Map(); // sessionId -> timer, for who has not said HELLO yet
+		this.state.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
+		this.wake();
 		this.ready = this.storage?.get(STATE_KEY).then((race) => {
 			this.race = race ?? null;
 			if (race?.typed) this.typing = new Map(race.typed);
@@ -51,11 +57,83 @@ export class RaceRoom extends WSCoordinator {
 		return Date.now();
 	}
 
-	openSocket(request) {
+	openSocket() {
 		const [client, server] = Object.values(new WebSocketPair());
-		this.handleSession(server, request);
+		this.handleSession(server);
 		return new Response(null, { status: 101, webSocket: client });
 	}
+
+	// ----- connections that outlive us -----
+
+	handleSession(webSocket) {
+		const sessionId = this.generateSessionId();
+		this.registerSession(sessionId, webSocket);
+		this.state.acceptWebSocket(webSocket);
+		webSocket.serializeAttachment({ sessionId, order: this.getSessionOrder(sessionId), playerId: null });
+		this.greetings.set(sessionId, setTimeout(() => this.closeSession(sessionId, 1008, 'No greeting'), GREETING_MS));
+	}
+
+	/** After a sleep: the same people are still here. */
+	wake() {
+		for (const webSocket of this.state.getWebSockets()) {
+			const { sessionId, order, playerId } = webSocket.deserializeAttachment() ?? {};
+			if (!sessionId) continue; // also the one that is just closing: that may be what woke us, and the others have to hear it
+			this.sessions.set(sessionId, webSocket);
+			this.sessionOrder.set(sessionId, order);
+			this.nextSessionOrder = Math.max(this.nextSessionOrder, order + 1);
+			if (playerId && order > this.getSessionOrder(this.playerToSession.get(playerId))) this.playerToSession.set(playerId, sessionId);
+		}
+	}
+
+	async webSocketMessage(webSocket, data) {
+		const message = this.parseMessage(data);
+		if (typeof message?.type !== 'string') return;
+		const { sessionId } = webSocket.deserializeAttachment();
+		try {
+			await this.handleMessage(message, {
+				sessionId,
+				webSocket,
+				getPlayerId: () => webSocket.deserializeAttachment().playerId,
+				setPlayerId: (playerId) => {
+					webSocket.serializeAttachment({ ...webSocket.deserializeAttachment(), playerId });
+					this.greeted(sessionId);
+				},
+			});
+		} catch (error) {
+			logger.error('Handling a message failed', { type: message.type, error: error?.message });
+		}
+	}
+
+	async webSocketClose(webSocket) {
+		try {
+			webSocket.close(1000);
+		} catch {
+			// it is already gone
+		}
+		const { sessionId, playerId } = webSocket.deserializeAttachment();
+		this.greeted(sessionId);
+		await this.ready; // this can be what woke us
+		this.handleSessionTermination(sessionId, playerId);
+	}
+
+	webSocketError(webSocket) {
+		return this.webSocketClose(webSocket);
+	}
+
+	closeSession(sessionId, ...why) {
+		const webSocket = this.sessions.get(sessionId);
+		// it is nobody's from here on, also when we wake up before it is really gone
+		webSocket?.serializeAttachment({ ...webSocket.deserializeAttachment(), playerId: null });
+		super.closeSession(sessionId, ...why);
+	}
+
+	/** No longer waiting for a HELLO. A timer that is still running would keep us awake. */
+	greeted(sessionId) {
+		clearTimeout(this.greetings.get(sessionId));
+		this.greetings.delete(sessionId);
+	}
+
+	// ----- the room -----
 
 	/** Remember where we are, and wake up when the next thing is due. */
 	async persist() {

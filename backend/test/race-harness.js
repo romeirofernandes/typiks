@@ -24,6 +24,17 @@ export function memoryStorage() {
 	};
 }
 
+/** What Cloudflare gives a room. A real restart cuts every connection; after a sleep (`asleep`) they are all still there. */
+export function roomState(storage, asleep = false) {
+	if (!asleep) storage.sockets = [];
+	return {
+		storage,
+		acceptWebSocket: (socket) => storage.sockets.push(socket),
+		getWebSockets: () => storage.sockets.filter(({ gone }) => !gone),
+		setWebSocketAutoResponse() {},
+	};
+}
+
 /** One tab, talking to a room the way a browser does. */
 export class Browser {
 	constructor(room, id, hello = {}) {
@@ -33,23 +44,27 @@ export class Browser {
 	}
 	connect() {
 		const inbox = (this.inbox = []);
-		this.listeners = {};
+		let attachment = null;
 		const socket = (this.socket = {
 			readyState: 1,
-			accept() {},
-			addEventListener: (name, listener) => { this.listeners[name] = listener; },
+			serializeAttachment: (value) => { attachment = structuredClone(value); },
+			deserializeAttachment: () => structuredClone(attachment),
 			send: (text) => inbox.push(JSON.parse(text)),
-			close: (code, reason) => { socket.readyState = 3; this.closed = reason; },
+			close: (code, reason) => {
+				if (socket.readyState === 1) this.closed = reason;
+				socket.readyState = 3;
+			},
 		});
 		this.room.handleSession(socket);
 		return this.say({ type: 'HELLO', idToken: this.id, ...this.hello });
 	}
 	say(message) {
-		return this.listeners.message({ data: JSON.stringify(message) });
+		return this.room.webSocketMessage(this.socket, JSON.stringify(message));
 	}
 	drop() {
 		this.socket.readyState = 3;
-		this.listeners.close();
+		const { socket } = this;
+		return this.room.webSocketClose(socket).then(() => { socket.gone = true; });
 	}
 	last(type) {
 		return this.inbox.findLast((message) => message.type === type);

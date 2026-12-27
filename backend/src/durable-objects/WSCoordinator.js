@@ -2,7 +2,7 @@ import { verifyFirebaseIdToken } from '../middleware/firebaseAuth.js';
 import { generateEntityId as createId } from '../services/ids.js';
 
 /** Every browser says who it is straight away. A connection that does not is not one of ours. */
-const GREETING_MS = 15_000;
+export const GREETING_MS = 15_000;
 
 // WSCoordinator is the shared WebSocket + session + auth machinery every
 // Durable Object with players in it uses: message parsing, checking who someone

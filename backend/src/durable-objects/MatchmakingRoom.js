@@ -124,6 +124,7 @@ export class MatchmakingRoom extends WSCoordinator {
 		try {
 			const room = this.env.GAME_ROOM.get(this.env.GAME_ROOM.idFromName(`game-${gameId}`));
 			const response = await room.fetch('https://typiks/init', { method: 'POST', body: JSON.stringify(init) });
+			await response.text(); // an answer nobody reads keeps that room awake
 			if (!response.ok) throw new Error(`status ${response.status}`);
 		} catch (error) {
 			logger.error('Opening a race failed', { error: error?.message });

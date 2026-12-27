@@ -21,7 +21,7 @@ const VOID = 'void';
 export class GameRoom extends RaceRoom {
 	async fetch(request) {
 		await this.ready;
-		if (request.headers.get('upgrade') === 'websocket') return this.openSocket(request);
+		if (request.headers.get('upgrade') === 'websocket') return this.openSocket();
 		if (request.method === 'POST' && new URL(request.url).pathname === '/init') {
 			await this.init(await request.json());
 			return this.jsonResponse({ ok: true });

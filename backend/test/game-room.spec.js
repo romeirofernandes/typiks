@@ -6,7 +6,7 @@ import { matchParticipants, matches, playerStats, rankedGameLogs, runs, strikes,
 import { GameRoom } from '../src/durable-objects/GameRoom.js';
 import { TIMING } from '../src/durable-objects/RaceRoom.js';
 import { runRow } from '../src/services/race-results.js';
-import { Browser, humanKeys, memoryStorage } from './race-harness.js';
+import { Browser, humanKeys, memoryStorage, roomState } from './race-harness.js';
 import { ensureSchema } from './schema.js';
 
 const db = drizzle(env.DB);
@@ -15,10 +15,16 @@ const START = 1_700_000_000_000;
 let clock;
 let storage;
 
-function openRoom(DB = env.DB) {
-	const room = new GameRoom({ storage }, { DB });
+function openRoom(DB = env.DB, asleep = false) {
+	const room = new GameRoom(roomState(storage, asleep), { DB });
 	room.now = () => clock;
 	room.authenticateAndGetPlayerId = async ({ idToken }) => idToken;
+	return room;
+}
+/** The room went to sleep and something woke it: nothing in memory, the same connections. */
+function sleep(...browsers) {
+	const room = openRoom(env.DB, true);
+	browsers.forEach((browser) => { browser.room = room; });
 	return room;
 }
 /** Let time pass the way it really does: every alarm on the way goes off. */
@@ -106,7 +112,7 @@ describe('when a connection breaks', () => {
 		await toStart(room);
 		await pass(room, 6000);
 		await ann.type(humanKeys(30));
-		ann.drop();
+		await ann.drop();
 		expect(bob.last('PRESENCE')).toMatchObject({ away: true });
 		await ann.connect();
 		expect(ann.last('STATE').me.keys).toHaveLength(30);
@@ -129,7 +135,7 @@ describe('when a connection breaks', () => {
 		await toStart(room);
 		await pass(room, 6000);
 		await bob.type(humanKeys(40));
-		ann.drop();
+		await ann.drop();
 		await toEnd(room, bob);
 		await bob.finish(40);
 		await pass(room, 2000);
@@ -145,7 +151,7 @@ describe('when a connection breaks', () => {
 		await toStart(room);
 		await pass(room, 6000);
 		await bob.type(humanKeys(40));
-		ann.drop();
+		await ann.drop();
 		await toEnd(room, bob);
 		await pass(room, TIMING.away);
 		expect(bob.last('RESULT')).toMatchObject({ winner: 'bob' });
@@ -163,7 +169,7 @@ describe('when a connection breaks', () => {
 
 	it('holds the start for someone who dropped in the countdown, then counts down again', async () => {
 		const { room, ann, bob } = await newRace();
-		bob.drop();
+		await bob.drop();
 		await toStart(room);
 		expect(ann.last('STATE').phase).toBe('waiting');
 		await bob.connect();
@@ -172,7 +178,7 @@ describe('when a connection breaks', () => {
 
 	it('calls it off when they do not come back', async () => {
 		const { room, ann, bob } = await newRace();
-		bob.drop();
+		await bob.drop();
 		await toStart(room);
 		await pass(room, TIMING.hold);
 		expect(ann.last('STATE')).toMatchObject({ phase: 'void', reason: 'no_show' });
@@ -194,6 +200,18 @@ describe('when a connection breaks', () => {
 		await pass(again, TIMING.lastKeys);
 		expect(bob2.last('RESULT')).toMatchObject({ winner: 'ann' });
 		expect(bob).toBeTruthy();
+	});
+
+	it('asks for everything again when it slept in the middle, because nobody typed', async () => {
+		const { room, ann, bob } = await newRace();
+		await toStart(room);
+		await pass(room, 1000);
+		await ann.type([100, 260, 390]);
+		const again = sleep(ann, bob);
+		await again.ready;
+		await ann.type([12_000], 3);
+		expect(ann.last('RESEND')).toMatchObject({ from: 0 });
+		expect(again.isHere('bob')).toBe(true);
 	});
 
 	it('gives the race to the newest tab', async () => {
@@ -392,12 +410,51 @@ describe('afterwards', () => {
 	it('starts the rematch when one of them was offline for the second yes', async () => {
 		const { room, ann, bob } = await finished();
 		await ann.say({ type: 'REMATCH' });
-		ann.drop();
+		await ann.drop();
 		await bob.say({ type: 'REMATCH' });
 		expect(room.race.phase).toBe('finished');
 		await ann.connect();
 		expect(ann.last('STATE')).toMatchObject({ phase: 'countdown', round: 2 });
 		expect(bob.last('STATE')).toMatchObject({ phase: 'countdown', round: 2 });
+	});
+
+	it('sleeps while they look at the result, and still does the rematch', async () => {
+		const { ann, bob } = await finished();
+		sleep(ann, bob);
+		await ann.say({ type: 'REMATCH' });
+		expect(bob.last('REMATCH').ids).toEqual(['ann']);
+		const room = sleep(ann, bob);
+		await bob.say({ type: 'REMATCH' });
+		expect(ann.last('STATE')).toMatchObject({ phase: 'countdown', round: 2, me: { keys: [] } });
+		await toStart(room);
+		await pass(room, 9000);
+		await bob.type(humanKeys(60));
+		await toEnd(room, ann, bob);
+		await pass(room, TIMING.lastKeys);
+		expect(ann.last('RESULT').winner).toBe('bob');
+		expect(await db.select().from(matches)).toHaveLength(2);
+	});
+
+	it('tells the other when someone goes, even when that is what wakes it', async () => {
+		const { ann, bob } = await finished();
+		sleep(ann, bob);
+		await ann.drop();
+		expect(bob.last('PRESENCE')).toMatchObject({ away: true });
+		sleep(ann, bob);
+		await bob.say({ type: 'REMATCH' });
+		await ann.connect();
+		expect(ann.last('STATE')).toMatchObject({ phase: 'finished', rematch: ['bob'] });
+	});
+
+	it('knows the newest tab after a sleep', async () => {
+		const { room, ann, bob } = await finished();
+		const second = new Browser(room, 'ann');
+		await second.connect();
+		sleep(ann, second, bob);
+		await ann.drop();
+		expect(bob.last('PRESENCE')).toMatchObject({ away: false });
+		await bob.say({ type: 'REMATCH' });
+		expect(second.last('REMATCH').ids).toEqual(['bob']);
 	});
 
 	it('hangs up on whoever is still there when it closes', async () => {
