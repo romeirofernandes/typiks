@@ -2,7 +2,7 @@ import { env } from 'cloudflare:test';
 import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { matchParticipants, matches, playerStats, rankedGameLogs, runs, strikes, users } from '../src/db/schema.js';
+import { playerStats, rankedGameLogs, runs, strikes, users } from '../src/db/schema.js';
 import { GameRoom } from '../src/durable-objects/GameRoom.js';
 import { TIMING } from '../src/durable-objects/RaceRoom.js';
 import { runRow } from '../src/services/race-results.js';
@@ -58,7 +58,7 @@ beforeEach(async () => {
 	clock = START;
 	storage = memoryStorage();
 	vi.spyOn(console, 'error').mockImplementation(() => {});
-	for (const table of [strikes, runs, rankedGameLogs, matchParticipants, matches, playerStats, users]) await db.delete(table);
+	for (const table of [strikes, runs, rankedGameLogs, playerStats, users]) await db.delete(table);
 	await db.insert(users).values(['ann', 'bob'].map((id) => ({ id, username: id, email: `${id}@typiks.test`, createdAt: new Date() })));
 });
 
@@ -102,7 +102,7 @@ describe('a race', () => {
 		await toEnd(room, ann, bob);
 		await pass(room, 5000);
 		expect(ann.last('STATE')).toMatchObject({ phase: 'void', reason: 'nobody_typed' });
-		expect(await db.select().from(matches)).toHaveLength(0);
+		expect(await db.select().from(rankedGameLogs)).toHaveLength(0);
 	});
 });
 
@@ -360,7 +360,7 @@ describe('afterwards', () => {
 		await bob.type(humanKeys(60));
 		await toEnd(room, ann, bob);
 		await pass(room, TIMING.lastKeys);
-		expect(await db.select().from(matches)).toHaveLength(2);
+		expect(await db.select().from(rankedGameLogs)).toHaveLength(4);
 	});
 
 	it('ignores keys of the last race that arrive in the next one', async () => {
@@ -386,7 +386,7 @@ describe('afterwards', () => {
 		down = false;
 		await pass(room, 1100);
 		expect(bob.last('RATINGS').ratings.ann.after).toBe(820);
-		expect(await db.select().from(matches).where(eq(matches.id, 'g-1'))).toHaveLength(1);
+		expect(await db.select().from(rankedGameLogs).where(eq(rankedGameLogs.gameId, 'g-1'))).toHaveLength(2);
 	});
 
 	it('keeps a race it could not save past its own end, without hammering the database', async () => {
@@ -403,7 +403,7 @@ describe('afterwards', () => {
 		expect(storage.data.size).toBeGreaterThan(0);
 		down = false;
 		await pass(room, 5 * 60_000);
-		expect(await db.select().from(matches).where(eq(matches.id, 'g-1'))).toHaveLength(1);
+		expect(await db.select().from(rankedGameLogs).where(eq(rankedGameLogs.gameId, 'g-1'))).toHaveLength(2);
 		expect(storage.data.size).toBe(0);
 	});
 
@@ -432,7 +432,7 @@ describe('afterwards', () => {
 		await toEnd(room, ann, bob);
 		await pass(room, TIMING.lastKeys);
 		expect(ann.last('RESULT').winner).toBe('bob');
-		expect(await db.select().from(matches)).toHaveLength(2);
+		expect(await db.select().from(rankedGameLogs)).toHaveLength(4);
 	});
 
 	it('tells the other when someone goes, even when that is what wakes it', async () => {

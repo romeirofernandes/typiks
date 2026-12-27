@@ -1,8 +1,8 @@
 import { and, count, eq, gte, inArray, sql } from 'drizzle-orm';
 import { RANKED_SECONDS, accuracyOf, wpmOf } from '../../../shared/race.js';
 import { WORDS_VERSION } from '../../../shared/race-words.js';
-import { matchParticipants, matches, playerStats, rankedGameLogs, runs, users } from '../db/schema.js';
-import { DEFAULT_RATING, GAME_STATUS_FINISHED } from '../config.js';
+import { playerStats, rankedGameLogs, runs, users } from '../db/schema.js';
+import { DEFAULT_RATING } from '../config.js';
 import { calculateNewRatings } from '../utils/rating.js';
 import { looksScripted } from './fair-play.js';
 import { generateEntityId } from './ids.js';
@@ -25,16 +25,19 @@ export function newRatings(players) {
 /** The recording of player number `i`, when it is one worth keeping. The same every time, so saving twice is fine. */
 const runIdOf = (race, i) => (!race.players[i].caught && worthKeeping(race.players[i].keys) ? `${race.id}-${i}` : null);
 
+/** Also always the same, so a race that is saved twice at once can only be written once. */
+const logIdOf = (race, i) => `${race.id}-${i}`;
+
 async function savedRatings(db, race) {
 	const rows = await db
-		.select({ id: matchParticipants.userId, before: matchParticipants.ratingBefore, after: matchParticipants.ratingAfter })
-		.from(matchParticipants)
-		.where(eq(matchParticipants.matchId, race.id));
+		.select({ id: rankedGameLogs.userId, before: rankedGameLogs.ratingBefore, after: rankedGameLogs.ratingAfter })
+		.from(rankedGameLogs)
+		.where(inArray(rankedGameLogs.id, race.players.map((_, i) => logIdOf(race, i))));
 	return Object.fromEntries(rows.map(({ id, before, after }) => [id, { before, after, runId: runIdOf(race, race.players.findIndex((player) => player.id === id)) }]));
 }
 
 /**
- * Writes a finished ranked race in one transaction and returns { [playerId]: { before, after, runId } }.
+ * Writes a finished ranked race, once, in one transaction and returns { [playerId]: { before, after, runId } }.
  * Safe to call again with the same race: the second time only reads back what the first one wrote.
  *
  * race: { id, device, seed, startAt, endAt, players: [{ id, keys, misses, result, left, caught }, …] }
@@ -58,7 +61,6 @@ export async function saveRankedRace(db, race) {
 			rating: row?.rating ?? DEFAULT_RATING,
 			races: row?.races ?? 0,
 			wpm: wpmOf(letters, RANKED_SECONDS * 1000),
-			accuracy: accuracyOf(letters, player.misses),
 		};
 	});
 	const now = new Date();
@@ -73,48 +75,32 @@ export async function saveRankedRace(db, race) {
 	});
 	const after = newRatings(players);
 
-	const statements = [
-		db.insert(matches).values({
-			id: race.id,
-			mode: 'ranked',
-			modeSeconds: RANKED_SECONDS,
-			difficulty: 'standard',
-			seed: race.seed,
-			status: GAME_STATUS_FINISHED,
-			startedAt: new Date(race.startAt),
-			endedAt: new Date(race.endAt),
-			createdAt: now,
-		}),
-	];
+	const statements = [];
 	players.forEach((player, i) => {
 		const rival = players[1 - i];
-		const { result, wpm, accuracy } = player;
+		const { result, wpm } = player;
 		const won = result === 'win' ? 1 : 0;
 		const lost = result === 'loss' ? 1 : 0;
 		const drawn = result === 'draw' ? 1 : 0;
 		const change = after[i] - player.rating;
 		// a script's speed is nobody's record
 		const best = player.caught ? 0 : wpm;
-		const scores = { userId: player.id, opponentId: rival.id, score: player.letters, opponentScore: rival.letters, ratingBefore: player.rating, ratingAfter: after[i], wpm, createdAt: now };
 		statements.push(
-			db.insert(matchParticipants).values({
-				...scores,
-				matchId: race.id,
-				placement: lost ? 2 : 1,
-				result,
-				progress: player.letters,
-				correctChars: player.letters,
-				accuracy,
-				disconnected: player.left ? 1 : 0,
-			}),
 			db.insert(rankedGameLogs).values({
-				...scores,
-				id: generateEntityId('match'),
+				id: logIdOf(race, i),
 				gameId: race.id,
+				userId: player.id,
+				opponentId: rival.id,
+				device: race.device,
 				modeSeconds: RANKED_SECONDS,
+				score: player.letters,
+				opponentScore: rival.letters,
 				won,
 				isDraw: drawn,
-				device: race.device,
+				ratingBefore: player.rating,
+				ratingAfter: after[i],
+				wpm,
+				createdAt: now,
 			}),
 			// added on, never overwritten: two races ending at once must both count
 			db

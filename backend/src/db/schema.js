@@ -21,7 +21,6 @@ export const users = sqliteTable('users', {
     createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
     bannedUntil: integer('banned_until', { mode: 'timestamp' }), // from ranked and daily races
 }, (table) => ({
-    ratingIdx: index('users_rating_idx').on(sql`${table.rating} desc`),
     usernameLowerUnique: uniqueIndex('users_username_lower_unique').on(sql`lower(${table.username})`),
 }));
 
@@ -116,7 +115,6 @@ export const playerStats = sqliteTable(
     (table) => ({
         pk: primaryKey({ columns: [table.userId, table.device] }),
         ratingIdx: index('player_stats_rating_idx').on(table.device, sql`${table.rating} desc`),
-        bestIdx: index('player_stats_best_idx').on(table.device, sql`${table.bestWpm} desc`),
     })
 );
 
@@ -212,6 +210,7 @@ export const games = sqliteTable(
     })
 );
 
+// every ranked race, once for each of the two. Every index here is one more row to pay for, twice a race.
 export const rankedGameLogs = sqliteTable(
     'ranked_game_logs',
     {
@@ -232,11 +231,7 @@ export const rankedGameLogs = sqliteTable(
         createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
     },
     (table) => ({
-        pairIdx: index('ranked_game_logs_pair_idx').on(table.userId, table.opponentId),
-        gameUserUnique: uniqueIndex('ranked_game_logs_game_user_unique').on(table.gameId, table.userId),
         userDateIdx: index('ranked_game_logs_user_date_idx').on(table.userId, table.createdAt),
-        userModeIdx: index('ranked_game_logs_user_mode_idx').on(table.userId, table.modeSeconds),
-        modeIdx: index('ranked_game_logs_mode_seconds_idx').on(table.modeSeconds),
     })
 );
 
@@ -245,7 +240,7 @@ export const matches = sqliteTable(
     {
         id: text('id').primaryKey(),
         roomCode: text('room_code'),
-        mode: text('mode').notNull(), // 'ranked' | 'ffa' | 'coop'
+        mode: text('mode').notNull(), // 'ffa' | 'coop', and 'ranked' until those were kept in ranked_game_logs alone
         modeSeconds: integer('mode_seconds').notNull(),
         difficulty: text('difficulty').notNull(),
         seed: integer('seed').notNull(),
@@ -253,12 +248,7 @@ export const matches = sqliteTable(
         startedAt: integer('started_at', { mode: 'timestamp' }),
         endedAt: integer('ended_at', { mode: 'timestamp' }),
         createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
-    },
-    (table) => ({
-        roomCodeIdx: index('matches_room_code_idx').on(table.roomCode),
-        createdAtIdx: index('matches_created_at_idx').on(table.createdAt),
-        statusIdx: index('matches_status_idx').on(table.status),
-    })
+    }
 );
 
 export const matchParticipants = sqliteTable(
@@ -282,8 +272,6 @@ export const matchParticipants = sqliteTable(
     },
     (table) => ({
         pk: primaryKey({ columns: [table.matchId, table.userId] }),
-        matchIdx: index('match_participants_match_id_idx').on(table.matchId),
-        userIdx: index('match_participants_user_id_idx').on(table.userId),
         userDateIdx: index('match_participants_user_date_idx').on(table.userId, table.createdAt),
     })
 );

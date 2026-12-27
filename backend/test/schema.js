@@ -16,8 +16,9 @@ import m0013 from '../migrations/0013_live_races.sql?raw';
 import m0014 from '../migrations/0014_daily.sql?raw';
 import m0015 from '../migrations/0015_usage.sql?raw';
 import m0016 from '../migrations/0016_fair_play.sql?raw';
+import m0017 from '../migrations/0017_fewer_indexes.sql?raw';
 
-const MIGRATIONS = [m0000, m0001, m0002, m0003, m0004, m0005, m0006, m0007, m0008, m0009, m0010, m0011, m0012, m0013, m0014, m0015, m0016];
+const MIGRATIONS = [m0000, m0001, m0002, m0003, m0004, m0005, m0006, m0007, m0008, m0009, m0010, m0011, m0012, m0013, m0014, m0015, m0016, m0017];
 
 // The test pool runs a local (non-remote) D1; apply the schema exactly once.
 // exec() in the pool rejects multi-line statements, so each statement is

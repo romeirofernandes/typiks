@@ -45,3 +45,7 @@ Trade-off accepted: two persistence paths coexist (`rankedGameLogs` + `matches`/
 - DEPENDS ON [ADR-0004] — only the Durable Object that ran the match has authoritative progress to derive `wpm`/`accuracy` from.
 - REFINES [ADR-0005] — extends the normalized competitive schema (`userModeStats`/`rankedGameLogs`/`games`) with the `matches` lifecycle the spec promised.
 - REFINED BY [ADR-0011] — the FK pass (`references(() => ...)`) immediately after this commit retrofits integrity onto the tables defined here.
+
+## Update, 2026-12-27
+
+Ranked races are only in `rankedGameLogs` now. They were in `matches` and `matchParticipants` as well, which nothing read, and with all the indexes one race was 50 rows written out of the 100,000 D1 gives a day. It is 22 now. Rooms still write `matches` and `matchParticipants`; the ranked rows from before are still there.

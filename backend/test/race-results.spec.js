@@ -29,8 +29,8 @@ describe('saveRankedRace', () => {
 		expect(await saveRankedRace(db, race())).toEqual({ ann: { before: 800, after: 820, runId: 'r-1-0' }, bob: { before: 800, after: 780, runId: 'r-1-1' } });
 		expect(await statsOf('ann')).toMatchObject({ rating: 820, races: 1, wins: 1, losses: 0, bestWpm: 80 });
 		expect(await statsOf('bob')).toMatchObject({ rating: 780, races: 1, wins: 0, losses: 1 });
-		const [bob] = await db.select().from(matchParticipants).where(eq(matchParticipants.userId, 'bob'));
-		expect(bob).toMatchObject({ result: 'loss', score: 80, opponentScore: 100, accuracy: 80 });
+		const [bob] = await db.select().from(rankedGameLogs).where(eq(rankedGameLogs.userId, 'bob'));
+		expect(bob).toMatchObject({ gameId: 'r-1', opponentId: 'ann', won: 0, score: 80, opponentScore: 100, ratingBefore: 800, ratingAfter: 780 });
 		expect((await db.select().from(runs)).map(({ keys }) => keys.length).sort()).toEqual([100, 80]);
 		expect((await db.select().from(users).where(eq(users.id, 'ann')))[0]).toMatchObject({ gamesPlayed: 1, gamesWon: 1, rating: 820 });
 	});
@@ -47,6 +47,12 @@ describe('saveRankedRace', () => {
 		const first = await saveRankedRace(db, race());
 		expect(await saveRankedRace(db, race())).toEqual(first);
 		expect((await statsOf('ann')).races).toBe(1);
+	});
+
+	it('counts once when it is saved twice at the same moment', async () => {
+		await Promise.allSettled([saveRankedRace(db, race()), saveRankedRace(db, race())]);
+		expect(await statsOf('ann')).toMatchObject({ races: 1, rating: 820 });
+		expect(await db.select().from(rankedGameLogs)).toHaveLength(2);
 	});
 
 	it('counts both of two races that are saved at the same time', async () => {
@@ -85,5 +91,30 @@ describe('newRatings', () => {
 		const lost = newRatings([{ ...strong, result: 'loss' }, { ...weak, result: 'win' }])[0] - 1200;
 		expect(won).toBeGreaterThan(0);
 		expect(-lost).toBeGreaterThan(won);
+	});
+});
+
+/** What D1 counts, and what the day's allowance is spent on: rows in tables and in every index they are in. */
+async function rowsWritten(save) {
+	let rows = 0;
+	const DB = new Proxy(env.DB, {
+		get(target, name) {
+			if (name !== 'batch') return typeof target[name] === 'function' ? target[name].bind(target) : target[name];
+			return async (statements) => {
+				const results = await target.batch(statements);
+				for (const { meta } of results) rows += meta.rows_written;
+				return results;
+			};
+		},
+	});
+	await save(drizzle(DB));
+	return rows;
+}
+
+describe('the cost of a race', () => {
+	it('stays small, or the free day is over early', async () => {
+		const save = (id) => rowsWritten((counted) => saveRankedRace(counted, race({ id })));
+		expect(await save('one')).toBeLessThanOrEqual(24); // their very first race
+		expect(await save('two')).toBeLessThanOrEqual(22);
 	});
 });
