@@ -35,7 +35,7 @@ export function together() {
       handler(_html, { bundle }) {
         const chunks = Object.values(bundle).filter(({ type }) => type === "chunk");
         const chunkOf = (name) => {
-          const found = chunks.find(({ facadeModuleId }) => facadeModuleId?.split("?")[0].replace(/\.jsx?$/, "").endsWith(`/${name}`));
+          const found = chunks.find(({ moduleIds }) => moduleIds.some((id) => id.split("?")[0].replace(/\.jsx?$/, "").endsWith(`/${name}`)));
           if (!found) throw new Error(`together: there is no file for ${name}`);
           return found;
         };
