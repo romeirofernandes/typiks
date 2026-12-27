@@ -1,0 +1,37 @@
+# typiks
+
+> A free online typing game: 15-second races against another person, in the browser, on a computer or a phone.
+
+typiks is a free online typing game. Two people get the same words at the same moment and type for 15 seconds. Whoever types more letters wins. It runs in the browser on a computer or a phone, with nothing to install. The game itself needs JavaScript.
+
+## How does a race work?
+
+After a three second countdown you both type the same English words. A wrong key does not move you forward, it waits for the right one and counts against your accuracy. If you both type the same number of letters, whoever got there first wins.
+
+## Is it free, and do I need an account?
+
+It is free. You can test your speed on the front page without an account, and race other people as a guest without an email. With an account your rating and races are kept.
+
+## Who do I race?
+
+Whoever is looking for a race at that moment. If nobody shows up in about five seconds, you race a recording of someone who already ran it, or the computer. That is always labelled and never changes your rating.
+
+## Can I race my friends?
+
+Yes. Make a room and send the link. Up to 8 people can race in one room, for 15, 30 or 60 seconds, alone or in up to 4 teams. You can also send someone a race you already ran, and they can try to beat it without an account.
+
+## What is the daily race?
+
+One set of words a day, the same for everyone, with one try each. It changes at midnight UTC.
+
+## Can I play on a phone?
+
+Yes. Phones only race phones, so ratings, leaderboards and the daily race are kept separate for phones and keyboards.
+
+## How is typing speed worked out?
+
+Words a minute is the number of correct letters, spaces included, divided by five, then divided by the minutes you typed for.
+
+## Links
+
+- [Play](https://typiks.vercel.app/): the front page, where you can test your speed straight away

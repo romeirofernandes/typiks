@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <link rel="preconnect" href="%VITE_SERVER_URL%" crossorigin />
-    <title>typiks</title>
+    <title>typiks: 15-second typing races</title>
     <meta
       name="description"
       content="A 15-second typing race against another person. Same words, same start. Play straight away, race friends in a room, and come back for the daily."
@@ -41,12 +41,38 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "typiks",
-        "url": "https://typiks.vercel.app/",
-        "description": "A 15-second typing race against another person. Same words, same start. Play straight away, race friends in a room, and come back for the daily."
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://typiks.vercel.app/#site",
+            "name": "typiks",
+            "url": "https://typiks.vercel.app/"
+          },
+          {
+            "@type": ["VideoGame", "WebApplication"],
+            "name": "typiks",
+            "url": "https://typiks.vercel.app/",
+            "image": "https://typiks.vercel.app/og-image.png",
+            "description": "A 15-second typing race against another person. Same words, same start. Play straight away, race friends in a room, and come back for the daily.",
+            "genre": ["Typing game", "Racing game"],
+            "applicationCategory": "GameApplication",
+            "operatingSystem": "Any",
+            "gamePlatform": "Web browser",
+            "playMode": ["MultiPlayer", "SinglePlayer"],
+            "numberOfPlayers": { "@type": "QuantitativeValue", "minValue": 1, "maxValue": 8 },
+            "inLanguage": "en",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+          }
+        ]
       }
     </script>
+    <style>
+      /* for whoever reads the page without running it; everyone else gets the game in its place */
+      #about { max-width: 40rem; margin: 0 auto; padding: 3rem 1.5rem; line-height: 1.6; }
+      #about :is(h1, h2) { margin: 2rem 0 0.5rem; font-size: 1.25rem; font-weight: 500; }
+      @media (scripting: enabled) { #about { display: none; } }
+    </style>
     <script type="module">
       // DEV is false in every build, so these can never reach a player
       if (import.meta.env.DEV && import.meta.env.VITE_DEV) {
@@ -56,7 +82,26 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main id="about">
+        <h1>typiks: 15-second typing races against another person</h1>
+        <p>typiks is a free online typing game. Two people get the same words at the same moment and type for 15 seconds. Whoever types more letters wins. It runs in the browser on a computer or a phone, with nothing to install. The game itself needs JavaScript.</p>
+        <h2>How does a race work?</h2>
+        <p>After a three second countdown you both type the same English words. A wrong key does not move you forward, it waits for the right one and counts against your accuracy. If you both type the same number of letters, whoever got there first wins.</p>
+        <h2>Is it free, and do I need an account?</h2>
+        <p>It is free. You can test your speed on the front page without an account, and race other people as a guest without an email. With an account your rating and races are kept.</p>
+        <h2>Who do I race?</h2>
+        <p>Whoever is looking for a race at that moment. If nobody shows up in about five seconds, you race a recording of someone who already ran it, or the computer. That is always labelled and never changes your rating.</p>
+        <h2>Can I race my friends?</h2>
+        <p>Yes. Make a room and send the link. Up to 8 people can race in one room, for 15, 30 or 60 seconds, alone or in up to 4 teams. You can also send someone a race you already ran, and they can try to beat it without an account.</p>
+        <h2>What is the daily race?</h2>
+        <p>One set of words a day, the same for everyone, with one try each. It changes at midnight UTC.</p>
+        <h2>Can I play on a phone?</h2>
+        <p>Yes. Phones only race phones, so ratings, leaderboards and the daily race are kept separate for phones and keyboards.</p>
+        <h2>How is typing speed worked out?</h2>
+        <p>Words a minute is the number of correct letters, spaces included, divided by five, then divided by the minutes you typed for.</p>
+      </main>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
