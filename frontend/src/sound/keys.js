@@ -92,16 +92,34 @@ const KEYS = {
 let buffer = null;
 let loading = false;
 
+let waking = false;
+const GESTURES = ["pointerdown", "pointerup", "keydown"]; // a finger only counts once it is lifted
+
+/**
+ * Bluetooth headphones take half a second to wake up, and everything played before that is lost. So the speakers are
+ * opened before the first key: right away where the browser allows it, else at the first click or key of any kind.
+ */
+function wakeSpeakers() {
+  if (waking) return;
+  waking = true;
+  retainAudioContext(); // kept for the rest of the visit: opening it again would swallow the first click
+  const open = () => {
+    if (getAudioContext()?.state === "running") GESTURES.forEach((name) => window.removeEventListener(name, open, true));
+  };
+  GESTURES.forEach((name) => window.addEventListener(name, open, true));
+  queueMicrotask(open); // by then it is known whether you turned the sound off
+}
+
 /** Fetch and decode ahead of time, so the first key already clicks. Sound is optional: if it fails, the page is just quiet. */
 export async function loadKeySounds() {
   if (loading || typeof OfflineAudioContext === "undefined") return;
   loading = true;
+  wakeSpeakers();
   try {
-    const response = await fetch("/sounds/keys.mp3", { priority: "low" });
+    const response = await fetch("/sounds/keys.mp3");
     if (!response.ok) throw new Error(`keys.mp3 ${response.status}`);
     // an offline context decodes without asking for the speakers before anyone pressed anything
     buffer = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await response.arrayBuffer());
-    retainAudioContext(); // kept for the rest of the visit: opening it again would swallow the first click
   } catch {
     loading = false;
   }
