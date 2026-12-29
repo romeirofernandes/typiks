@@ -9,5 +9,5 @@ export const isLook = (value) => Object.hasOwn(LOOKS, value);
 
 /** How much you see of the other one in the text: their cursor and the face on it. */
 export const RIVAL_CURSORS = { normal: "Normal", faint: "Faint", hidden: "Hidden" };
-export const DEFAULT_RIVAL_CURSOR = "normal";
+export const DEFAULT_RIVAL_CURSOR = "faint";
 export const isRivalCursor = (value) => Object.hasOwn(RIVAL_CURSORS, value);
