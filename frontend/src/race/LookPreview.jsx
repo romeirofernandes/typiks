@@ -26,7 +26,8 @@ const THEIRS = pacerKeys(text, 88, LOOP_MS, steady(29));
 
 /** A race in one of the looks, in a small box. A picture until `playing`. It is the real drawing, so it is always up to date. */
 export function LookPreview({ look, rival, playing, className }) {
-  const { accent } = usePreferences();
+  const { accent, rivalCursor } = usePreferences();
+  const hidden = rivalCursor === "hidden";
   const lights = useRef(null);
   const stage = useRef(null);
   const flag = useRef(null);
@@ -116,7 +117,7 @@ export function LookPreview({ look, rival, playing, className }) {
       canvas.remove();
     };
     // a still one has to be drawn again in the new colour
-  }, [look, accent]);
+  }, [look, accent, hidden]);
 
   useEffect(() => {
     wanted.current = playing;
@@ -124,10 +125,10 @@ export function LookPreview({ look, rival, playing, className }) {
   }, [playing]);
 
   return (
-    <div data-look={look} aria-hidden="true" className={cn("relative isolate aspect-[16/9] w-full overflow-hidden rounded-sm bg-background text-foreground [--mine:var(--primary)] [--theirs:#ffab5e]", className)}>
+    <div data-look={look} data-rival-cursor={rivalCursor} aria-hidden="true" className={cn("relative isolate aspect-[16/9] w-full overflow-hidden rounded-sm bg-background text-foreground [--mine:var(--primary)] [--theirs:#ffab5e]", className)}>
       <div ref={lights} className="absolute inset-0 -z-10" />
       <div ref={stage} className="absolute inset-0">
-        <div ref={flag} className="race-flag"><UserAvatar username={rival} size="sm" /></div>
+        {hidden ? null : <div ref={flag} className="race-flag"><UserAvatar username={rival} size="sm" /></div>}
       </div>
     </div>
   );

@@ -23,7 +23,8 @@ const leadText = (lead) => (lead === 0 ? "Level" : `${Math.abs(lead)} ${lead > 0
  * `result` is what to show once it is over; `notice` is one line to show while it runs.
  */
 export function RaceScreen({ race, me, rival, result, notice, children }) {
-  const { raceLook: look } = usePreferences();
+  const { raceLook: look, rivalCursor } = usePreferences();
+  const hidden = rivalCursor === "hidden"; // then the text is drawn as if you race alone
   const [phase, setPhase] = useState(race.phase);
   const [away, setAway] = useState(false);
   const [layoutProblem, setLayoutProblem] = useState(false);
@@ -166,7 +167,7 @@ export function RaceScreen({ race, me, rival, result, notice, children }) {
       delete host.dataset.ready;
       ["data-front", "data-wrong", "data-last"].forEach((name) => root.removeAttribute(name));
     };
-  }, [race, look]);
+  }, [race, look, hidden]);
 
   useRaceKeys({ press: (char, at) => race.press(char, at), onProblem: () => setLayoutProblem(true), enabled: live && !thumbs });
 
@@ -189,7 +190,7 @@ export function RaceScreen({ race, me, rival, result, notice, children }) {
   if (live && away && !thumbs) note = "Click here to keep typing";
 
   return (
-    <div className="race" ref={part("root")} data-phase={phase} data-look={look} data-thumbs={thumbs || undefined}>
+    <div className="race" ref={part("root")} data-phase={phase} data-look={look} data-rival-cursor={rivalCursor} data-thumbs={thumbs || undefined}>
       <div className="race-sky" ref={part("sky")} aria-hidden="true" />
 
       <header className="race-top">
@@ -203,7 +204,7 @@ export function RaceScreen({ race, me, rival, result, notice, children }) {
 
       <div className="race-stage" ref={part("stage")}>
         <p className="sr-only">{race.text.split(" ").slice(0, 40).join(" ")}</p>
-        {race.rival ? (
+        {race.rival && !hidden ? (
           <div className="race-flag" ref={part("flag")} aria-hidden="true">
             <UserAvatar key={rival.name} username={rival.name} size="sm" />
           </div>

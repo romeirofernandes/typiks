@@ -8,7 +8,8 @@ function press(key) {
   const button = key.closest("a, button");
   if (button) return button.click();
   const holder = key.closest("[data-hot]");
-  const options = [...holder.querySelectorAll("[role='radio']")];
+  const group = holder.closest("[role='radiogroup']") ?? holder.querySelector("[role='radiogroup']"); // the wrapper itself, or the first one in it
+  const options = [...(group?.querySelectorAll("[role='radio']") ?? [])];
   if (options.length) {
     const next = options[(options.findIndex((option) => option.ariaChecked === "true") + 1) % options.length];
     return next.click();

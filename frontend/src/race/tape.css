@@ -21,3 +21,8 @@
 .race-flag > * { transition: opacity 120ms ease; }
 .race-flag[data-away] > * { opacity: 0; }
 [data-look="lanes"] .race-flag > * { bottom: auto; top: 4px; }
+
+/* for people who find the other one distracting */
+[data-rival-cursor="faint"] .race-caret-rival::before { opacity: 0.35; box-shadow: none; }
+[data-rival-cursor="faint"] .race-flag { opacity: 0.35; }
+[data-rival-cursor="faint"] .race-lane .done { opacity: 0.5; }

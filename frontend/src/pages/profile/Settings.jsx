@@ -13,6 +13,7 @@ import { apiFetch } from "@/lib/api-client";
 import { setPreferences } from "@/lib/player-preferences";
 import { leaderboardKeys, meKeys } from "@/lib/query-keys";
 import { LookChoices } from "@/race/LookChoices";
+import { RivalCursor } from "@/race/RivalCursor";
 
 /** One thing you can change. `k` is the key for it, when it has one. */
 function Row({ label, about, htmlFor, k, children }) {
@@ -75,6 +76,7 @@ function Looks() {
   return (
     <Panel title={<span className="flex items-center gap-2.5">Race look <Key k="R" /></span>} about="How a race looks to you. The person you race can have another one." className="flex flex-col lg:min-h-0 lg:flex-1" hot>
       <LookChoices className="lg:min-h-0 lg:flex-1 lg:grid-rows-[minmax(0,1fr)]" />
+      <RivalCursor className="mt-5" />
     </Panel>
   );
 }

@@ -1,14 +1,15 @@
 import { DEFAULT_ACCENT, isAccent } from "@/lib/accents";
-import { DEFAULT_LOOK, isLook } from "@/race/looks";
+import { DEFAULT_LOOK, DEFAULT_RIVAL_CURSOR, isLook, isRivalCursor } from "@/race/looks";
 
 const STORAGE_KEY = "typiks:player-preferences";
-const DEFAULTS = { raceLook: DEFAULT_LOOK, accent: DEFAULT_ACCENT, sound: true, volume: 1 };
+const DEFAULTS = { raceLook: DEFAULT_LOOK, rivalCursor: DEFAULT_RIVAL_CURSOR, accent: DEFAULT_ACCENT, sound: true, volume: 1 };
 
 /** Whatever was stored, by whichever version of the site, made into something we can use. */
 function clean(stored) {
-  const { raceLook, accent, sound, volume } = stored ?? {};
+  const { raceLook, rivalCursor, accent, sound, volume } = stored ?? {};
   return {
     raceLook: isLook(raceLook) ? raceLook : DEFAULTS.raceLook,
+    rivalCursor: isRivalCursor(rivalCursor) ? rivalCursor : DEFAULTS.rivalCursor,
     accent: isAccent(accent) ? accent : DEFAULTS.accent,
     sound: typeof sound === "boolean" ? sound : DEFAULTS.sound,
     volume: volume >= 0 && volume <= 1 ? volume : DEFAULTS.volume,
@@ -18,7 +19,7 @@ function clean(stored) {
 const listeners = new Set();
 let current = null;
 
-/** What you chose on this device: { raceLook, accent, sound, volume }. */
+/** What you chose on this device: { raceLook, rivalCursor, accent, sound, volume }. */
 export function getPreferences() {
   if (!current) {
     try {
