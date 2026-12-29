@@ -9,9 +9,9 @@ npm run lint
 npm run build
 ```
 
-`.env` needs `VITE_SERVER_URL` and the `VITE_FIREBASE_*` values. `VITE_DEV=1` turns on react-scan and react-grab while developing. They are never part of a build.
+Copy `.env.example` to `.env` and fill in the `VITE_FIREBASE_*` values. `VITE_DEV=1` turns on react-scan and react-grab while developing. They are never part of a build.
 
-- `src/front` the landing page with its machine, sign in, sign up, forgot password
+- `src/front` the landing page, sign in, sign up, forgot password
 - `src/race` one race on screen: typing, the three looks, the result
 - `src/pages` everything behind the sidebar
 - `src/components/motion`, `src/components/ui` beUI components and the few of our own

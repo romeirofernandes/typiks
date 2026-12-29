@@ -24,7 +24,6 @@ import { toastStore } from "./animated-toast-stack/toast-store";
 import { useToastTimers } from "./animated-toast-stack/use-toast-timers";
 
 export { toast } from "./animated-toast-stack/toast-store";
-export { useAnimatedToastStack } from "./animated-toast-stack/use-animated-toast-stack";
 
 /** English defaults. Override per instance with `labels`, or app-wide with `LocaleProvider`. */
 export const animatedToastStackMessages = {

@@ -25,7 +25,7 @@ Terms used across the codebase and docs. Maintained alongside ADRs.
   `sendPasswordResetEmail` when a user forgets their password. It carries a
   one-time OOB code baked into a link; the user sets a new password on
   Firebase's hosted page, then the `continueUrl` returns them to `/signin`.
-  Firebase-branded, not Typiks-themed (ADR-0002).
+  Firebase-branded, not typiks-themed (ADR-0007).
 - **OOB code**: One-time out-of-band code Firebase embeds in reset (and
   verify-email) links. Consumed server-side by Firebase; the app never reads or
   stores it.

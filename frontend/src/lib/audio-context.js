@@ -85,26 +85,3 @@ export function audioOutput(ctx) {
   }
   return master;
 }
-
-const gains = new WeakMap();
-
-/**
- * A player's own level, made once per context and routed into `audioOutput`.
- * Players keep their mix this way without rebuilding nodes on every play, and
- * a context closed and recreated gets fresh ones.
- */
-export function playerGain(ctx, key, level) {
-  let byKey = gains.get(ctx);
-  if (!byKey) {
-    byKey = new Map();
-    gains.set(ctx, byKey);
-  }
-  let gain = byKey.get(key);
-  if (!gain) {
-    gain = ctx.createGain();
-    gain.gain.value = level;
-    gain.connect(audioOutput(ctx));
-    byKey.set(key, gain);
-  }
-  return gain;
-}

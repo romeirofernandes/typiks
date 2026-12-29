@@ -202,5 +202,3 @@ export function ChartTooltip({
 }
 
 ChartTooltip.displayName = "ChartTooltip";
-
-export default ChartTooltip;

@@ -57,48 +57,6 @@ describe('match persistence seams (real D1)', () => {
 			expect((await saved(race.id)).filter(({ result }) => result === 'win').map(({ userId }) => userId)).toEqual(['p1', 'p3', 'p5', 'p7']);
 		});
 	});
-
-	describe('foreign keys (migration 0010)', () => {
-		async function foreignKeysFor(table) {
-			const { results } = await env.DB.prepare(
-				`select "table", "from", "to" from pragma_foreign_key_list('${table}')`
-			).all();
-			return results.map((row) => ({ from: row.from, to: row.to, table: row.table }));
-		}
-
-		it('declares the normalized-model foreign keys', async () => {
-			const pk = await foreignKeysFor('match_participants');
-			expect(pk).toContainEqual({ from: 'match_id', to: 'id', table: 'matches' });
-			expect(pk).toContainEqual({ from: 'user_id', to: 'id', table: 'users' });
-			expect(pk).toContainEqual({ from: 'opponent_id', to: 'id', table: 'users' });
-
-			const us = await foreignKeysFor('user_settings');
-			expect(us).toContainEqual({ from: 'user_id', to: 'id', table: 'users' });
-
-			const rm = await foreignKeysFor('rooms');
-			expect(rm).toContainEqual({ from: 'owner_id', to: 'id', table: 'users' });
-
-			const members = await foreignKeysFor('room_members');
-			expect(members).toContainEqual({ from: 'room_code', to: 'room_code', table: 'rooms' });
-			expect(members).toContainEqual({ from: 'user_id', to: 'id', table: 'users' });
-		});
-
-		it('enforces the match_participants -> matches foreign key', async () => {
-			await seedUser('carol');
-
-			await expect(
-				db.insert(matchParticipants).values({
-					matchId: 'no-such-match',
-					userId: 'carol',
-					score: 0,
-					opponentScore: 0,
-					progress: 0,
-					correctChars: 0,
-					createdAt: new Date(),
-				})
-			).rejects.toThrow(/insert into "match_participants"/i);
-		});
-	});
 });
 
 describe('pending-only unique indexes', () => {

@@ -1,6 +1,5 @@
-skills-lock.json
-.agents
 spec.md
 .vscode
 CONTEXT.md
-.claude/
+.DS_Store
+.vite

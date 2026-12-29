@@ -74,5 +74,3 @@ export function TooltipIndicator({
 }
 
 TooltipIndicator.displayName = "TooltipIndicator";
-
-export default TooltipIndicator;

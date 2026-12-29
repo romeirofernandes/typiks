@@ -120,5 +120,3 @@ export function TooltipBox({
 }
 
 TooltipBox.displayName = "TooltipBox";
-
-export default TooltipBox;

@@ -108,5 +108,3 @@ export function DateTicker({
 }
 
 DateTicker.displayName = "DateTicker";
-
-export default DateTicker;

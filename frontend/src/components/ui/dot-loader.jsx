@@ -99,5 +99,3 @@ export function DotLoader({
     </div>
   );
 }
-
-export default DotLoader;

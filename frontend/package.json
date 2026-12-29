@@ -31,7 +31,6 @@
     "react": "^19.1.0",
     "react-confetti": "^6.4.0",
     "react-dom": "^19.1.0",
-    "react-grab": "^0.1.50",
     "react-router-dom": "^7.12.0",
     "tailwind-merge": "^3.5.0",
     "tailwindcss": "^4.1.10"
@@ -39,8 +38,6 @@
   "devDependencies": {
     "@eslint/js": "^9.25.0",
     "@types/d3-array": "^3.2.2",
-    "@types/d3-scale": "^4.0.9",
-    "@types/d3-shape": "^3.2.0",
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
     "@vitejs/plugin-react": "^4.4.1",
@@ -48,6 +45,7 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.19",
     "globals": "^16.0.0",
+    "react-grab": "^0.1.50",
     "react-scan": "^0.5.6",
     "tw-animate-css": "^1.3.4",
     "vite": "^6.3.5"

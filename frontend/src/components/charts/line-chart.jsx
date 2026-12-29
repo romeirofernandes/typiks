@@ -321,7 +321,3 @@ export function LineChart({
     </div>
   );
 }
-
-export { Line } from "./line";
-
-export default LineChart;

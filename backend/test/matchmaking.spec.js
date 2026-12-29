@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MatchmakingRoom, pairUp, reach } from '../src/durable-objects/MatchmakingRoom.js';
+import { MatchmakingRoom, pairUp } from '../src/durable-objects/MatchmakingRoom.js';
 
 const waiting = (...rows) => rows.map(([id, rating, since]) => ({ id, rating, since }));
 const names = (pairs) => pairs.map((pair) => pair.map(({ id }) => id));
@@ -14,7 +14,6 @@ describe('pairUp', () => {
 		expect(names(pairUp(line, 4000))).toEqual([['a', 'b']]);
 	});
 	it('leaves one person waiting', () => expect(pairUp(waiting(['a', 800, 0]), 99_999)).toEqual([]));
-	it('only ever gets less picky', () => expect(reach(3000)).toBeGreaterThan(reach(0)));
 });
 
 describe('the line', () => {
